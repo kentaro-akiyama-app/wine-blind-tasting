@@ -218,7 +218,7 @@
         <div>
           <h3 class="font-bold text-sm text-indigo-950">📸 全ボトル集合写真（表・裏 各最大3枚／ズーム撮影も追加可）</h3>
           <p class="text-[11px] text-indigo-900/80 mt-0.5">
-            同じボトルのズーム写真や裏ラベルはAIが自動統合し、別ボトルは順番通りに抽出します（現在のAI設定：<span id="aiConfigBadge" class="font-bold"></span>／写真はタップで拡大）。
+            同じボトルのズーム写真や裏ラベルはAIが自動統合し、テクニカルデータから分かった度数・輸入元等も答え欄に自動入力します（AI設定：<span id="aiConfigBadge" class="font-bold"></span>）。
           </p>
         </div>
         <div class="flex flex-wrap items-center gap-2 text-xs">
@@ -255,7 +255,7 @@
           </div>
         </div>
         <button type="button" id="btnAnalyzeGroupPhoto" class="hidden w-full bg-indigo-600 hover:bg-indigo-700 text-white px-3 py-2.5 rounded-lg text-xs font-bold shadow-sm transition">
-          ✨ 集合写真から全ボトル一括AI読取 ＆ テクニカルデータ取得
+          ✨ 集合写真から全ボトル一括AI読取 ＆ 定量テクニカルデータ取得
         </button>
         <div id="groupAnalyzeStatus" class="hidden text-xs font-medium text-indigo-950 bg-white/85 p-3 rounded-lg border border-indigo-200 space-y-1"></div>
       </div>
@@ -295,7 +295,7 @@
           </div>
         </div>
         <button type="button" id="btnAnalyzePhoto" class="hidden w-full bg-amber-600 hover:bg-amber-700 text-white px-3 py-2.5 rounded-lg text-xs font-bold shadow-sm transition">
-          ✨ このボトルの写真からAI自動入力 ＆ テクニカルデータ取得
+          ✨ このボトルの写真からAI自動入力 ＆ 定量テクニカルデータ取得
         </button>
         <div id="aiAnalyzeStatus" class="hidden text-xs font-semibold text-amber-900"></div>
       </div>
@@ -339,17 +339,17 @@
           </div>
           <div>
             <label class="block text-xs font-bold text-gray-600 mb-1">輸入元（インポーター）</label>
-            <input type="text" data-field="info.importer" placeholder="裏ラベルから自動入力可" class="w-full border border-stone-300 rounded-lg px-3 py-2 text-sm" />
+            <input type="text" data-field="info.importer" placeholder="裏ラベル・テクニカルから自動入力可" class="w-full border border-stone-300 rounded-lg px-3 py-2 text-sm" />
           </div>
         </div>
         <div class="space-y-1.5">
           <div class="flex items-center justify-between gap-2">
-            <label class="block text-xs font-bold text-[#722f37]">🔬 テクニカルデータ（AI自動生成 → Notion格納）</label>
+            <label class="block text-xs font-bold text-[#722f37]">🔬 テクニカルデータ（定量情報まとめ → Notion格納）</label>
             <button type="button" id="btnFetchTechOne" class="text-[11px] bg-stone-100 hover:bg-stone-200 text-stone-700 border border-stone-300 px-2.5 py-1 rounded-lg font-bold">
               🔍 この1本だけAI調査
             </button>
           </div>
-          <textarea rows="5" data-field="info.technicalData" placeholder="写真解析時にAIが生産者・畑/土壌・樹齢・醸造・熟成・特徴などを自動調査してまとめます（手入力・編集も可）" class="w-full border border-stone-300 rounded-lg px-3 py-2 text-xs sm:text-sm leading-relaxed focus:outline-none focus:border-[#722f37]"></textarea>
+          <textarea rows="7" data-field="info.technicalData" placeholder="ブレンド比率・発酵容器（樽/ステンレス・比率）・樽材/新樽比率/樽熟成期間・瓶熟成期間・酸度/残糖/pH・畑/土壌などをAIが自動調査してまとめます" class="w-full border border-stone-300 rounded-lg px-3 py-2 text-xs sm:text-sm leading-relaxed focus:outline-none focus:border-[#722f37]"></textarea>
         </div>
         <div>
           <label class="block text-xs font-bold text-gray-600 mb-1">コメント・答え合わせ振り返り</label>
@@ -489,11 +489,10 @@
     const MAX_BOTTLES = 12;
     const MAX_PHOTOS_PER_SIDE = 3;
     const MAX_GLASS_PHOTOS = 12;
-    const TECH_BATCH_SIZE = 6;
+    const TECH_BATCH_SIZE = 4; // 定量項目充実のため4本ずつ丁寧に取得（12本＝3回）
     const OTHER_VAL = "__OTHER__";
     const GEMINI_PRESET_MODELS = ["gemini-4-hydrogen", "gemini-3.8-flash", "gemini-flash-latest"];
 
-    // 白ワインの色を「白（#ffffff）」に変更（枠線付きで白背景でもくっきり表示）
     const TYPE_DOT_COLORS = {
       "赤": "#9f1239", "白": "#ffffff", "ロゼ": "#f472b6", "オレンジ": "#ea580c", "スパークリング": "#38bdf8"
     };
@@ -630,7 +629,6 @@
       toastTimer = setTimeout(() => el.classList.add("hidden"), 2800);
     }
 
-    // 画像拡大ライトボックス
     const lightboxEl = document.getElementById("imageLightbox");
     function openImageLightbox(src, caption = "") {
       if (!src) return;
@@ -643,9 +641,7 @@
       document.getElementById("lightboxImg").src = "";
     }
     document.getElementById("btnCloseLightbox").addEventListener("click", closeImageLightbox);
-    lightboxEl.addEventListener("click", (e) => {
-      if (e.target === lightboxEl) closeImageLightbox();
-    });
+    lightboxEl.addEventListener("click", (e) => { if (e.target === lightboxEl) closeImageLightbox(); });
 
     let wakeLockSentinel = null;
     async function acquireWakeLock() {
@@ -727,8 +723,8 @@
 
     function normalizeAbvToStep(val) {
       if (val === null || val === undefined || String(val).trim() === "") return "";
-      const n = Number(val);
-      if (isNaN(n)) return "";
+      const n = Number(String(val).replace(/[^0-9.]/g, ""));
+      if (isNaN(n) || n <= 0) return "";
       if (n <= 10.0) return "10.0";
       if (n >= 22.0) return "22.0";
       return (Math.round(n * 2) / 2).toFixed(1);
@@ -1254,7 +1250,7 @@
     });
 
     // ==========================================
-    // 7. 写真管理（全写真クリックで拡大表示対応）
+    // 7. 写真管理（タップで拡大表示）
     // ==========================================
     function resizeImageToJpeg(file, maxSide = 1200) {
       return new Promise((resolve, reject) => {
@@ -1302,9 +1298,7 @@
         del.type = "button"; del.textContent = "×";
         del.className = "absolute -top-1.5 -right-1.5 bg-red-600 text-white rounded-full w-5 h-5 text-[11px] font-bold shadow";
         del.onclick = (e) => { e.stopPropagation(); onDelete(idx); };
-        box.appendChild(img);
-        box.appendChild(del);
-        previewEl.appendChild(box);
+        box.appendChild(img); box.appendChild(del); previewEl.appendChild(box);
       });
     }
 
@@ -1430,7 +1424,7 @@
     });
 
     // ==========================================
-    // 8. AI解析（テクニカルデータ構造化JSON化で100%確実取得）
+    // 8. AI解析（定量テクニカルデータ ＋ 分かった度数・輸入元等を答え欄へ自動補完）
     // ==========================================
     const OFFICIAL_COUNTRY_LIST = "フランス / イタリア / スペイン / ドイツ / オーストリア / アメリカ / チリ / アルゼンチン / オーストラリア / ニュージーランド / 南アフリカ / ポルトガル / 日本 / ギリシャ / ジョージア / スロヴェニア / クロアチア / イギリス / ハンガリー";
 
@@ -1479,10 +1473,7 @@
       const generationConfig = { maxOutputTokens: 16384 };
       if (opt.jsonMode) generationConfig.responseMimeType = "application/json";
       if (supportsThinkingLevel) {
-        generationConfig.thinkingConfig = {
-          thinkingLevel: level,
-          includeThoughts: true
-        };
+        generationConfig.thinkingConfig = { thinkingLevel: level, includeThoughts: true };
       }
 
       const reqBody = { contents: [{ role: "user", parts }], generationConfig };
@@ -1617,7 +1608,10 @@
       if (ai.country && (!overwriteEmptyOnly || !w.info.country)) w.info.country = normalizeCountryName(ai.country);
       if (ai.region && (!overwriteEmptyOnly || !w.info.region)) w.info.region = String(ai.region);
       if (ai.variety && (!overwriteEmptyOnly || !w.info.variety)) w.info.variety = String(ai.variety);
-      if (ai.abv && (!overwriteEmptyOnly || !w.info.abv)) w.info.abv = normalizeAbvToStep(ai.abv);
+      if (ai.abv && (!overwriteEmptyOnly || !w.info.abv)) {
+        const normAbv = normalizeAbvToStep(ai.abv);
+        if (normAbv) w.info.abv = normAbv;
+      }
       if (ai.importer && (!overwriteEmptyOnly || !w.info.importer)) w.info.importer = String(ai.importer);
     }
 
@@ -1686,11 +1680,9 @@
       const resultMap = {};
       if (!resp) return resultMap;
 
-      // 1) JSONオブジェクト { items: [ { index, technicalData } ] } または配列
       let parsedObj = null;
-      if (typeof resp === "object") {
-        parsedObj = resp;
-      } else if (typeof resp === "string") {
+      if (typeof resp === "object") parsedObj = resp;
+      else if (typeof resp === "string") {
         try { parsedObj = parseGeminiOutput(resp, true); } catch {}
       }
 
@@ -1700,22 +1692,32 @@
           arr.forEach((entry, i) => {
             if (!entry) return;
             const text = entry.technicalData || entry.technical_data || entry.data || entry.summary || (typeof entry === "string" ? entry : "");
-            if (!text) return;
             const idxNum = Number(entry.index || entry.position || entry.id);
             const targetIdx = (!isNaN(idxNum) && idxNum >= 1 && idxNum <= count) ? (idxNum - 1) : i;
             if (targetIdx >= 0 && targetIdx < count) {
-              resultMap[targetIdx] = String(text).trim().slice(0, 1900);
+              resultMap[targetIdx] = {
+                technicalData: text ? String(text).trim().slice(0, 1900) : "",
+                meta: {
+                  abv: entry.abv,
+                  importer: entry.importer,
+                  variety: entry.variety,
+                  country: entry.country,
+                  region: entry.region,
+                  vintage: entry.vintage,
+                  wineType: entry.wineType
+                }
+              };
             }
           });
           if (Object.keys(resultMap).length > 0) return resultMap;
         }
       }
 
-      // 2) プレーンテキストフォールバック（===WINE_N=== 区切り または 1本のみ）
+      // プレーンテキストフォールバック
       const rawText = String(resp || "").trim();
       if (!rawText) return resultMap;
       if (count === 1) {
-        resultMap[0] = rawText.slice(0, 1900);
+        resultMap[0] = { technicalData: rawText.slice(0, 1900), meta: {} };
         return resultMap;
       }
       const regex = /(?:===+\s*WINE[_\s-]*(\d+)\s*===+|###+\s*WINE[_\s-]*(\d+))/gi;
@@ -1729,9 +1731,37 @@
         const cur = matches[i];
         const end = (i + 1 < matches.length) ? matches[i + 1].headerStart : rawText.length;
         const body = rawText.slice(cur.start, end).trim().slice(0, 1900);
-        if (cur.num >= 1 && cur.num <= count && body) resultMap[cur.num - 1] = body;
+        if (cur.num >= 1 && cur.num <= count && body) resultMap[cur.num - 1] = { technicalData: body, meta: {} };
       }
       return resultMap;
+    }
+
+    /** テクニカルデータ取得時に分かった度数・輸入元・品種等も答え合わせ欄の空欄に自動入力 */
+    function applyTechEntryToWine(w, techEntry) {
+      if (!techEntry) return false;
+      let updated = false;
+      if (techEntry.technicalData) {
+        w.info.technicalData = techEntry.technicalData;
+        updated = true;
+      }
+      if (techEntry.meta) {
+        const meta = { ...techEntry.meta };
+        // "不明" や "非公開" のような文字列は入力欄に入れない
+        const cleanVal = (v) => {
+          if (v === null || v === undefined) return null;
+          const s = String(v).trim();
+          if (!s || /^(null|不明|非公開|なし|n\/a|-)$/i.test(s)) return null;
+          return s;
+        };
+        meta.importer = cleanVal(meta.importer);
+        meta.variety = cleanVal(meta.variety);
+        meta.country = cleanVal(meta.country);
+        meta.region = cleanVal(meta.region);
+        meta.vintage = cleanVal(meta.vintage);
+        meta.abv = cleanVal(meta.abv);
+        applyAiResultToWine(w, meta, true);
+      }
+      return updated;
     }
 
     async function fetchTechnicalDataBatchDirect(wineEntries, onProgress) {
@@ -1753,9 +1783,19 @@
       }).join("\n");
 
       const prompt = [
-        `以下の${wineEntries.length}本のワインそれぞれについて、公式テクニカルシートや生産者情報に基づいたテクニカルデータを日本語の箇条書きテキストにまとめ、必ず下記のJSON形式で出力してください。`,
-        "各 technicalData はプレーンテキスト（改行と「・」の箇条書き、マークダウンの**は不要）で250〜400文字程度にしてください。",
-        "含める項目：・生産者/概要 ・畑/土壌/樹齢 ・品種比率 ・醸造/熟成（容器・樽比率・期間） ・スタイル/特記事項",
+        `以下の${wineEntries.length}本のワインそれぞれについて、公式テクニカルシートや生産者・日本正規輸入元の資料に基づき、定量的なテクニカルデータを調査し、必ず下記のJSON形式で出力してください。`,
+        "",
+        "【重要ルール】",
+        "1. technicalData には必ず以下の定量項目を「・」の箇条書き（プレーンテキスト、マークダウンの**は使わない）で400〜600文字程度にまとめること：",
+        "   ・品種 / ブレンド比率（例: カベルネ・ソーヴィニヨン 55%、メルロー 40%、プティ・ヴェルド 5%）",
+        "   ・発酵容器と使用比率（樽発酵・ステンレスタンク・コンクリート等の別と比率%）",
+        "   ・樽熟成（樽材［フレンチオーク/アメリカンオーク等］・新樽比率%・樽熟成期間）",
+        "   ・瓶熟成期間（リリース前の瓶内熟成期間・シュール・リー期間など）",
+        "   ・分析値（酸度 g/L・残糖 g/L・pH・アルコール度数%）",
+        "   ・畑 / 土壌 / 標高 / 樹齢",
+        "   ・醸造・スタイル特記事項（MLF有無、全房比率、清澄/濾過など）",
+        "   ※確認できない数値は捏造せず「非公開」または「確認不可」と記載すること。",
+        `2. さらに、分かった「abv（数値）」「importer（日本正規輸入元名）」「variety」「country（${OFFICIAL_COUNTRY_LIST}から選択）」「region」「vintage」もJSONの独立フィールドとして返すこと（不明なら null）。`,
         "",
         "対象ワイン:",
         listLines,
@@ -1763,7 +1803,16 @@
         "出力JSONスキーマ（厳守）:",
         "{",
         '  "items": [',
-        '    { "index": 1, "technicalData": "・生産者/概要: ...\\n・畑/土壌: ...\\n・醸造/熟成: ...\\n・スタイル: ..." }',
+        "    {",
+        '      "index": 1,',
+        '      "abv": 13.5,',
+        '      "importer": "日本正規輸入元名（分かれば。不明ならnull）",',
+        '      "variety": "主要品種（日本語）",',
+        '      "country": "国名（日本語）",',
+        '      "region": "産地・アペラシオン（日本語）",',
+        '      "vintage": "2021 または NV（分かれば）",',
+        '      "technicalData": "・品種/ブレンド比率: ...\\n・発酵容器と比率: ...\\n・樽熟成(樽材/新樽比率/期間): ...\\n・瓶熟成期間: ...\\n・分析値(酸度/残糖/pH/度数): ...\\n・畑/土壌/樹齢: ...\\n・醸造/スタイル: ..."',
+        "    }",
         "  ]",
         "}"
       ].join("\n");
@@ -1771,12 +1820,10 @@
       let resp = null;
       if (!searchToolUnavailableInSession) {
         try {
-          // 有料枠ならWeb検索付きで取得（JSONテキスト出力）
           resp = await callGeminiDirectStream(cfg.apiKey, cfg.model, [{ text: prompt }], {
             jsonMode: false, useSearch: true, thinkingLevel: cfg.thinkingLevel
           }, onProgress);
         } catch (err) {
-          // 無料枠(429)や検索非対応(400)なら即座に検索なし＋構造化JSONモードへフォールバック
           if (err.httpStatus === 429 || err.httpStatus === 400 || /429|400|quota|search/i.test(String(err.message || ""))) {
             searchToolUnavailableInSession = true;
             if (onProgress) onProgress(0, "AI知識モードで生成中...");
@@ -1788,7 +1835,6 @@
           }
         }
       } else {
-        // 2回目以降は最初から検索なし＋構造化JSONモードで高速・確実に取得
         resp = await callGeminiDirectStream(cfg.apiKey, cfg.model, [{ text: prompt }], {
           jsonMode: true, useSearch: false, thinkingLevel: cfg.thinkingLevel
         }, onProgress);
@@ -1815,14 +1861,14 @@
         const chunk = targets.slice(b * TECH_BATCH_SIZE, (b + 1) * TECH_BATCH_SIZE);
         const rangeLabel = chunk.map(c => `#${c.idx + 1}`).join(",");
         let lastPhase = "調査中...";
-        if (onStatusUpdate) onStatusUpdate(`⏳ [2/2] テクニカルデータをまとめてAI取得中（グループ ${b + 1}/${totalBatches}：${rangeLabel}）...`);
+        if (onStatusUpdate) onStatusUpdate(`⏳ [2/2] 定量テクニカルデータをAI取得中（グループ ${b + 1}/${totalBatches}：${rangeLabel}）...`);
         try {
           const map = await fetchTechnicalDataBatchDirect(chunk, (sec, phase) => {
             if (phase) lastPhase = phase;
             if (onStatusUpdate) onStatusUpdate(`⏳ [2/2] テクニカルデータ取得中（グループ ${b + 1}/${totalBatches}：${rangeLabel}・${sec}秒・${lastPhase}）`);
           });
           chunk.forEach((item, localIdx) => {
-            if (map[localIdx]) { item.wine.info.technicalData = map[localIdx]; fetched++; }
+            if (applyTechEntryToWine(item.wine, map[localIdx])) fetched++;
           });
           saveDraft();
           renderAll();
@@ -1868,13 +1914,14 @@
         const summaryLines = [];
         for (let i = 0; i < targetLen; i++) {
           const w = flight.wines[i];
-          summaryLines.push(`<div><b>#${i + 1} (${w.wineType})</b>: ${w.info.wineName || "読取不明"}（${w.info.country || "-"} / ${w.info.variety || "-"} / ${w.info.vintage || "NV"}）${w.info.technicalData ? " 🔬" : ""}</div>`);
+          const extra = [w.info.country, w.info.variety, w.info.vintage, w.info.abv ? `${w.info.abv}%` : "", w.info.importer].filter(Boolean).join(" / ");
+          summaryLines.push(`<div><b>#${i + 1} (${w.wineType})</b>: ${w.info.wineName || "読取不明"}（${extra || "-"}）${w.info.technicalData ? " 🔬" : ""}</div>`);
         }
         const overflowNote = detected.length > MAX_BOTTLES
           ? `<div class="text-amber-700 text-[11px]">※ 計${detected.length}本検出されたため、上限の${MAX_BOTTLES}本まで反映しました。</div>` : "";
         const techErrNote = techRes.errors.length > 0
           ? `<div class="text-red-700 text-[11px] font-bold">⚠️ テクニカルデータ取得エラー: ${techRes.errors.join(" / ")}</div>` : "";
-        targetEl.innerHTML = `<div class="font-bold text-emerald-700">✅ ${targetLen}本のラベル解析＆テクニカルデータ取得（${techRes.fetched}本）が完了しました！</div>` + overflowNote + techErrNote + summaryLines.join("");
+        targetEl.innerHTML = `<div class="font-bold text-emerald-700">✅ ${targetLen}本のラベル解析＆定量テクニカルデータ取得（${techRes.fetched}本）が完了しました！</div>` + overflowNote + techErrNote + summaryLines.join("");
         return detected;
       } finally {
         await releaseWakeLock();
@@ -1885,7 +1932,7 @@
       if (!getGeminiConfigOrPrompt()) return;
       const btn = document.getElementById("btnAnalyzeGroupPhoto");
       btn.disabled = true;
-      btn.textContent = "⏳ ラベル解析 ＆ テクニカルデータ自動調査中...";
+      btn.textContent = "⏳ ラベル解析 ＆ 定量テクニカルデータ取得中...";
       try {
         await runGroupLineupAnalysisWithTech(document.getElementById("groupAnalyzeStatus"));
         showToast("全ボトルの読取＆テクニカルデータ取得が完了しました");
@@ -1895,7 +1942,7 @@
         st.textContent = `❌ 集合写真解析エラー: ${err.message}`;
       } finally {
         btn.disabled = false;
-        btn.textContent = "✨ 集合写真から全ボトル一括AI読取 ＆ テクニカルデータ取得";
+        btn.textContent = "✨ 集合写真から全ボトル一括AI読取 ＆ 定量テクニカルデータ取得";
       }
     });
 
@@ -1908,7 +1955,7 @@
       const btn = document.getElementById("btnAnalyzePhoto");
       const statusEl = document.getElementById("aiAnalyzeStatus");
       btn.disabled = true;
-      btn.textContent = "⏳ AI解析 ＆ テクニカルデータ取得中...";
+      btn.textContent = "⏳ AI解析 ＆ 定量テクニカルデータ取得中...";
       statusEl.textContent = `⏳ [1/2] ${cfg.model} (${cfg.thinkingLevel}) で表・裏ラベルを解析中...`;
       statusEl.classList.remove("hidden");
 
@@ -1924,22 +1971,22 @@
 
         if (!isPlaceholderWineName(w.info.wineName) && !w.info.technicalData) {
           let tp = "調査中...";
-          statusEl.textContent = `⏳ [2/2] 「${w.info.wineName}」のテクニカルデータを取得中...`;
+          statusEl.textContent = `⏳ [2/2] 「${w.info.wineName}」の定量テクニカルデータを取得中...`;
           const map = await fetchTechnicalDataBatchDirect([{ idx: flight.activeIdx, wine: w }], (sec, phase) => {
             if (phase) tp = phase;
             statusEl.textContent = `⏳ [2/2] テクニカルデータ取得中（${sec}秒・${tp}）`;
           });
-          if (map[0]) w.info.technicalData = map[0];
+          applyTechEntryToWine(w, map[0]);
         }
         saveDraft(); renderAll();
-        statusEl.textContent = "✅ ラベル情報＆テクニカルデータを自動入力しました！";
+        statusEl.textContent = "✅ ラベル情報＆定量テクニカルデータを自動入力しました！";
         showToast("自動入力が完了しました");
       } catch (err) {
         statusEl.textContent = `❌ AI解析エラー: ${err.message}`;
       } finally {
         await releaseWakeLock();
         btn.disabled = false;
-        btn.textContent = "✨ このボトルの写真からAI自動入力 ＆ テクニカルデータ取得";
+        btn.textContent = "✨ このボトルの写真からAI自動入力 ＆ 定量テクニカルデータ取得";
       }
     });
 
@@ -1952,9 +1999,9 @@
       await acquireWakeLock();
       try {
         const map = await fetchTechnicalDataBatchDirect([{ idx: flight.activeIdx, wine: w }], (sec) => { btn.textContent = `⏳ 調査中(${sec}秒)...`; });
-        if (map[0]) w.info.technicalData = map[0];
+        applyTechEntryToWine(w, map[0]);
         saveDraft(); renderAll();
-        showToast("テクニカルデータを取得しました");
+        showToast("定量テクニカルデータ＆詳細情報を取得しました");
       } catch (err) {
         showToast(`取得失敗: ${err.message}`);
       } finally {
@@ -2102,14 +2149,14 @@
     document.getElementById("historySearchInput").addEventListener("input", () => renderHistoryItems());
 
     // ==========================================
-    // 10. 参加者配布用の参照専用ページ作成
+    // 10. 参加者配布用の参照専用ページ作成（キャッシュ回避付き）
     // ==========================================
     document.getElementById("btnPublishShare").addEventListener("click", async () => {
       const gasUrl = localStorage.getItem(GAS_URL_KEY);
       if (!gasUrl) { showToast("GAS URLを設定してください"); openSettingsModal(); return; }
       const btn = document.getElementById("btnPublishShare"), box = document.getElementById("shareResultBox");
-      btn.disabled = true; btn.textContent = "⏳ 配布用参照ページを生成・公開中...";
-      box.classList.remove("hidden"); box.innerHTML = "⏳ 写真を整理して配布用HTMLをGitHub Pagesへ公開しています...";
+      btn.disabled = true; btn.textContent = `⏳ 配布用参照ページ（全${flight.wines.length}本）を生成・公開中...`;
+      box.classList.remove("hidden"); box.innerHTML = `⏳ 全${flight.wines.length}本分の写真とデータを整理してGitHub Pagesへ公開しています...`;
       try {
         const uploadedGroup = await ensureGroupPhotoUploaded(gasUrl);
         const groupUrlSet = new Set((uploadedGroup || []).map(p => p.directImageUrl).filter(Boolean));
@@ -2163,8 +2210,17 @@
         }, 1);
         if (result.status !== "ok") throw new Error(result.message || "配布ページ作成エラー");
 
+        const count = result.wineCount || shareWines.length;
         const modeText = result.overwritten ? "上書き更新しました" : "新規作成しました";
-        box.innerHTML = `<div class="font-bold text-emerald-800">✅ 参加者配布ページを${modeText}！（反映まで30〜60秒かかる場合があります）</div><div class="break-all bg-white p-2 rounded border border-emerald-200 font-mono text-xs">${result.shareUrl}</div><div class="flex gap-2"><a href="${result.shareUrl}" target="_blank" class="bg-emerald-700 text-white px-3 py-1.5 rounded-lg text-xs font-bold">🔗 ページを開く</a><button type="button" id="btnCopyShareUrl" class="bg-white border border-emerald-400 text-emerald-800 px-3 py-1.5 rounded-lg text-xs font-bold">📋 URLをコピー</button></div>`;
+        const previewUrl = `${result.shareUrl}?v=${Date.now()}`; // iPhone Safariの古いキャッシュ回避用
+        box.innerHTML = `
+          <div class="font-bold text-emerald-800">✅ 参加者配布ページ（全${count}本）を${modeText}！（GitHub Pages反映まで30〜60秒かかる場合があります）</div>
+          <div class="break-all bg-white p-2 rounded border border-emerald-200 font-mono text-xs">${result.shareUrl}</div>
+          <div class="flex gap-2">
+            <a href="${previewUrl}" target="_blank" class="bg-emerald-700 text-white px-3 py-1.5 rounded-lg text-xs font-bold">🔗 ページを開く（最新確認）</a>
+            <button type="button" id="btnCopyShareUrl" class="bg-white border border-emerald-400 text-emerald-800 px-3 py-1.5 rounded-lg text-xs font-bold">📋 配布URLをコピー</button>
+          </div>
+        `;
         document.getElementById("btnCopyShareUrl").onclick = () => navigator.clipboard.writeText(result.shareUrl).then(() => showToast("配布URLをコピーしました"));
         saveDraft(); renderAll();
       } catch (err) { box.innerHTML = `<div class="text-red-700 font-bold">❌ 配布ページ作成エラー: ${err.message}</div>`; }
@@ -2344,7 +2400,7 @@
               tLine.textContent = `⚠️ テクニカルデータ取得（${techRes.fetched}本成功 / エラー: ${techRes.errors.join(", ")}）`;
             } else {
               tLine.className = "text-emerald-700";
-              tLine.textContent = `✅ テクニカルデータの一括取得が完了しました（${techRes.fetched}本）`;
+              tLine.textContent = `✅ 定量テクニカルデータ＆詳細情報の一括取得が完了しました（${techRes.fetched}本）`;
             }
           }
         }
