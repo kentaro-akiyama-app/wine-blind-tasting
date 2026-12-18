@@ -48,7 +48,7 @@
 </head>
 <body class="pb-16">
 
-  <!-- 固定ヘッダー（重なり防止の flex-wrap レイアウト） -->
+  <!-- 固定ヘッダー -->
   <header id="appHeader" class="sticky top-0 z-30 bg-[#722f37] text-white shadow-md">
     <div class="max-w-3xl mx-auto px-3 sm:px-4 py-2 flex flex-wrap items-center justify-between gap-x-2 gap-y-1.5">
       <h1 class="text-sm sm:text-base font-bold tracking-wide whitespace-nowrap shrink-0">🍷 Blind Tasting</h1>
@@ -90,7 +90,7 @@
 
   <main class="max-w-3xl mx-auto px-3 sm:px-4 py-4 space-y-6">
 
-    <!-- 全ボトル共通エリア（場所・Googleマップ：町名まで取得） -->
+    <!-- 全ボトル共通エリア -->
     <div class="bg-stone-100/90 p-3.5 rounded-xl border border-stone-300 space-y-2">
       <div class="flex items-center justify-between">
         <span class="text-[11px] font-bold text-stone-600 tracking-wide">🌐 全ボトル共通（場所・地図）※ボトルごとの入力不要</span>
@@ -192,11 +192,11 @@
           <div>
             <label class="block text-xs font-bold text-gray-600 mb-1">予想：ヴィンテージ（年）</label>
             <select id="guessVintageSelect" class="w-full border border-stone-300 rounded-lg px-3 py-2 text-sm bg-white focus:outline-none focus:border-[#722f37]"></select>
-            <input type="number" id="guessVintageCustom" placeholder="西暦を入力（例: 1995）" class="hidden mt-1.5 w-full border border-stone-300 rounded-lg px-3 py-2 text-sm focus:outline-none focus:border-[#722f37]" />
+            <input type="number" min="0" inputmode="numeric" data-nonneg="true" id="guessVintageCustom" placeholder="西暦を入力（例: 1995）" class="hidden mt-1.5 w-full border border-stone-300 rounded-lg px-3 py-2 text-sm focus:outline-none focus:border-[#722f37]" />
           </div>
           <div>
             <label class="block text-xs font-bold text-gray-600 mb-1">予想：価格帯（円）</label>
-            <input type="number" data-field="guess.price" placeholder="例: 4000" class="w-full border border-stone-300 rounded-lg px-3 py-2 text-sm focus:outline-none focus:border-[#722f37]" />
+            <input type="number" min="0" inputmode="numeric" data-nonneg="true" data-field="guess.price" placeholder="例: 4000" class="w-full border border-stone-300 rounded-lg px-3 py-2 text-sm focus:outline-none focus:border-[#722f37]" />
           </div>
         </div>
         <div>
@@ -331,11 +331,11 @@
           <div>
             <label class="block text-xs font-bold text-gray-600 mb-1">年（ヴィンテージ）</label>
             <select id="infoVintageSelect" class="w-full border border-stone-300 rounded-lg px-3 py-2 text-sm bg-white focus:outline-none focus:border-[#722f37]"></select>
-            <input type="number" id="infoVintageCustom" placeholder="西暦を入力（例: 1995）" class="hidden mt-1.5 w-full border border-stone-300 rounded-lg px-3 py-2 text-sm focus:outline-none focus:border-[#722f37]" />
+            <input type="number" min="0" inputmode="numeric" data-nonneg="true" id="infoVintageCustom" placeholder="西暦を入力（例: 1995）" class="hidden mt-1.5 w-full border border-stone-300 rounded-lg px-3 py-2 text-sm focus:outline-none focus:border-[#722f37]" />
           </div>
           <div>
             <label class="block text-xs font-bold text-gray-600 mb-1">価格（円）</label>
-            <input type="number" data-field="info.price" placeholder="5500" class="w-full border border-stone-300 rounded-lg px-3 py-2 text-sm" />
+            <input type="number" min="0" inputmode="numeric" data-nonneg="true" data-field="info.price" placeholder="5500" class="w-full border border-stone-300 rounded-lg px-3 py-2 text-sm" />
           </div>
           <div>
             <label class="block text-xs font-bold text-gray-600 mb-1">輸入元（インポーター）</label>
@@ -465,7 +465,7 @@
     const MAX_BOTTLES = 12;
     const MAX_PHOTOS_PER_SIDE = 3;
     const MAX_GLASS_PHOTOS = 12;
-    const TECH_BATCH_SIZE = 6; // 6本まとめて1リクエストでテクニカルデータ検索（API回数大幅節約）
+    const TECH_BATCH_SIZE = 6;
     const OTHER_VAL = "__OTHER__";
 
     const TYPE_DOT_COLORS = {
@@ -577,7 +577,7 @@
     };
 
     // ==========================================
-    // 2. モーダル & トースト & GAS通信
+    // 2. モーダル & トースト & マイナス入力禁止ガード
     // ==========================================
     let toastTimer = null;
     function showToast(msg) {
@@ -603,6 +603,17 @@
       document.getElementById("confirmModal").classList.add("hidden");
       if (typeof confirmCallback === "function") confirmCallback();
       confirmCallback = null;
+    });
+
+    // 非負整数（マイナス・記号・指数入力を完全ブロック）
+    document.querySelectorAll('[data-nonneg="true"]').forEach(el => {
+      el.addEventListener("keydown", (e) => {
+        if (["-", "+", "e", "E", "."].includes(e.key)) e.preventDefault();
+      });
+      el.addEventListener("input", () => {
+        const cleaned = el.value.replace(/[^0-9]/g, "");
+        if (el.value !== cleaned) el.value = cleaned;
+      });
     });
 
     async function postToGasWithRetry(gasUrl, payloadObj, retries = 1) {
@@ -1402,7 +1413,6 @@
             let msg = errText;
             try { const j = JSON.parse(errText); if (j.error && j.error.message) msg = j.error.message; } catch {}
             lastError = `Gemini API Error (${res.status}): ${msg}`;
-            // 429(上限超過)はリトライしても無駄なので即終了して回数消費を防ぐ
             if (res.status === 503 && attempt === 0) continue;
             throw new Error(lastError);
           }
@@ -1529,7 +1539,6 @@
       return Array.isArray(parsed) ? parsed : (parsed.wines || []);
     }
 
-    // 最大6本まとめて1リクエストでテクニカルデータをWeb検索（API消費回数を1/6に削減）
     async function fetchTechnicalDataBatchDirect(wineEntries, onProgress) {
       const cfg = getGeminiConfigOrPrompt();
       if (!cfg) throw new Error("Gemini APIキーが未設定です");
@@ -1572,7 +1581,6 @@
         thinkingLevel: "MEDIUM"
       }, onProgress);
 
-      // ===WINE_N=== で分割して各ワインに格納
       const resultMap = {};
       if (wineEntries.length === 1 && !/===\s*WINE_\d+\s*===/.test(rawText)) {
         resultMap[0] = String(rawText).trim().slice(0, 1900);
@@ -1620,7 +1628,6 @@
           renderAll();
         } catch (techErr) {
           console.warn(`Tech batch ${b + 1} failed`, techErr);
-          // 429(回数上限)なら残りバッチも止めて無駄撃ちを防止
           if (String(techErr.message || "").includes("429")) throw techErr;
         }
       }
@@ -1672,7 +1679,6 @@
       saveDraft();
       renderAll();
 
-      // ステップ2：最大6本ずつまとめてテクニカルデータ検索（12本でも2リクエストだけ！）
       const allIndices = Array.from({ length: targetLen }, (_, i) => i);
       await fetchTechnicalDataForIndicesInBatches(allIndices, (msg) => { targetEl.innerHTML = msg; });
 
@@ -1772,7 +1778,7 @@
     });
 
     // ==========================================
-    // 9. 履歴呼び出し（同日一括読込 ＋ 個別読込）
+    // 9. 履歴呼び出し
     // ==========================================
     let cachedHistory = [];
     const historyModal = document.getElementById("historyModal");
@@ -2062,7 +2068,6 @@
           upLine.className = "text-emerald-700"; upLine.textContent = "✅ 集合写真をGoogleドライブに保存しました";
         }
 
-        // 個別写真のみ未解析のボトルがあれば先にラベル解析
         if (hasGeminiKey) {
           for (let i = 0; i < indices.length; i++) {
             const idx = indices[i], w = flight.wines[idx];
@@ -2079,7 +2084,6 @@
             }
           }
 
-          // 未取得のテクニカルデータを6本まとめてバッチ取得（省エネ！）
           const needsTech = indices.some(idx => flight.wines[idx].info.wineName.trim() && !flight.wines[idx].info.technicalData.trim());
           if (needsTech) {
             const tLine = document.createElement("div"); statusEl.appendChild(tLine);
