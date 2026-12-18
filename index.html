@@ -420,7 +420,7 @@
     </div>
   </div>
 
-  <!-- 設定モーダル（GAS URL ＋ Gemini APIキー直接接続設定） -->
+  <!-- 設定モーダル -->
   <div id="settingsModal" class="hidden fixed inset-0 z-50 bg-black/50 flex items-center justify-center p-4">
     <div class="bg-white rounded-2xl max-w-md w-full p-5 space-y-4 shadow-xl">
       <h3 class="font-bold text-base text-[#722f37]">⚙ 連携設定</h3>
@@ -652,6 +652,7 @@
       });
       return {
         wineType: "赤",
+        wineTypeTouched: false, // ユーザーが手動で選んだか判定（falseならAIの白/赤判定を自動反映）
         appearance: { intensity: "", other: [] },
         colors: [],
         aroma: aromaObj,
@@ -957,6 +958,7 @@
         btn.innerHTML = `<span style="width:8px;height:8px;border-radius:999px;background:${TYPE_DOT_COLORS[type]};margin-right:6px;display:inline-block;border:1px solid rgba(0,0,0,0.15);"></span>${type}`;
         btn.onclick = () => {
           w.wineType = type;
+          w.wineTypeTouched = true;
           if (type !== "スパークリング") w.colors = w.colors.filter(c => c.startsWith(`${type}:`));
           saveDraft(); renderBottleBar(); renderWineType(); renderAppearance(); renderColors(); renderLinkedDropdowns("guess"); renderLinkedDropdowns("info");
         };
@@ -1311,7 +1313,7 @@
     });
 
     // ==========================================
-    // 8. AI解析（ブラウザからGemini APIへ直接SSEストリーミング接続）
+    // 8. AI解析（直接SSEストリーミング＋maxOutputTokens:16384＋自動リトライ）
     // ==========================================
     function getGeminiConfigOrPrompt() {
       const apiKey = (localStorage.getItem(GEMINI_KEY_STORAGE) || "").trim();
@@ -1334,16 +1336,27 @@
       return parts;
     }
 
+    function parseGeminiOutput(rawText, jsonMode) {
+      const trimmed = String(rawText || "").trim();
+      if (!trimmed) return null;
+      if (!jsonMode) return trimmed.slice(0, 1900);
+      const cleaned = trimmed.replace(/^```json\s*/i, "").replace(/^```\s*/i, "").replace(/```\s*$/, "").trim();
+      try { return JSON.parse(cleaned); }
+      catch {
+        const first = cleaned.indexOf("{"), last = cleaned.lastIndexOf("}");
+        if (first !== -1 && last > first) return JSON.parse(cleaned.slice(first, last + 1));
+        throw new Error("JSONの読み取りに失敗しました");
+      }
+    }
+
     async function callGeminiDirectStream(apiKey, model, parts, options, onProgress) {
       const opt = options || {};
-      const url = `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(model)}:streamGenerateContent?alt=sse`;
-
-      const generationConfig = {};
+      const generationConfig = { maxOutputTokens: 16384 };
       if (opt.jsonMode) generationConfig.responseMimeType = "application/json";
       if (model.includes("gemini-4")) {
         generationConfig.thinkingConfig = {
           thinkingLevel: opt.thinkingLevel || "MEDIUM",
-          includeThoughts: true // 思考中もSSEパケットを流し続けてSafari切断を完全防止
+          includeThoughts: true
         };
       }
 
@@ -1353,20 +1366,34 @@
       const startedAt = Date.now();
       let lastError = "";
 
+      // 1回目: ストリーミング(SSE) / もし空応答・一時エラーなら2回目は通常(generateContent)で確実に再取得
       for (let attempt = 0; attempt < 2; attempt++) {
-        if (attempt > 0) await new Promise(r => setTimeout(r, 2000));
+        if (attempt > 0) await new Promise(r => setTimeout(r, 1500));
+        const useStream = attempt === 0;
+        const url = useStream
+          ? `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(model)}:streamGenerateContent?alt=sse`
+          : `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(model)}:generateContent`;
+
+        const bodyForAttempt = useStream ? reqBody : {
+          ...reqBody,
+          generationConfig: {
+            ...generationConfig,
+            thinkingConfig: model.includes("gemini-4") ? { thinkingLevel: opt.thinkingLevel || "MEDIUM" } : undefined
+          }
+        };
+
         const controller = new AbortController();
         const timeoutId = setTimeout(() => controller.abort(), 5 * 60 * 1000);
         const timer = setInterval(() => {
           const sec = Math.floor((Date.now() - startedAt) / 1000);
-          if (onProgress) onProgress(sec, null);
+          if (onProgress) onProgress(sec, useStream ? null : "再取得中...");
         }, 1000);
 
         try {
           const res = await fetch(url, {
             method: "POST",
             headers: { "Content-Type": "application/json", "x-goog-api-key": apiKey },
-            body: JSON.stringify(reqBody),
+            body: JSON.stringify(bodyForAttempt),
             signal: controller.signal
           });
 
@@ -1379,25 +1406,24 @@
             throw new Error(lastError);
           }
 
-          const reader = res.body.getReader();
-          const decoder = new TextDecoder("utf-8");
-          let buffer = "", fullText = "", thoughtChars = 0;
+          let fullText = "";
+          let finishReason = "";
 
-          while (true) {
-            const { value, done } = await reader.read();
-            if (done) break;
-            buffer += decoder.decode(value, { stream: true });
-            const lines = buffer.split("\n");
-            buffer = lines.pop() || "";
+          if (useStream && res.body && res.body.getReader) {
+            const reader = res.body.getReader();
+            const decoder = new TextDecoder("utf-8");
+            let buffer = "", thoughtChars = 0;
 
-            for (const rawLine of lines) {
+            const processLine = (rawLine) => {
               const line = rawLine.trim();
-              if (!line.startsWith("data:")) continue;
+              if (!line.startsWith("data:")) return;
               const jsonStr = line.slice(5).trim();
-              if (!jsonStr || jsonStr === "[DONE]") continue;
+              if (!jsonStr || jsonStr === "[DONE]") return;
               try {
                 const chunk = JSON.parse(jsonStr);
-                const cParts = (chunk.candidates && chunk.candidates[0] && chunk.candidates[0].content && chunk.candidates[0].content.parts) || [];
+                const cand = chunk.candidates && chunk.candidates[0];
+                if (cand && cand.finishReason) finishReason = cand.finishReason;
+                const cParts = (cand && cand.content && cand.content.parts) || [];
                 for (const pt of cParts) {
                   if (!pt.text) continue;
                   if (pt.thought) thoughtChars += pt.text.length;
@@ -1409,41 +1435,43 @@
                   onProgress(sec, phase);
                 }
               } catch {}
+            };
+
+            while (true) {
+              const { value, done } = await reader.read();
+              if (done) break;
+              buffer += decoder.decode(value, { stream: true });
+              const lines = buffer.split(/\r?\n/);
+              buffer = lines.pop() || "";
+              lines.forEach(processLine);
             }
+            if (buffer.trim()) processLine(buffer);
+          } else {
+            const data = await res.json();
+            const cand = data.candidates && data.candidates[0];
+            if (cand && cand.finishReason) finishReason = cand.finishReason;
+            const cParts = (cand && cand.content && cand.content.parts) || [];
+            fullText = cParts.filter(pt => pt.text && !pt.thought).map(pt => pt.text).join("\n");
           }
 
-          if (buffer.trim().startsWith("data:")) {
-            try {
-              const chunk = JSON.parse(buffer.trim().slice(5).trim());
-              const cParts = (chunk.candidates && chunk.candidates[0] && chunk.candidates[0].content && chunk.candidates[0].content.parts) || [];
-              for (const pt of cParts) { if (pt.text && !pt.thought) fullText += pt.text; }
-            } catch {}
-          }
+          const parsed = parseGeminiOutput(fullText, opt.jsonMode);
+          if (parsed !== null) return parsed;
 
-          const trimmed = fullText.trim();
-          if (!trimmed) throw new Error("AIからの応答が空でした。");
-
-          if (opt.jsonMode) {
-            const cleaned = trimmed.replace(/^```json\s*/i, "").replace(/^```\s*/i, "").replace(/```\s*$/, "").trim();
-            try { return JSON.parse(cleaned); }
-            catch {
-              const first = cleaned.indexOf("{"), last = cleaned.lastIndexOf("}");
-              if (first !== -1 && last > first) return JSON.parse(cleaned.slice(first, last + 1));
-              throw new Error("JSONの読み取りに失敗しました");
-            }
-          }
-          return trimmed.slice(0, 1900);
+          lastError = `AIからの応答が空でした（理由: ${finishReason || "不明"}）`;
         } finally {
           clearTimeout(timeoutId);
           clearInterval(timer);
         }
       }
-      throw new Error(lastError);
+      throw new Error(lastError || "AIからの応答が空でした。");
     }
 
     function applyAiResultToWine(w, ai, overwriteEmptyOnly = true) {
       if (!ai) return;
-      if (ai.wineType && MASTER.wineTypes.includes(ai.wineType) && (!overwriteEmptyOnly || !w.wineType)) w.wineType = ai.wineType;
+      // ユーザーが手動でタイプを選んでいなければAIのタイプ（白/赤/ロゼ等）を自動反映
+      if (ai.wineType && MASTER.wineTypes.includes(ai.wineType) && (!overwriteEmptyOnly || !w.wineTypeTouched)) {
+        w.wineType = ai.wineType;
+      }
       if (ai.wineName && (!overwriteEmptyOnly || !w.info.wineName)) w.info.wineName = String(ai.wineName);
       if (ai.vintage && (!overwriteEmptyOnly || !w.info.vintage)) w.info.vintage = String(ai.vintage);
       if (ai.country && (!overwriteEmptyOnly || !w.info.country)) w.info.country = String(ai.country);
@@ -1607,7 +1635,7 @@
       const summaryLines = [];
       for (let i = 0; i < targetLen; i++) {
         const w = flight.wines[i];
-        summaryLines.push(`<div><b>#${i + 1}</b>: ${w.info.wineName || "読取不明"}（${w.info.country || "-"} / ${w.info.variety || "-"} / ${w.info.vintage || "NV"}）${w.info.technicalData ? " 🔬" : ""}</div>`);
+        summaryLines.push(`<div><b>#${i + 1} (${w.wineType})</b>: ${w.info.wineName || "読取不明"}（${w.info.country || "-"} / ${w.info.variety || "-"} / ${w.info.vintage || "NV"}）${w.info.technicalData ? " 🔬" : ""}</div>`);
       }
       const overflowNote = mergedList.length > MAX_BOTTLES
         ? `<div class="text-amber-700 text-[11px]">※ 計${mergedList.length}本検出されたため、上限の${MAX_BOTTLES}本まで反映しました。</div>` : "";
@@ -1757,7 +1785,7 @@
     function buildEntryFromLoadedResult(result, item) {
       const rec = result.record || {}, def = createWineEntry();
       return {
-        ...def, wineType: rec.wineType || "赤",
+        ...def, wineType: rec.wineType || "赤", wineTypeTouched: true,
         appearance: { ...def.appearance, ...(rec.appearance || {}) },
         colors: Array.isArray(rec.colors) ? rec.colors : [],
         aroma: { ...def.aroma, ...(rec.aroma || {}) }, aromaNotes: rec.aromaNotes || "",
