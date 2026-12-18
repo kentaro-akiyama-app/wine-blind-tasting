@@ -218,7 +218,7 @@
         <div>
           <h3 class="font-bold text-sm text-indigo-950">📸 全ボトル集合写真（表・裏 各最大3枚／ズーム撮影も追加可）</h3>
           <p class="text-[11px] text-indigo-900/80 mt-0.5">
-            同じボトルのズーム写真や裏ラベルはAIが自動統合し、別ボトルは順番通りに抽出します（※解析中は別アプリに切り替えずお待ちください）。
+            同じボトルのズーム写真や裏ラベルはAIが自動統合し、別ボトルは順番通りに抽出します（現在のAI設定：<span id="aiConfigBadge" class="font-bold"></span>）。
           </p>
         </div>
         <div class="flex flex-wrap items-center gap-2 text-xs">
@@ -420,7 +420,7 @@
     </div>
   </div>
 
-  <!-- 設定モーダル -->
+  <!-- 設定モーダル（モデル・思考レベル プルダウン選択対応） -->
   <div id="settingsModal" class="hidden fixed inset-0 z-50 bg-black/50 flex items-center justify-center p-4">
     <div class="bg-white rounded-2xl max-w-md w-full p-5 space-y-4 shadow-xl">
       <h3 class="font-bold text-base text-[#722f37]">⚙ 連携設定</h3>
@@ -434,8 +434,23 @@
         <p class="text-[11px] text-stone-500">※ブラウザ内のみに保存され、直接ストリーミング解析します。</p>
       </div>
       <div class="space-y-1">
-        <label class="block text-xs font-bold text-stone-700">3. Geminiモデル名（通常は変更不要）</label>
-        <input type="text" id="geminiModelInput" placeholder="gemini-4-hydrogen" class="w-full border border-stone-300 rounded-lg px-3 py-2 text-sm" />
+        <label class="block text-xs font-bold text-stone-700">3. Geminiモデル名</label>
+        <select id="geminiModelSelect" class="w-full border border-stone-300 rounded-lg px-3 py-2 text-sm bg-white focus:outline-none focus:border-[#722f37]">
+          <option value="gemini-4-hydrogen">gemini-4-hydrogen（最上位・高精度）</option>
+          <option value="gemini-3.8-flash">gemini-3.8-flash（高速・混雑しにくい）</option>
+          <option value="gemini-flash-latest">gemini-flash-latest（最新Flash自動追従）</option>
+          <option value="__OTHER__">その他（自由入力）</option>
+        </select>
+        <input type="text" id="geminiModelCustom" placeholder="モデル名を入力（例: gemini-4-hydrogen）" class="hidden mt-1.5 w-full border border-stone-300 rounded-lg px-3 py-2 text-sm" />
+      </div>
+      <div class="space-y-1">
+        <label class="block text-xs font-bold text-stone-700">4. 思考レベル（Thinking Level）</label>
+        <select id="geminiThinkingSelect" class="w-full border border-stone-300 rounded-lg px-3 py-2 text-sm bg-white focus:outline-none focus:border-[#722f37]">
+          <option value="LOW">LOW（最速・タイムアウトしにくい・おすすめ）</option>
+          <option value="MEDIUM">MEDIUM（バランス・標準）</option>
+          <option value="HIGH">HIGH（最深思考・時間がかかる）</option>
+        </select>
+        <p class="text-[11px] text-stone-500">※LOWがいちばん速く、HIGHほど深く考えるため時間がかかります。</p>
       </div>
       <div class="flex justify-end gap-2">
         <button type="button" id="btnCloseSettings" class="px-4 py-2 text-sm rounded-lg bg-stone-100 text-stone-700">キャンセル</button>
@@ -467,6 +482,7 @@
     const MAX_GLASS_PHOTOS = 12;
     const TECH_BATCH_SIZE = 6;
     const OTHER_VAL = "__OTHER__";
+    const GEMINI_PRESET_MODELS = ["gemini-4-hydrogen", "gemini-3.8-flash", "gemini-flash-latest"];
 
     const TYPE_DOT_COLORS = {
       "赤": "#9f1239", "白": "#eab308", "ロゼ": "#f472b6", "オレンジ": "#ea580c", "スパークリング": "#38bdf8"
@@ -600,19 +616,10 @@
 
     let wakeLockSentinel = null;
     async function acquireWakeLock() {
-      try {
-        if ("wakeLock" in navigator) {
-          wakeLockSentinel = await navigator.wakeLock.request("screen");
-        }
-      } catch (e) {}
+      try { if ("wakeLock" in navigator) wakeLockSentinel = await navigator.wakeLock.request("screen"); } catch {}
     }
     async function releaseWakeLock() {
-      try {
-        if (wakeLockSentinel) {
-          await wakeLockSentinel.release();
-          wakeLockSentinel = null;
-        }
-      } catch (e) {}
+      try { if (wakeLockSentinel) { await wakeLockSentinel.release(); wakeLockSentinel = null; } } catch {}
     }
 
     let confirmCallback = null;
@@ -653,10 +660,7 @@
           });
           return await res.json();
         } catch (err) {
-          if (attempt < retries) {
-            await new Promise(r => setTimeout(r, 1500));
-            continue;
-          }
+          if (attempt < retries) { await new Promise(r => setTimeout(r, 1500)); continue; }
           throw err;
         }
       }
@@ -669,6 +673,7 @@
     const GAS_URL_KEY = "wine_blind_tasting_gas_url";
     const GEMINI_KEY_STORAGE = "wine_blind_tasting_gemini_key";
     const GEMINI_MODEL_STORAGE = "wine_blind_tasting_gemini_model";
+    const GEMINI_THINKING_STORAGE = "wine_blind_tasting_gemini_thinking";
 
     function getTodayString() {
       const d = new Date();
@@ -792,6 +797,13 @@
       } catch (e) {}
     }
 
+    function updateAiConfigBadge() {
+      const model = (localStorage.getItem(GEMINI_MODEL_STORAGE) || "gemini-4-hydrogen").trim();
+      const level = (localStorage.getItem(GEMINI_THINKING_STORAGE) || "MEDIUM").trim();
+      const el = document.getElementById("aiConfigBadge");
+      if (el) el.textContent = `${model} / 思考: ${level}`;
+    }
+
     // ==========================================
     // 4. 全ボトル共通：日付・位置情報
     // ==========================================
@@ -804,6 +816,7 @@
       const mapLink = document.getElementById("mapLink");
       if (flight.common.mapUrl) { mapLink.href = flight.common.mapUrl; mapLink.classList.remove("hidden"); }
       else { mapLink.classList.add("hidden"); }
+      updateAiConfigBadge();
     }
 
     async function fetchCurrentLocation(manual = false) {
@@ -1209,7 +1222,7 @@
     });
 
     // ==========================================
-    // 7. 写真管理（軽量化 1200px）
+    // 7. 写真管理
     // ==========================================
     function resizeImageToJpeg(file, maxSide = 1200) {
       return new Promise((resolve, reject) => {
@@ -1365,19 +1378,20 @@
     });
 
     // ==========================================
-    // 8. AI解析（Wake Lock付き・Abort時リトライ・無料枠フォールバック）
+    // 8. AI解析（モデル・思考レベル設定連動）
     // ==========================================
     const OFFICIAL_COUNTRY_LIST = "フランス / イタリア / スペイン / ドイツ / オーストリア / アメリカ / チリ / アルゼンチン / オーストラリア / ニュージーランド / 南アフリカ / ポルトガル / 日本 / ギリシャ / ジョージア / スロヴェニア / クロアチア / イギリス / ハンガリー";
 
     function getGeminiConfigOrPrompt() {
       const apiKey = (localStorage.getItem(GEMINI_KEY_STORAGE) || "").trim();
       const model = (localStorage.getItem(GEMINI_MODEL_STORAGE) || "gemini-4-hydrogen").trim();
+      const thinkingLevel = (localStorage.getItem(GEMINI_THINKING_STORAGE) || "MEDIUM").trim();
       if (!apiKey) {
         showToast("「⚙ 設定」から Gemini APIキー を入力してください");
         openSettingsModal();
         return null;
       }
-      return { apiKey, model };
+      return { apiKey, model, thinkingLevel };
     }
 
     function buildDirectPhotoParts(prompt, photos) {
@@ -1405,11 +1419,14 @@
 
     async function callGeminiDirectStream(apiKey, model, parts, options, onProgress) {
       const opt = options || {};
+      const level = opt.thinkingLevel || "MEDIUM";
+      const supportsThinkingLevel = model.includes("gemini-4") || model.includes("gemini-3");
+
       const generationConfig = { maxOutputTokens: 16384 };
       if (opt.jsonMode) generationConfig.responseMimeType = "application/json";
-      if (model.includes("gemini-4")) {
+      if (supportsThinkingLevel) {
         generationConfig.thinkingConfig = {
-          thinkingLevel: opt.thinkingLevel || "MEDIUM",
+          thinkingLevel: level,
           includeThoughts: true
         };
       }
@@ -1431,7 +1448,7 @@
           ...reqBody,
           generationConfig: {
             ...generationConfig,
-            thinkingConfig: model.includes("gemini-4") ? { thinkingLevel: opt.thinkingLevel || "MEDIUM" } : undefined
+            thinkingConfig: supportsThinkingLevel ? { thinkingLevel: level } : undefined
           }
         };
 
@@ -1514,11 +1531,11 @@
           lastError = `AIからの応答が空でした（理由: ${finishReason || "不明"}）`;
         } catch (fetchErr) {
           if (timedOut) {
-            throw new Error("AI解析が5分以内に完了せずタイムアウトしました。再度お試しください。");
+            throw new Error("AI解析が5分以内に完了せずタイムアウトしました。設定で思考レベルを LOW にするか、モデルを変更してお試しください。");
           }
           const isAbort = fetchErr && (fetchErr.name === "AbortError" || /abort|load failed/i.test(String(fetchErr.message || "")));
           if (isAbort && attempt === 0) {
-            lastError = "通信が中断されました（画面消灯またはアプリ切替）。自動再試行中...";
+            lastError = "通信が中断されました。自動再試行中...";
             if (onProgress) onProgress(Math.floor((Date.now() - startedAt) / 1000), "通信再試行中...");
             continue;
           }
@@ -1569,7 +1586,7 @@
         '  "importer": "輸入元・インポーター会社名"',
         "}"
       ].join("\n");
-      return callGeminiDirectStream(cfg.apiKey, cfg.model, buildDirectPhotoParts(prompt, photos), { jsonMode: true, thinkingLevel: "MEDIUM" }, onProgress);
+      return callGeminiDirectStream(cfg.apiKey, cfg.model, buildDirectPhotoParts(prompt, photos), { jsonMode: true, thinkingLevel: cfg.thinkingLevel }, onProgress);
     }
 
     async function analyzeAllLineupPhotosDirect(photos, order, onProgress) {
@@ -1604,7 +1621,7 @@
         "  ]",
         "}"
       ].join("\n");
-      const parsed = await callGeminiDirectStream(cfg.apiKey, cfg.model, buildDirectPhotoParts(prompt, photos), { jsonMode: true, thinkingLevel: "MEDIUM" }, onProgress);
+      const parsed = await callGeminiDirectStream(cfg.apiKey, cfg.model, buildDirectPhotoParts(prompt, photos), { jsonMode: true, thinkingLevel: cfg.thinkingLevel }, onProgress);
       return Array.isArray(parsed) ? parsed : (parsed.wines || []);
     }
 
@@ -1648,14 +1665,14 @@
       if (!searchToolUnavailableInSession) {
         try {
           rawText = await callGeminiDirectStream(cfg.apiKey, cfg.model, [{ text: prompt }], {
-            jsonMode: false, useSearch: true, thinkingLevel: "MEDIUM"
+            jsonMode: false, useSearch: true, thinkingLevel: cfg.thinkingLevel
           }, onProgress);
         } catch (err) {
           if (err.httpStatus === 429 || String(err.message || "").includes("429")) {
             searchToolUnavailableInSession = true;
             if (onProgress) onProgress(0, "無料枠のためAI知識モードで生成中...");
             rawText = await callGeminiDirectStream(cfg.apiKey, cfg.model, [{ text: prompt }], {
-              jsonMode: false, useSearch: false, thinkingLevel: "MEDIUM"
+              jsonMode: false, useSearch: false, thinkingLevel: cfg.thinkingLevel
             }, onProgress);
           } else {
             throw err;
@@ -1663,7 +1680,7 @@
         }
       } else {
         rawText = await callGeminiDirectStream(cfg.apiKey, cfg.model, [{ text: prompt }], {
-          jsonMode: false, useSearch: false, thinkingLevel: "MEDIUM"
+          jsonMode: false, useSearch: false, thinkingLevel: cfg.thinkingLevel
         }, onProgress);
       }
 
@@ -1720,7 +1737,8 @@
     }
 
     async function runGroupLineupAnalysisWithTech(statusEl) {
-      if (!getGeminiConfigOrPrompt()) return null;
+      const cfg = getGeminiConfigOrPrompt();
+      if (!cfg) return null;
       const targetEl = statusEl || document.getElementById("groupAnalyzeStatus");
       targetEl.classList.remove("hidden");
 
@@ -1730,10 +1748,10 @@
       await acquireWakeLock();
       try {
         let lastPhase = "接続中...";
-        targetEl.innerHTML = `⏳ [1/2] 全${allPhotos.length}枚の写真からボトルをAI解析・重複統合中...`;
+        targetEl.innerHTML = `⏳ [1/2] ${cfg.model} (${cfg.thinkingLevel}) で全${allPhotos.length}枚をAI解析中...`;
         const detected = await analyzeAllLineupPhotosDirect(allPhotos, flight.common.lineupOrder || "left_to_right", (sec, phase) => {
           if (phase) lastPhase = phase;
-          targetEl.innerHTML = `⏳ [1/2] 全${allPhotos.length}枚をAI解析中（${sec}秒・${lastPhase}）`;
+          targetEl.innerHTML = `⏳ [1/2] ${cfg.model} (${cfg.thinkingLevel}) 解析中（${sec}秒・${lastPhase}）`;
         });
 
         const targetLen = Math.min(MAX_BOTTLES, detected.length);
@@ -1782,7 +1800,8 @@
     });
 
     document.getElementById("btnAnalyzePhoto").addEventListener("click", async () => {
-      if (!getGeminiConfigOrPrompt()) return;
+      const cfg = getGeminiConfigOrPrompt();
+      if (!cfg) return;
       const w = currentWine(), photoList = getPhotoArray(w.photos);
       if (photoList.length === 0) return;
 
@@ -1790,7 +1809,7 @@
       const statusEl = document.getElementById("aiAnalyzeStatus");
       btn.disabled = true;
       btn.textContent = "⏳ AI解析 ＆ テクニカルデータ取得中...";
-      statusEl.textContent = "⏳ [1/2] 表・裏ラベルを解析中...";
+      statusEl.textContent = `⏳ [1/2] ${cfg.model} (${cfg.thinkingLevel}) で表・裏ラベルを解析中...`;
       statusEl.classList.remove("hidden");
 
       await acquireWakeLock();
@@ -1798,7 +1817,7 @@
         let lp = "接続中...";
         const analyzed = await analyzeSingleWineDirect(photoList, (sec, phase) => {
           if (phase) lp = phase;
-          statusEl.textContent = `⏳ [1/2] ラベル解析中（${sec}秒・${lp}）`;
+          statusEl.textContent = `⏳ [1/2] ${cfg.model} (${cfg.thinkingLevel}) 解析中（${sec}秒・${lp}）`;
         });
         applyAiResultToWine(w, analyzed, true);
         saveDraft(); renderAll();
@@ -2055,7 +2074,7 @@
     });
 
     // ==========================================
-    // 11. ナビゲーション・設定・リセット・送信
+    // 11. ナビゲーション・設定モーダル・リセット・送信
     // ==========================================
     const navBtns = Array.from(document.querySelectorAll(".nav-btn"));
     const sections = Array.from(document.querySelectorAll(".tasting-section"));
@@ -2104,21 +2123,46 @@
       });
     });
 
+    // 設定モーダル（モデル・思考レベル プルダウン制御）
     const modal = document.getElementById("settingsModal");
+    const modelSel = document.getElementById("geminiModelSelect");
+    const modelCustom = document.getElementById("geminiModelCustom");
+    const thinkingSel = document.getElementById("geminiThinkingSelect");
+
+    modelSel.addEventListener("change", () => {
+      const isOther = modelSel.value === OTHER_VAL;
+      modelCustom.classList.toggle("hidden", !isOther);
+      if (isOther) modelCustom.focus();
+    });
+
     function openSettingsModal() {
       document.getElementById("gasUrlInput").value = localStorage.getItem(GAS_URL_KEY) || "";
       document.getElementById("geminiKeyInput").value = localStorage.getItem(GEMINI_KEY_STORAGE) || "";
-      document.getElementById("geminiModelInput").value = localStorage.getItem(GEMINI_MODEL_STORAGE) || "gemini-4-hydrogen";
+      const savedModel = (localStorage.getItem(GEMINI_MODEL_STORAGE) || "gemini-4-hydrogen").trim();
+      if (GEMINI_PRESET_MODELS.includes(savedModel)) {
+        modelSel.value = savedModel;
+        modelCustom.classList.add("hidden");
+        modelCustom.value = "";
+      } else {
+        modelSel.value = OTHER_VAL;
+        modelCustom.classList.remove("hidden");
+        modelCustom.value = savedModel;
+      }
+      thinkingSel.value = (localStorage.getItem(GEMINI_THINKING_STORAGE) || "MEDIUM").trim();
       modal.classList.remove("hidden");
     }
+
     document.getElementById("btnSettings").addEventListener("click", openSettingsModal);
     document.getElementById("btnCloseSettings").addEventListener("click", () => modal.classList.add("hidden"));
     document.getElementById("btnSaveSettings").addEventListener("click", () => {
       localStorage.setItem(GAS_URL_KEY, document.getElementById("gasUrlInput").value.trim());
       localStorage.setItem(GEMINI_KEY_STORAGE, document.getElementById("geminiKeyInput").value.trim());
-      localStorage.setItem(GEMINI_MODEL_STORAGE, document.getElementById("geminiModelInput").value.trim() || "gemini-4-hydrogen");
+      const finalModel = modelSel.value === OTHER_VAL ? (modelCustom.value.trim() || "gemini-4-hydrogen") : modelSel.value;
+      localStorage.setItem(GEMINI_MODEL_STORAGE, finalModel);
+      localStorage.setItem(GEMINI_THINKING_STORAGE, thinkingSel.value || "MEDIUM");
       modal.classList.add("hidden");
-      showToast("設定を保存しました");
+      updateAiConfigBadge();
+      showToast(`設定を保存しました（${finalModel} / ${thinkingSel.value}）`);
     });
 
     document.getElementById("btnDownloadJson").addEventListener("click", () => {
