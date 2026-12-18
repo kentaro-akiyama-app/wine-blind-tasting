@@ -218,7 +218,7 @@
         <div>
           <h3 class="font-bold text-sm text-indigo-950">📸 全ボトル集合写真（表・裏 各最大3枚／ズーム撮影も追加可）</h3>
           <p class="text-[11px] text-indigo-900/80 mt-0.5">
-            同じボトルのズーム写真や裏ラベルはAIが自動統合し、別ボトルは順番通りに抽出します（無料枠・有料枠の両方に対応）。
+            同じボトルのズーム写真や裏ラベルはAIが自動統合し、別ボトルは順番通りに抽出します（※解析中は別アプリに切り替えずお待ちください）。
           </p>
         </div>
         <div class="flex flex-wrap items-center gap-2 text-xs">
@@ -587,7 +587,7 @@
     };
 
     // ==========================================
-    // 2. モーダル & トースト & 入力ガード & GAS通信
+    // 2. モーダル & トースト & 画面スリープ防止（Wake Lock）
     // ==========================================
     let toastTimer = null;
     function showToast(msg) {
@@ -596,6 +596,23 @@
       el.classList.remove("hidden");
       clearTimeout(toastTimer);
       toastTimer = setTimeout(() => el.classList.add("hidden"), 2800);
+    }
+
+    let wakeLockSentinel = null;
+    async function acquireWakeLock() {
+      try {
+        if ("wakeLock" in navigator) {
+          wakeLockSentinel = await navigator.wakeLock.request("screen");
+        }
+      } catch (e) {}
+    }
+    async function releaseWakeLock() {
+      try {
+        if (wakeLockSentinel) {
+          await wakeLockSentinel.release();
+          wakeLockSentinel = null;
+        }
+      } catch (e) {}
     }
 
     let confirmCallback = null;
@@ -1192,9 +1209,9 @@
     });
 
     // ==========================================
-    // 7. 写真管理
+    // 7. 写真管理（軽量化 1200px）
     // ==========================================
-    function resizeImageToJpeg(file, maxSide = 1400) {
+    function resizeImageToJpeg(file, maxSide = 1200) {
       return new Promise((resolve, reject) => {
         const reader = new FileReader();
         reader.onerror = reject;
@@ -1210,7 +1227,7 @@
             const canvas = document.createElement("canvas");
             canvas.width = width; canvas.height = height;
             canvas.getContext("2d").drawImage(img, 0, 0, width, height);
-            const dataUrl = canvas.toDataURL("image/jpeg", 0.8);
+            const dataUrl = canvas.toDataURL("image/jpeg", 0.78);
             resolve({ base64: dataUrl.split(",")[1], previewUrl: dataUrl });
           };
           img.src = ev.target.result;
@@ -1273,7 +1290,7 @@
         const files = Array.from(e.target.files || []); e.target.value = "";
         for (const f of files) {
           if (flight.groupPhotos[key].length >= MAX_PHOTOS_PER_SIDE) { showToast(`各面最大${MAX_PHOTOS_PER_SIDE}枚までです`); break; }
-          try { flight.groupPhotos[key].push(await resizeImageToJpeg(f, 1400)); flight.groupPhotosUploaded = null; flight.groupAnalyzedDone = false; }
+          try { flight.groupPhotos[key].push(await resizeImageToJpeg(f, 1200)); flight.groupPhotosUploaded = null; flight.groupAnalyzedDone = false; }
           catch { showToast("画像の読み込みに失敗しました"); }
         }
         renderGroupPhotoSlots();
@@ -1283,7 +1300,7 @@
         const arr = currentWine().photos[key];
         for (const f of files) {
           if (arr.length >= MAX_PHOTOS_PER_SIDE) { showToast(`各面最大${MAX_PHOTOS_PER_SIDE}枚までです`); break; }
-          try { arr.push(await resizeImageToJpeg(f, 1400)); } catch { showToast("画像の読み込みに失敗しました"); }
+          try { arr.push(await resizeImageToJpeg(f, 1200)); } catch { showToast("画像の読み込みに失敗しました"); }
         }
         renderSinglePhotoSlots(); renderBottleBar();
       });
@@ -1313,7 +1330,7 @@
       const files = Array.from(e.target.files || []); e.target.value = "";
       for (const f of files) {
         if (flight.glassPhotos.length >= MAX_GLASS_PHOTOS) { showToast(`グラス写真は最大${MAX_GLASS_PHOTOS}枚までです`); break; }
-        try { flight.glassPhotos.push({ ...(await resizeImageToJpeg(f, 1400)), saved: false }); } catch { showToast("読み込み失敗"); }
+        try { flight.glassPhotos.push({ ...(await resizeImageToJpeg(f, 1200)), saved: false }); } catch { showToast("読み込み失敗"); }
       }
       renderGlassPhotos();
     });
@@ -1348,7 +1365,7 @@
     });
 
     // ==========================================
-    // 8. AI解析（全写真まとめ渡し ＋ 6本一括テクニカル検索＋無料枠自動フォールバック）
+    // 8. AI解析（Wake Lock付き・Abort時リトライ・無料枠フォールバック）
     // ==========================================
     const OFFICIAL_COUNTRY_LIST = "フランス / イタリア / スペイン / ドイツ / オーストリア / アメリカ / チリ / アルゼンチン / オーストラリア / ニュージーランド / 南アフリカ / ポルトガル / 日本 / ギリシャ / ジョージア / スロヴェニア / クロアチア / イギリス / ハンガリー";
 
@@ -1418,8 +1435,9 @@
           }
         };
 
+        let timedOut = false;
         const controller = new AbortController();
-        const timeoutId = setTimeout(() => controller.abort(), 5 * 60 * 1000);
+        const timeoutId = setTimeout(() => { timedOut = true; controller.abort(); }, 5 * 60 * 1000);
         const timer = setInterval(() => {
           const sec = Math.floor((Date.now() - startedAt) / 1000);
           if (onProgress) onProgress(sec, useStream ? null : "再取得中...");
@@ -1494,6 +1512,20 @@
           const parsed = parseGeminiOutput(fullText, opt.jsonMode);
           if (parsed !== null) return parsed;
           lastError = `AIからの応答が空でした（理由: ${finishReason || "不明"}）`;
+        } catch (fetchErr) {
+          if (timedOut) {
+            throw new Error("AI解析が5分以内に完了せずタイムアウトしました。再度お試しください。");
+          }
+          const isAbort = fetchErr && (fetchErr.name === "AbortError" || /abort|load failed/i.test(String(fetchErr.message || "")));
+          if (isAbort && attempt === 0) {
+            lastError = "通信が中断されました（画面消灯またはアプリ切替）。自動再試行中...";
+            if (onProgress) onProgress(Math.floor((Date.now() - startedAt) / 1000), "通信再試行中...");
+            continue;
+          }
+          if (isAbort) {
+            throw new Error("通信が中断されました（解析中は別アプリに切り替えず画面を開いたままにしてください）。");
+          }
+          throw fetchErr;
         } finally {
           clearTimeout(timeoutId);
           clearInterval(timer);
@@ -1576,7 +1608,6 @@
       return Array.isArray(parsed) ? parsed : (parsed.wines || []);
     }
 
-    // 同一セッション内でGoogle検索が無料枠429だった場合、2回目以降は最初から検索なしで呼んでムダな429を回避
     let searchToolUnavailableInSession = false;
 
     async function fetchTechnicalDataBatchDirect(wineEntries, onProgress) {
@@ -1599,7 +1630,7 @@
 
       const prompt = [
         `以下の${wineEntries.length}本のワインそれぞれについて、公式テクニカルシートや生産者情報に基づいたテクニカルデータを日本語の箇条書きで簡潔にまとめてください。`,
-        "推測で数値を捏造せず、確実に把握している事実のみ記載してください（1本あたり350〜550文字程度、マークダウンの**は使わずプレーンテキストで）。",
+        "推測で数値を捏造せず、確実に把握している事実のみ簡潔に記載してください（1本あたり250〜400文字程度、マークダウンの**は使わずプレーンテキストで）。",
         "必ず各ワインの直前に ===WINE_1=== のように指定の区切り行をそのまま出力してください。",
         "",
         "対象ワイン:",
@@ -1607,11 +1638,9 @@
         "",
         "各ワインに含める項目（わかるもの）：",
         "・生産者/概要",
-        "・畑/土壌/標高/樹齢",
+        "・畑/土壌/樹齢",
         "・品種比率",
-        "・醸造（発酵容器・マセラシオン・MLF等）",
-        "・熟成（樽種類・新樽比率・期間）",
-        "・分析値（残糖・酸度・生産本数等）",
+        "・醸造/熟成（容器・樽比率・期間）",
         "・スタイル/特記事項"
       ].join("\n");
 
@@ -1622,7 +1651,6 @@
             jsonMode: false, useSearch: true, thinkingLevel: "MEDIUM"
           }, onProgress);
         } catch (err) {
-          // 無料枠ではGoogle検索ツールが429になるため、自動で「検索なし（gemini-4-hydrogen本体知識）」へ切替
           if (err.httpStatus === 429 || String(err.message || "").includes("429")) {
             searchToolUnavailableInSession = true;
             if (onProgress) onProgress(0, "無料枠のためAI知識モードで生成中...");
@@ -1699,35 +1727,40 @@
       const allPhotos = getPhotoArray(flight.groupPhotos);
       if (allPhotos.length === 0) return [];
 
-      let lastPhase = "接続中...";
-      targetEl.innerHTML = `⏳ [1/2] 全${allPhotos.length}枚の写真からボトルをAI解析・重複統合中...`;
-      const detected = await analyzeAllLineupPhotosDirect(allPhotos, flight.common.lineupOrder || "left_to_right", (sec, phase) => {
-        if (phase) lastPhase = phase;
-        targetEl.innerHTML = `⏳ [1/2] 全${allPhotos.length}枚をAI解析中（${sec}秒・${lastPhase}）`;
-      });
+      await acquireWakeLock();
+      try {
+        let lastPhase = "接続中...";
+        targetEl.innerHTML = `⏳ [1/2] 全${allPhotos.length}枚の写真からボトルをAI解析・重複統合中...`;
+        const detected = await analyzeAllLineupPhotosDirect(allPhotos, flight.common.lineupOrder || "left_to_right", (sec, phase) => {
+          if (phase) lastPhase = phase;
+          targetEl.innerHTML = `⏳ [1/2] 全${allPhotos.length}枚をAI解析中（${sec}秒・${lastPhase}）`;
+        });
 
-      const targetLen = Math.min(MAX_BOTTLES, detected.length);
-      while (flight.wines.length < targetLen) flight.wines.push(createWineEntry());
-      for (let i = 0; i < targetLen; i++) applyAiResultToWine(flight.wines[i], detected[i], true);
-      saveDraft();
-      renderAll();
+        const targetLen = Math.min(MAX_BOTTLES, detected.length);
+        while (flight.wines.length < targetLen) flight.wines.push(createWineEntry());
+        for (let i = 0; i < targetLen; i++) applyAiResultToWine(flight.wines[i], detected[i], true);
+        saveDraft();
+        renderAll();
 
-      const allIndices = Array.from({ length: targetLen }, (_, i) => i);
-      await fetchTechnicalDataForIndicesInBatches(allIndices, (msg) => { targetEl.innerHTML = msg; });
+        const allIndices = Array.from({ length: targetLen }, (_, i) => i);
+        await fetchTechnicalDataForIndicesInBatches(allIndices, (msg) => { targetEl.innerHTML = msg; });
 
-      flight.groupAnalyzedDone = true;
-      saveDraft();
-      renderAll();
+        flight.groupAnalyzedDone = true;
+        saveDraft();
+        renderAll();
 
-      const summaryLines = [];
-      for (let i = 0; i < targetLen; i++) {
-        const w = flight.wines[i];
-        summaryLines.push(`<div><b>#${i + 1} (${w.wineType})</b>: ${w.info.wineName || "読取不明"}（${w.info.country || "-"} / ${w.info.variety || "-"} / ${w.info.vintage || "NV"}）${w.info.technicalData ? " 🔬" : ""}</div>`);
+        const summaryLines = [];
+        for (let i = 0; i < targetLen; i++) {
+          const w = flight.wines[i];
+          summaryLines.push(`<div><b>#${i + 1} (${w.wineType})</b>: ${w.info.wineName || "読取不明"}（${w.info.country || "-"} / ${w.info.variety || "-"} / ${w.info.vintage || "NV"}）${w.info.technicalData ? " 🔬" : ""}</div>`);
+        }
+        const overflowNote = detected.length > MAX_BOTTLES
+          ? `<div class="text-amber-700 text-[11px]">※ 計${detected.length}本検出されたため、上限の${MAX_BOTTLES}本まで反映しました。</div>` : "";
+        targetEl.innerHTML = `<div class="font-bold text-emerald-700">✅ ${targetLen}本のラベル解析＆テクニカルデータ取得が完了しました！</div>` + overflowNote + summaryLines.join("");
+        return detected;
+      } finally {
+        await releaseWakeLock();
       }
-      const overflowNote = detected.length > MAX_BOTTLES
-        ? `<div class="text-amber-700 text-[11px]">※ 計${detected.length}本検出されたため、上限の${MAX_BOTTLES}本まで反映しました。</div>` : "";
-      targetEl.innerHTML = `<div class="font-bold text-emerald-700">✅ ${targetLen}本のラベル解析＆テクニカルデータ取得が完了しました！</div>` + overflowNote + summaryLines.join("");
-      return detected;
     }
 
     document.getElementById("btnAnalyzeGroupPhoto").addEventListener("click", async () => {
@@ -1760,6 +1793,7 @@
       statusEl.textContent = "⏳ [1/2] 表・裏ラベルを解析中...";
       statusEl.classList.remove("hidden");
 
+      await acquireWakeLock();
       try {
         let lp = "接続中...";
         const analyzed = await analyzeSingleWineDirect(photoList, (sec, phase) => {
@@ -1786,6 +1820,7 @@
       } catch (err) {
         statusEl.textContent = `❌ AI解析エラー: ${err.message}`;
       } finally {
+        await releaseWakeLock();
         btn.disabled = false;
         btn.textContent = "✨ このボトルの写真からAI自動入力 ＆ テクニカルデータ取得";
       }
@@ -1797,6 +1832,7 @@
       if (isPlaceholderWineName(w.info.wineName)) { showToast("先にワイン名を入力してください"); return; }
       const btn = document.getElementById("btnFetchTechOne");
       btn.disabled = true;
+      await acquireWakeLock();
       try {
         const map = await fetchTechnicalDataBatchDirect([{ idx: flight.activeIdx, wine: w }], (sec) => { btn.textContent = `⏳ 調査中(${sec}秒)...`; });
         if (map[0]) w.info.technicalData = map[0];
@@ -1805,6 +1841,7 @@
       } catch (err) {
         showToast(`取得失敗: ${err.message}`);
       } finally {
+        await releaseWakeLock();
         btn.disabled = false;
         btn.textContent = "🔍 この1本だけAI調査";
       }
@@ -2125,6 +2162,7 @@
       statusEl.className = "p-4 rounded-xl text-sm font-medium bg-stone-100 text-stone-800 border border-stone-300 space-y-2";
       statusEl.innerHTML = "";
 
+      await acquireWakeLock();
       try {
         const hasGeminiKey = !!(localStorage.getItem(GEMINI_KEY_STORAGE) || "").trim();
         let groupSavedPhotos = [];
@@ -2195,6 +2233,7 @@
       } catch (topErr) {
         const errDiv = document.createElement("div"); errDiv.className = "text-red-700"; errDiv.textContent = `❌ 処理エラー: ${topErr.message}`; statusEl.appendChild(errDiv);
       } finally {
+        await releaseWakeLock();
         btnOne.disabled = false; btnAll.disabled = false; renderAll();
       }
     }
