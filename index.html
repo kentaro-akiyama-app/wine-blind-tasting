@@ -48,15 +48,15 @@
 </head>
 <body class="pb-16">
 
-  <!-- 固定ヘッダー -->
+  <!-- 固定ヘッダー（重なり防止の flex-wrap レイアウト） -->
   <header id="appHeader" class="sticky top-0 z-30 bg-[#722f37] text-white shadow-md">
-    <div class="max-w-3xl mx-auto px-3 sm:px-4 pt-2 pb-1.5 flex items-center justify-between gap-1.5">
-      <h1 class="text-sm sm:text-base font-bold tracking-wide whitespace-nowrap">🍷 Blind Tasting</h1>
-      <div class="flex items-center gap-1 sm:gap-1.5 overflow-x-auto no-scrollbar">
-        <button type="button" id="btnHistory" class="text-xs bg-amber-500/90 hover:bg-amber-500 text-white font-bold px-2.5 py-1.5 rounded-lg whitespace-nowrap">📂 履歴・編集</button>
-        <button type="button" id="btnSettings" class="text-xs bg-white/15 hover:bg-white/25 px-2 py-1.5 rounded-lg whitespace-nowrap">⚙ 設定</button>
-        <button type="button" id="btnResetCurrent" class="text-xs bg-white/15 hover:bg-white/25 px-2 py-1.5 rounded-lg whitespace-nowrap">1本クリア</button>
-        <button type="button" id="btnResetAll" class="text-xs bg-red-950/50 hover:bg-red-950/70 px-2 py-1.5 rounded-lg whitespace-nowrap">全クリア</button>
+    <div class="max-w-3xl mx-auto px-3 sm:px-4 py-2 flex flex-wrap items-center justify-between gap-x-2 gap-y-1.5">
+      <h1 class="text-sm sm:text-base font-bold tracking-wide whitespace-nowrap shrink-0">🍷 Blind Tasting</h1>
+      <div class="flex items-center gap-1.5 flex-wrap">
+        <button type="button" id="btnHistory" class="text-[11px] sm:text-xs bg-amber-500 hover:bg-amber-600 text-white font-bold px-2.5 py-1.5 rounded-lg whitespace-nowrap shrink-0">📂 履歴・編集</button>
+        <button type="button" id="btnSettings" class="text-[11px] sm:text-xs bg-white/15 hover:bg-white/25 px-2.5 py-1.5 rounded-lg whitespace-nowrap shrink-0">⚙ 設定</button>
+        <button type="button" id="btnResetCurrent" class="text-[11px] sm:text-xs bg-white/15 hover:bg-white/25 px-2.5 py-1.5 rounded-lg whitespace-nowrap shrink-0">1本クリア</button>
+        <button type="button" id="btnResetAll" class="text-[11px] sm:text-xs bg-red-950/50 hover:bg-red-950/70 px-2.5 py-1.5 rounded-lg whitespace-nowrap shrink-0">全クリア</button>
       </div>
     </div>
 
@@ -218,7 +218,7 @@
         <div>
           <h3 class="font-bold text-sm text-indigo-950">📸 全ボトル集合写真（表・裏 各最大3枚／ズーム撮影も追加可）</h3>
           <p class="text-[11px] text-indigo-900/80 mt-0.5">
-            Gemini API へ直接ストリーミング接続するため、60秒制限なしで gemini-4-hydrogen（中）が高速・確実に解析します。
+            省エネ＆タイムアウト防止設計：テクニカルデータは6本まとめて検索し、12本でも合計たった4リクエストで完了します。
           </p>
         </div>
         <div class="flex flex-wrap items-center gap-2 text-xs">
@@ -431,7 +431,7 @@
       <div class="space-y-1">
         <label class="block text-xs font-bold text-stone-700">2. Gemini APIキー（写真AI解析・テクニカル調査用）</label>
         <input type="password" id="geminiKeyInput" placeholder="Google AI Studio の APIキー" class="w-full border border-stone-300 rounded-lg px-3 py-2 text-sm" />
-        <p class="text-[11px] text-stone-500">※お使いのブラウザ内のみに保存され、GASの60秒制限を回避して直接ストリーミング解析します。</p>
+        <p class="text-[11px] text-stone-500">※ブラウザ内のみに保存され、直接ストリーミング解析します。</p>
       </div>
       <div class="space-y-1">
         <label class="block text-xs font-bold text-stone-700">3. Geminiモデル名（通常は変更不要）</label>
@@ -465,6 +465,7 @@
     const MAX_BOTTLES = 12;
     const MAX_PHOTOS_PER_SIDE = 3;
     const MAX_GLASS_PHOTOS = 12;
+    const TECH_BATCH_SIZE = 6; // 6本まとめて1リクエストでテクニカルデータ検索（API回数大幅節約）
     const OTHER_VAL = "__OTHER__";
 
     const TYPE_DOT_COLORS = {
@@ -652,7 +653,7 @@
       });
       return {
         wineType: "赤",
-        wineTypeTouched: false, // ユーザーが手動で選んだか判定（falseならAIの白/赤判定を自動反映）
+        wineTypeTouched: false,
         appearance: { intensity: "", other: [] },
         colors: [],
         aroma: aromaObj,
@@ -1300,7 +1301,7 @@
 
     document.getElementById("btnSaveGlassPhotos").addEventListener("click", async () => {
       const gasUrl = localStorage.getItem(GAS_URL_KEY);
-      if (!gasUrl) { showToast("GAS URLを設定してください"); modal.classList.remove("hidden"); return; }
+      if (!gasUrl) { showToast("GAS URLを設定してください"); openSettingsModal(); return; }
       const btn = document.getElementById("btnSaveGlassPhotos"), st = document.getElementById("glassStatusMsg");
       btn.disabled = true;
       try {
@@ -1313,7 +1314,7 @@
     });
 
     // ==========================================
-    // 8. AI解析（直接SSEストリーミング＋maxOutputTokens:16384＋自動リトライ）
+    // 8. AI解析（省エネ6本一括検索 ＋ 直接SSEストリーミング5分待機）
     // ==========================================
     function getGeminiConfigOrPrompt() {
       const apiKey = (localStorage.getItem(GEMINI_KEY_STORAGE) || "").trim();
@@ -1339,7 +1340,7 @@
     function parseGeminiOutput(rawText, jsonMode) {
       const trimmed = String(rawText || "").trim();
       if (!trimmed) return null;
-      if (!jsonMode) return trimmed.slice(0, 1900);
+      if (!jsonMode) return trimmed;
       const cleaned = trimmed.replace(/^```json\s*/i, "").replace(/^```\s*/i, "").replace(/```\s*$/, "").trim();
       try { return JSON.parse(cleaned); }
       catch {
@@ -1366,7 +1367,6 @@
       const startedAt = Date.now();
       let lastError = "";
 
-      // 1回目: ストリーミング(SSE) / もし空応答・一時エラーなら2回目は通常(generateContent)で確実に再取得
       for (let attempt = 0; attempt < 2; attempt++) {
         if (attempt > 0) await new Promise(r => setTimeout(r, 1500));
         const useStream = attempt === 0;
@@ -1402,12 +1402,12 @@
             let msg = errText;
             try { const j = JSON.parse(errText); if (j.error && j.error.message) msg = j.error.message; } catch {}
             lastError = `Gemini API Error (${res.status}): ${msg}`;
-            if ((res.status === 503 || res.status === 429) && attempt === 0) continue;
+            // 429(上限超過)はリトライしても無駄なので即終了して回数消費を防ぐ
+            if (res.status === 503 && attempt === 0) continue;
             throw new Error(lastError);
           }
 
-          let fullText = "";
-          let finishReason = "";
+          let fullText = "", finishReason = "";
 
           if (useStream && res.body && res.body.getReader) {
             const reader = res.body.getReader();
@@ -1456,7 +1456,6 @@
 
           const parsed = parseGeminiOutput(fullText, opt.jsonMode);
           if (parsed !== null) return parsed;
-
           lastError = `AIからの応答が空でした（理由: ${finishReason || "不明"}）`;
         } finally {
           clearTimeout(timeoutId);
@@ -1468,7 +1467,6 @@
 
     function applyAiResultToWine(w, ai, overwriteEmptyOnly = true) {
       if (!ai) return;
-      // ユーザーが手動でタイプを選んでいなければAIのタイプ（白/赤/ロゼ等）を自動反映
       if (ai.wineType && MASTER.wineTypes.includes(ai.wineType) && (!overwriteEmptyOnly || !w.wineTypeTouched)) {
         w.wineType = ai.wineType;
       }
@@ -1531,37 +1529,101 @@
       return Array.isArray(parsed) ? parsed : (parsed.wines || []);
     }
 
-    async function fetchTechnicalDataDirect(wine, onProgress) {
-      if (!wine.info.wineName || !wine.info.wineName.trim()) return "";
+    // 最大6本まとめて1リクエストでテクニカルデータをWeb検索（API消費回数を1/6に削減）
+    async function fetchTechnicalDataBatchDirect(wineEntries, onProgress) {
       const cfg = getGeminiConfigOrPrompt();
       if (!cfg) throw new Error("Gemini APIキーが未設定です");
-      const desc = [
-        wine.info.wineName ? `ワイン名: ${wine.info.wineName}` : "",
-        wine.info.vintage ? `ヴィンテージ: ${wine.info.vintage}` : "",
-        wine.wineType ? `タイプ: ${wine.wineType}` : "",
-        wine.info.country ? `国: ${wine.info.country}` : "",
-        wine.info.region ? `地域: ${wine.info.region}` : "",
-        wine.info.variety ? `品種: ${wine.info.variety}` : "",
-        wine.info.importer ? `輸入元: ${wine.info.importer}` : ""
-      ].filter(Boolean).join(" / ");
+
+      const listLines = wineEntries.map((item, idx) => {
+        const w = item.wine;
+        const desc = [
+          w.info.wineName ? `ワイン名: ${w.info.wineName}` : "",
+          w.info.vintage ? `ヴィンテージ: ${w.info.vintage}` : "",
+          w.wineType ? `タイプ: ${w.wineType}` : "",
+          w.info.country ? `国: ${w.info.country}` : "",
+          w.info.region ? `地域: ${w.info.region}` : "",
+          w.info.variety ? `品種: ${w.info.variety}` : "",
+          w.info.importer ? `輸入元: ${w.info.importer}` : ""
+        ].filter(Boolean).join(" / ");
+        return `===WINE_${idx + 1}===\n${desc}`;
+      }).join("\n");
 
       const prompt = [
-        "以下のワインについてWeb検索を行い、公式テクニカルシートやインポーター資料に基づいたテクニカルデータを日本語の1つの見やすいテキスト（箇条書き）にまとめてください。",
-        "推測で数値を捏造せず、確認できた事実のみを簡潔に記載してください（全体で600〜1000文字程度、マークダウン記号の**は使わずプレーンテキストで）。",
+        `以下の${wineEntries.length}本のワインそれぞれについてWeb検索を行い、公式テクニカルシートやインポーター資料に基づいたテクニカルデータを日本語の箇条書きで簡潔にまとめてください。`,
+        "推測で数値を捏造せず確認できた事実のみ記載してください（1本あたり350〜550文字程度、マークダウンの**は使わずプレーンテキストで）。",
+        "必ず各ワインの直前に ===WINE_1=== のように指定の区切り行をそのまま出力してください。",
         "",
-        "対象ワイン: " + desc,
+        "対象ワイン:",
+        listLines,
         "",
-        "含める項目（確認できたもの）：",
-        "・生産者 / ドメーヌ概要",
-        "・畑 / 土壌 / 標高 / 樹齢",
-        "・品種比率（ブレンドの場合）",
-        "・醸造（発酵容器、マセラシオン、MLF等）",
-        "・熟成（樽種類、新樽比率、熟成期間）",
-        "・分析値（残糖・酸度・SO2・生産本数など確認できれば）",
-        "・ワインのスタイル / 特記事項"
+        "各ワインに含める項目（確認できたもの）：",
+        "・生産者/概要",
+        "・畑/土壌/標高/樹齢",
+        "・品種比率",
+        "・醸造（発酵容器・マセラシオン・MLF等）",
+        "・熟成（樽種類・新樽比率・期間）",
+        "・分析値（残糖・酸度・生産本数等）",
+        "・スタイル/特記事項"
       ].join("\n");
 
-      return callGeminiDirectStream(cfg.apiKey, cfg.model, [{ text: prompt }], { jsonMode: false, useSearch: true, thinkingLevel: "MEDIUM" }, onProgress);
+      const rawText = await callGeminiDirectStream(cfg.apiKey, cfg.model, [{ text: prompt }], {
+        jsonMode: false,
+        useSearch: true,
+        thinkingLevel: "MEDIUM"
+      }, onProgress);
+
+      // ===WINE_N=== で分割して各ワインに格納
+      const resultMap = {};
+      if (wineEntries.length === 1 && !/===\s*WINE_\d+\s*===/.test(rawText)) {
+        resultMap[0] = String(rawText).trim().slice(0, 1900);
+        return resultMap;
+      }
+
+      const regex = /===\s*WINE_(\d+)\s*===/g;
+      const matches = [];
+      let m;
+      while ((m = regex.exec(rawText)) !== null) {
+        matches.push({ num: Number(m[1]), start: m.index + m[0].length, headerStart: m.index });
+      }
+      for (let i = 0; i < matches.length; i++) {
+        const cur = matches[i];
+        const end = (i + 1 < matches.length) ? matches[i + 1].headerStart : rawText.length;
+        const body = rawText.slice(cur.start, end).trim().slice(0, 1900);
+        if (cur.num >= 1 && cur.num <= wineEntries.length && body) {
+          resultMap[cur.num - 1] = body;
+        }
+      }
+      return resultMap;
+    }
+
+    async function fetchTechnicalDataForIndicesInBatches(indices, onStatusUpdate) {
+      const targets = indices
+        .map(idx => ({ idx, wine: flight.wines[idx] }))
+        .filter(item => item.wine && item.wine.info.wineName.trim() && !item.wine.info.technicalData.trim());
+      if (targets.length === 0) return;
+
+      const totalBatches = Math.ceil(targets.length / TECH_BATCH_SIZE);
+      for (let b = 0; b < totalBatches; b++) {
+        const chunk = targets.slice(b * TECH_BATCH_SIZE, (b + 1) * TECH_BATCH_SIZE);
+        const rangeLabel = chunk.map(c => `#${c.idx + 1}`).join(",");
+        let lastPhase = "Web検索中...";
+        if (onStatusUpdate) onStatusUpdate(`⏳ [2/2] テクニカルデータをまとめてAI検索中（グループ ${b + 1}/${totalBatches}：${rangeLabel}）...`);
+        try {
+          const map = await fetchTechnicalDataBatchDirect(chunk, (sec, phase) => {
+            if (phase) lastPhase = phase;
+            if (onStatusUpdate) onStatusUpdate(`⏳ [2/2] テクニカルデータ検索中（グループ ${b + 1}/${totalBatches}：${rangeLabel}・${sec}秒・${lastPhase}）`);
+          });
+          chunk.forEach((item, localIdx) => {
+            if (map[localIdx]) item.wine.info.technicalData = map[localIdx];
+          });
+          saveDraft();
+          renderAll();
+        } catch (techErr) {
+          console.warn(`Tech batch ${b + 1} failed`, techErr);
+          // 429(回数上限)なら残りバッチも止めて無駄撃ちを防止
+          if (String(techErr.message || "").includes("429")) throw techErr;
+        }
+      }
     }
 
     async function runGroupLineupAnalysisWithTech(statusEl) {
@@ -1610,23 +1672,9 @@
       saveDraft();
       renderAll();
 
-      for (let i = 0; i < targetLen; i++) {
-        const w = flight.wines[i];
-        if (!w.info.wineName || w.info.technicalData) continue;
-        let lastPhase = "検索中...";
-        targetEl.innerHTML = `⏳ [2/2] テクニカルデータをAI検索中...（${i + 1}/${targetLen}本目: ${w.info.wineName}）`;
-        try {
-          const tech = await fetchTechnicalDataDirect(w, (sec, phase) => {
-            if (phase) lastPhase = phase;
-            targetEl.innerHTML = `⏳ [2/2] テクニカルデータ検索中（${i + 1}/${targetLen}: ${w.info.wineName}・${sec}秒・${lastPhase}）`;
-          });
-          if (tech) w.info.technicalData = tech;
-          saveDraft();
-          renderAll();
-        } catch (techErr) {
-          console.warn(`Tech fetch failed for #${i + 1}`, techErr);
-        }
-      }
+      // ステップ2：最大6本ずつまとめてテクニカルデータ検索（12本でも2リクエストだけ！）
+      const allIndices = Array.from({ length: targetLen }, (_, i) => i);
+      await fetchTechnicalDataForIndicesInBatches(allIndices, (msg) => { targetEl.innerHTML = msg; });
 
       flight.groupAnalyzedDone = true;
       saveDraft();
@@ -1686,11 +1734,11 @@
           let tp = "検索中...";
           statusEl.textContent = `⏳ [2/2] 「${w.info.wineName}」のテクニカルデータを検索中...`;
           try {
-            const tech = await fetchTechnicalDataDirect(w, (sec, phase) => {
+            const map = await fetchTechnicalDataBatchDirect([{ idx: flight.activeIdx, wine: w }], (sec, phase) => {
               if (phase) tp = phase;
               statusEl.textContent = `⏳ [2/2] テクニカルデータ検索中（${sec}秒・${tp}）`;
             });
-            if (tech) w.info.technicalData = tech;
+            if (map[0]) w.info.technicalData = map[0];
           } catch {}
         }
         saveDraft(); renderAll();
@@ -1711,8 +1759,8 @@
       const btn = document.getElementById("btnFetchTechOne");
       btn.disabled = true;
       try {
-        const tech = await fetchTechnicalDataDirect(w, (sec) => { btn.textContent = `⏳ 調査中(${sec}秒)...`; });
-        w.info.technicalData = tech;
+        const map = await fetchTechnicalDataBatchDirect([{ idx: flight.activeIdx, wine: w }], (sec) => { btn.textContent = `⏳ 調査中(${sec}秒)...`; });
+        if (map[0]) w.info.technicalData = map[0];
         saveDraft(); renderAll();
         showToast("テクニカルデータを取得しました");
       } catch (err) {
@@ -2000,10 +2048,11 @@
       statusEl.innerHTML = "";
 
       try {
+        const hasGeminiKey = !!(localStorage.getItem(GEMINI_KEY_STORAGE) || "").trim();
         let groupSavedPhotos = [];
         if (getPhotoArray(flight.groupPhotos).length > 0) {
           const anyMissingInfo = flight.wines.some(w => !w.info.wineName.trim());
-          if (!flight.groupAnalyzedDone && anyMissingInfo && (localStorage.getItem(GEMINI_KEY_STORAGE) || "").trim()) {
+          if (!flight.groupAnalyzedDone && anyMissingInfo && hasGeminiKey) {
             const gLine = document.createElement("div"); statusEl.appendChild(gLine);
             await runGroupLineupAnalysisWithTech(gLine);
             if (isBatchAll) indices = flight.wines.map((w, idx) => (!w.saved ? idx : -1)).filter(idx => idx !== -1);
@@ -2013,29 +2062,37 @@
           upLine.className = "text-emerald-700"; upLine.textContent = "✅ 集合写真をGoogleドライブに保存しました";
         }
 
-        const hasGeminiKey = !!(localStorage.getItem(GEMINI_KEY_STORAGE) || "").trim();
+        // 個別写真のみ未解析のボトルがあれば先にラベル解析
+        if (hasGeminiKey) {
+          for (let i = 0; i < indices.length; i++) {
+            const idx = indices[i], w = flight.wines[idx];
+            const ownPhotos = getPhotoArray(w.photos);
+            if (ownPhotos.length > 0 && !w.info.wineName.trim()) {
+              const aLine = document.createElement("div"); statusEl.appendChild(aLine);
+              aLine.textContent = `⏳ ボトル #${idx + 1} のラベルをAI解析中...`;
+              const analyzed = await analyzeSingleWineDirect(ownPhotos, (sec, phase) => {
+                aLine.textContent = `⏳ ボトル #${idx + 1} ラベル解析中（${sec}秒${phase ? "・" + phase : ""}）`;
+              });
+              applyAiResultToWine(w, analyzed, true);
+              aLine.className = "text-emerald-700";
+              aLine.textContent = `✅ ボトル #${idx + 1}（${w.info.wineName}）ラベル解析完了`;
+            }
+          }
+
+          // 未取得のテクニカルデータを6本まとめてバッチ取得（省エネ！）
+          const needsTech = indices.some(idx => flight.wines[idx].info.wineName.trim() && !flight.wines[idx].info.technicalData.trim());
+          if (needsTech) {
+            const tLine = document.createElement("div"); statusEl.appendChild(tLine);
+            await fetchTechnicalDataForIndicesInBatches(indices, (msg) => { tLine.textContent = msg; });
+            tLine.className = "text-emerald-700";
+            tLine.textContent = "✅ テクニカルデータの一括取得が完了しました";
+          }
+        }
+
         for (let i = 0; i < indices.length; i++) {
           const idx = indices[i], w = flight.wines[idx];
           const line = document.createElement("div"); statusEl.appendChild(line);
           try {
-            const ownPhotos = getPhotoArray(w.photos);
-            if (hasGeminiKey && ownPhotos.length > 0 && !w.info.wineName.trim()) {
-              line.textContent = `⏳ ボトル #${idx + 1} のラベルをAI解析中...`;
-              const analyzed = await analyzeSingleWineDirect(ownPhotos, (sec, phase) => {
-                line.textContent = `⏳ ボトル #${idx + 1} ラベル解析中（${sec}秒${phase ? "・" + phase : ""}）`;
-              });
-              applyAiResultToWine(w, analyzed, true);
-            }
-            if (hasGeminiKey && w.info.wineName.trim() && !w.info.technicalData.trim()) {
-              line.textContent = `⏳ ボトル #${idx + 1}（${w.info.wineName}）のテクニカルデータを調査中...`;
-              try {
-                const tech = await fetchTechnicalDataDirect(w, (sec, phase) => {
-                  line.textContent = `⏳ ボトル #${idx + 1} テクニカルデータ検索中（${sec}秒${phase ? "・" + phase : ""}）`;
-                });
-                if (tech) w.info.technicalData = tech;
-              } catch {}
-            }
-
             const isUpdate = !!w.notionPageId;
             line.textContent = isUpdate ? `⏳ ボトル #${idx + 1} を上書き更新中... (${i + 1}/${indices.length})` : `⏳ ボトル #${idx + 1} を保存中... (${i + 1}/${indices.length})`;
             const result = await sendSingleBottle(gasUrl, w, idx + 1, groupSavedPhotos);
