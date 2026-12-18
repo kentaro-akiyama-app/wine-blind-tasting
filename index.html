@@ -218,7 +218,7 @@
         <div>
           <h3 class="font-bold text-sm text-indigo-950">📸 全ボトル集合写真（表・裏 各最大3枚／ズーム撮影も追加可）</h3>
           <p class="text-[11px] text-indigo-900/80 mt-0.5">
-            同じボトルのズーム写真や裏ラベルはAIが自動統合し、別ボトルは順番通りに抽出します（12本でも合計3リクエストで完了）。
+            同じボトルのズーム写真や裏ラベルはAIが自動統合し、別ボトルは順番通りに抽出します（無料枠・有料枠の両方に対応）。
           </p>
         </div>
         <div class="flex flex-wrap items-center gap-2 text-xs">
@@ -344,7 +344,7 @@
         </div>
         <div class="space-y-1.5">
           <div class="flex items-center justify-between gap-2">
-            <label class="block text-xs font-bold text-[#722f37]">🔬 テクニカルデータ（AI検索で自動入力 → Notion格納）</label>
+            <label class="block text-xs font-bold text-[#722f37]">🔬 テクニカルデータ（AI自動生成 → Notion格納）</label>
             <button type="button" id="btnFetchTechOne" class="text-[11px] bg-stone-100 hover:bg-stone-200 text-stone-700 border border-stone-300 px-2.5 py-1 rounded-lg font-bold">
               🔍 この1本だけAI調査
             </button>
@@ -615,7 +615,6 @@
       confirmCallback = null;
     });
 
-    // 全角数字→半角変換＋マイナス・記号完全ブロック
     document.querySelectorAll('[data-nonneg="true"]').forEach(el => {
       el.addEventListener("keydown", (e) => {
         if (["-", "+", "e", "E", "."].includes(e.key)) e.preventDefault();
@@ -659,7 +658,6 @@
       return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
     }
 
-    /** 未入力または自動付与の仮名「ブラインド #1 (赤)」なら true */
     function isPlaceholderWineName(name) {
       const s = String(name || "").trim();
       return !s || /^ブラインド\s*#\d+/.test(s);
@@ -778,7 +776,7 @@
     }
 
     // ==========================================
-    // 4. 全ボトル共通：日付・位置情報（町名まで取得 & 手入力同期修正）
+    // 4. 全ボトル共通：日付・位置情報
     // ==========================================
     function renderCommonBar() {
       document.getElementById("commonDateInput").value = flight.common.date || getTodayString();
@@ -852,7 +850,6 @@
     document.getElementById("commonLocationInput").addEventListener("input", (e) => {
       const val = e.target.value;
       flight.common.locationName = val;
-      // 手入力されたらGPS座標をクリアし、入力した店名・住所のGoogleマップ検索URLへ即時切替
       flight.common.lat = null;
       flight.common.lng = null;
       flight.common.mapUrl = val.trim() ? `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(val.trim())}` : "";
@@ -1351,7 +1348,7 @@
     });
 
     // ==========================================
-    // 8. AI解析（全写真まとめ渡し→AIが同一ボトル判定＆6本まとめテクニカル検索）
+    // 8. AI解析（全写真まとめ渡し ＋ 6本一括テクニカル検索＋無料枠自動フォールバック）
     // ==========================================
     const OFFICIAL_COUNTRY_LIST = "フランス / イタリア / スペイン / ドイツ / オーストリア / アメリカ / チリ / アルゼンチン / オーストラリア / ニュージーランド / 南アフリカ / ポルトガル / 日本 / ギリシャ / ジョージア / スロヴェニア / クロアチア / イギリス / ハンガリー";
 
@@ -1442,7 +1439,9 @@
             try { const j = JSON.parse(errText); if (j.error && j.error.message) msg = j.error.message; } catch {}
             lastError = `Gemini API Error (${res.status}): ${msg}`;
             if (res.status === 503 && attempt === 0) continue;
-            throw new Error(lastError);
+            const err = new Error(lastError);
+            err.httpStatus = res.status;
+            throw err;
           }
 
           let fullText = "", finishReason = "";
@@ -1508,7 +1507,6 @@
       if (ai.wineType && MASTER.wineTypes.includes(ai.wineType) && (!overwriteEmptyOnly || !w.wineTypeTouched)) {
         w.wineType = ai.wineType;
       }
-      // 仮タイトル「ブラインド #1 (赤)」が入っている場合も空欄とみなして本物のワイン名で上書き
       if (ai.wineName && (!overwriteEmptyOnly || isPlaceholderWineName(w.info.wineName))) {
         w.info.wineName = String(ai.wineName);
       }
@@ -1578,6 +1576,9 @@
       return Array.isArray(parsed) ? parsed : (parsed.wines || []);
     }
 
+    // 同一セッション内でGoogle検索が無料枠429だった場合、2回目以降は最初から検索なしで呼んでムダな429を回避
+    let searchToolUnavailableInSession = false;
+
     async function fetchTechnicalDataBatchDirect(wineEntries, onProgress) {
       const cfg = getGeminiConfigOrPrompt();
       if (!cfg) throw new Error("Gemini APIキーが未設定です");
@@ -1597,14 +1598,14 @@
       }).join("\n");
 
       const prompt = [
-        `以下の${wineEntries.length}本のワインそれぞれについてWeb検索を行い、公式テクニカルシートやインポーター資料に基づいたテクニカルデータを日本語の箇条書きで簡潔にまとめてください。`,
-        "推測で数値を捏造せず確認できた事実のみ記載してください（1本あたり350〜550文字程度、マークダウンの**は使わずプレーンテキストで）。",
+        `以下の${wineEntries.length}本のワインそれぞれについて、公式テクニカルシートや生産者情報に基づいたテクニカルデータを日本語の箇条書きで簡潔にまとめてください。`,
+        "推測で数値を捏造せず、確実に把握している事実のみ記載してください（1本あたり350〜550文字程度、マークダウンの**は使わずプレーンテキストで）。",
         "必ず各ワインの直前に ===WINE_1=== のように指定の区切り行をそのまま出力してください。",
         "",
         "対象ワイン:",
         listLines,
         "",
-        "各ワインに含める項目（確認できたもの）：",
+        "各ワインに含める項目（わかるもの）：",
         "・生産者/概要",
         "・畑/土壌/標高/樹齢",
         "・品種比率",
@@ -1614,11 +1615,29 @@
         "・スタイル/特記事項"
       ].join("\n");
 
-      const rawText = await callGeminiDirectStream(cfg.apiKey, cfg.model, [{ text: prompt }], {
-        jsonMode: false,
-        useSearch: true,
-        thinkingLevel: "MEDIUM"
-      }, onProgress);
+      let rawText = "";
+      if (!searchToolUnavailableInSession) {
+        try {
+          rawText = await callGeminiDirectStream(cfg.apiKey, cfg.model, [{ text: prompt }], {
+            jsonMode: false, useSearch: true, thinkingLevel: "MEDIUM"
+          }, onProgress);
+        } catch (err) {
+          // 無料枠ではGoogle検索ツールが429になるため、自動で「検索なし（gemini-4-hydrogen本体知識）」へ切替
+          if (err.httpStatus === 429 || String(err.message || "").includes("429")) {
+            searchToolUnavailableInSession = true;
+            if (onProgress) onProgress(0, "無料枠のためAI知識モードで生成中...");
+            rawText = await callGeminiDirectStream(cfg.apiKey, cfg.model, [{ text: prompt }], {
+              jsonMode: false, useSearch: false, thinkingLevel: "MEDIUM"
+            }, onProgress);
+          } else {
+            throw err;
+          }
+        }
+      } else {
+        rawText = await callGeminiDirectStream(cfg.apiKey, cfg.model, [{ text: prompt }], {
+          jsonMode: false, useSearch: false, thinkingLevel: "MEDIUM"
+        }, onProgress);
+      }
 
       const resultMap = {};
       if (wineEntries.length === 1 && !/===\s*WINE_\d+\s*===/.test(rawText)) {
@@ -1653,12 +1672,12 @@
       for (let b = 0; b < totalBatches; b++) {
         const chunk = targets.slice(b * TECH_BATCH_SIZE, (b + 1) * TECH_BATCH_SIZE);
         const rangeLabel = chunk.map(c => `#${c.idx + 1}`).join(",");
-        let lastPhase = "Web検索中...";
-        if (onStatusUpdate) onStatusUpdate(`⏳ [2/2] テクニカルデータをまとめてAI検索中（グループ ${b + 1}/${totalBatches}：${rangeLabel}）...`);
+        let lastPhase = "調査中...";
+        if (onStatusUpdate) onStatusUpdate(`⏳ [2/2] テクニカルデータをまとめてAI取得中（グループ ${b + 1}/${totalBatches}：${rangeLabel}）...`);
         try {
           const map = await fetchTechnicalDataBatchDirect(chunk, (sec, phase) => {
             if (phase) lastPhase = phase;
-            if (onStatusUpdate) onStatusUpdate(`⏳ [2/2] テクニカルデータ検索中（グループ ${b + 1}/${totalBatches}：${rangeLabel}・${sec}秒・${lastPhase}）`);
+            if (onStatusUpdate) onStatusUpdate(`⏳ [2/2] テクニカルデータ取得中（グループ ${b + 1}/${totalBatches}：${rangeLabel}・${sec}秒・${lastPhase}）`);
           });
           chunk.forEach((item, localIdx) => {
             if (map[localIdx]) item.wine.info.technicalData = map[localIdx];
@@ -1751,12 +1770,12 @@
         saveDraft(); renderAll();
 
         if (!isPlaceholderWineName(w.info.wineName) && !w.info.technicalData) {
-          let tp = "検索中...";
-          statusEl.textContent = `⏳ [2/2] 「${w.info.wineName}」のテクニカルデータを検索中...`;
+          let tp = "調査中...";
+          statusEl.textContent = `⏳ [2/2] 「${w.info.wineName}」のテクニカルデータを取得中...`;
           try {
             const map = await fetchTechnicalDataBatchDirect([{ idx: flight.activeIdx, wine: w }], (sec, phase) => {
               if (phase) tp = phase;
-              statusEl.textContent = `⏳ [2/2] テクニカルデータ検索中（${sec}秒・${tp}）`;
+              statusEl.textContent = `⏳ [2/2] テクニカルデータ取得中（${sec}秒・${tp}）`;
             });
             if (map[0]) w.info.technicalData = map[0];
           } catch {}
@@ -1929,7 +1948,7 @@
     document.getElementById("historySearchInput").addEventListener("input", () => renderHistoryItems());
 
     // ==========================================
-    // 10. 参加者配布用の参照専用ページ作成（集合写真の重複表示を完全防止）
+    // 10. 参加者配布用の参照専用ページ作成
     // ==========================================
     document.getElementById("btnPublishShare").addEventListener("click", async () => {
       const gasUrl = localStorage.getItem(GAS_URL_KEY);
@@ -1941,7 +1960,6 @@
         const uploadedGroup = await ensureGroupPhotoUploaded(gasUrl);
         const groupUrlSet = new Set((uploadedGroup || []).map(p => p.directImageUrl).filter(Boolean));
 
-        // 複数ボトルで共通利用されている写真（過去保存の集合写真）も自動検出して上部ラインナップへ集約
         const urlFreq = {};
         flight.wines.forEach(w => {
           const seenInBottle = new Set();
@@ -2111,7 +2129,6 @@
         const hasGeminiKey = !!(localStorage.getItem(GEMINI_KEY_STORAGE) || "").trim();
         let groupSavedPhotos = [];
         if (getPhotoArray(flight.groupPhotos).length > 0) {
-          // 集合写真の自動一括AI解析は「全ボトル一括保存」時のみ実行（1本保存時の誤爆防止）
           const anyMissingInfo = flight.wines.some(w => isPlaceholderWineName(w.info.wineName));
           if (isBatchAll && !flight.groupAnalyzedDone && anyMissingInfo && hasGeminiKey) {
             const gLine = document.createElement("div"); statusEl.appendChild(gLine);
