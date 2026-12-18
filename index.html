@@ -218,7 +218,7 @@
         <div>
           <h3 class="font-bold text-sm text-indigo-950">📸 全ボトル集合写真（表・裏 各最大3枚／ズーム撮影も追加可）</h3>
           <p class="text-[11px] text-indigo-900/80 mt-0.5">
-            省エネ＆タイムアウト防止設計：テクニカルデータは6本まとめて検索し、12本でも合計たった4リクエストで完了します。
+            同じボトルのズーム写真や裏ラベルはAIが自動統合し、別ボトルは順番通りに抽出します（12本でも合計3リクエストで完了）。
           </p>
         </div>
         <div class="flex flex-wrap items-center gap-2 text-xs">
@@ -487,6 +487,16 @@
       return list;
     })();
 
+    const COUNTRY_ALIASES = {
+      "アメリカ合衆国": "アメリカ", "米国": "アメリカ", "usa": "アメリカ", "us": "アメリカ", "united states": "アメリカ",
+      "英国": "イギリス", "uk": "イギリス", "united kingdom": "イギリス", "england": "イギリス",
+      "france": "フランス", "italy": "イタリア", "spain": "スペイン", "germany": "ドイツ", "austria": "オーストリア",
+      "chile": "チリ", "argentina": "アルゼンチン", "australia": "オーストラリア", "new zealand": "ニュージーランド",
+      "south africa": "南アフリカ", "portugal": "ポルトガル", "japan": "日本", "greece": "ギリシャ",
+      "georgia": "ジョージア", "グルジア": "ジョージア", "slovenia": "スロヴェニア", "スロベニア": "スロヴェニア",
+      "croatia": "クロアチア", "hungary": "ハンガリー"
+    };
+
     const MASTER = {
       wineTypes: ["赤", "白", "ロゼ", "オレンジ", "スパークリング"],
       varietiesByType: {
@@ -577,7 +587,7 @@
     };
 
     // ==========================================
-    // 2. モーダル & トースト & マイナス入力禁止ガード
+    // 2. モーダル & トースト & 入力ガード & GAS通信
     // ==========================================
     let toastTimer = null;
     function showToast(msg) {
@@ -605,13 +615,14 @@
       confirmCallback = null;
     });
 
-    // 非負整数（マイナス・記号・指数入力を完全ブロック）
+    // 全角数字→半角変換＋マイナス・記号完全ブロック
     document.querySelectorAll('[data-nonneg="true"]').forEach(el => {
       el.addEventListener("keydown", (e) => {
         if (["-", "+", "e", "E", "."].includes(e.key)) e.preventDefault();
       });
       el.addEventListener("input", () => {
-        const cleaned = el.value.replace(/[^0-9]/g, "");
+        const half = el.value.replace(/[０-９]/g, s => String.fromCharCode(s.charCodeAt(0) - 0xFEE0));
+        const cleaned = half.replace(/[^0-9]/g, "");
         if (el.value !== cleaned) el.value = cleaned;
       });
     });
@@ -636,7 +647,7 @@
     }
 
     // ==========================================
-    // 3. 状態管理
+    // 3. 状態管理 ＆ ヘルパー
     // ==========================================
     const STORAGE_KEY = "wine_blind_tasting_diploma_v8";
     const GAS_URL_KEY = "wine_blind_tasting_gas_url";
@@ -646,6 +657,19 @@
     function getTodayString() {
       const d = new Date();
       return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
+    }
+
+    /** 未入力または自動付与の仮名「ブラインド #1 (赤)」なら true */
+    function isPlaceholderWineName(name) {
+      const s = String(name || "").trim();
+      return !s || /^ブラインド\s*#\d+/.test(s);
+    }
+
+    function normalizeCountryName(name) {
+      const s = String(name || "").trim();
+      if (!s) return "";
+      const hit = COUNTRY_ALIASES[s] || COUNTRY_ALIASES[s.toLowerCase()];
+      return hit || s;
     }
 
     function normalizeAbvToStep(val) {
@@ -754,7 +778,7 @@
     }
 
     // ==========================================
-    // 4. 全ボトル共通：日付・位置情報（町名まで取得）
+    // 4. 全ボトル共通：日付・位置情報（町名まで取得 & 手入力同期修正）
     // ==========================================
     function renderCommonBar() {
       document.getElementById("commonDateInput").value = flight.common.date || getTodayString();
@@ -826,11 +850,13 @@
 
     document.getElementById("commonDateInput").addEventListener("change", (e) => { flight.common.date = e.target.value; saveDraft(); });
     document.getElementById("commonLocationInput").addEventListener("input", (e) => {
-      flight.common.locationName = e.target.value;
-      if (!flight.common.lat && e.target.value.trim()) {
-        flight.common.mapUrl = `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(e.target.value.trim())}`;
-        renderCommonBar();
-      }
+      const val = e.target.value;
+      flight.common.locationName = val;
+      // 手入力されたらGPS座標をクリアし、入力した店名・住所のGoogleマップ検索URLへ即時切替
+      flight.common.lat = null;
+      flight.common.lng = null;
+      flight.common.mapUrl = val.trim() ? `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(val.trim())}` : "";
+      renderCommonBar();
       saveDraft();
     });
     document.getElementById("btnGetLocation").addEventListener("click", () => fetchCurrentLocation(true));
@@ -930,7 +956,7 @@
         btn.type = "button";
         btn.className = `bottle-tab ${idx === flight.activeIdx ? "active" : ""}`;
         const dotColor = TYPE_DOT_COLORS[w.wineType] || "#999";
-        const shortName = w.info.wineName ? w.info.wineName.slice(0, 6) : `#${idx + 1}`;
+        const shortName = !isPlaceholderWineName(w.info.wineName) ? w.info.wineName.slice(0, 6) : `#${idx + 1}`;
         const photoCnt = getPhotoArray(w.photos).length;
         const editIcon = w.notionPageId ? "✏️" : "";
         const check = w.saved ? "✓" : "";
@@ -1325,8 +1351,10 @@
     });
 
     // ==========================================
-    // 8. AI解析（省エネ6本一括検索 ＋ 直接SSEストリーミング5分待機）
+    // 8. AI解析（全写真まとめ渡し→AIが同一ボトル判定＆6本まとめテクニカル検索）
     // ==========================================
+    const OFFICIAL_COUNTRY_LIST = "フランス / イタリア / スペイン / ドイツ / オーストリア / アメリカ / チリ / アルゼンチン / オーストラリア / ニュージーランド / 南アフリカ / ポルトガル / 日本 / ギリシャ / ジョージア / スロヴェニア / クロアチア / イギリス / ハンガリー";
+
     function getGeminiConfigOrPrompt() {
       const apiKey = (localStorage.getItem(GEMINI_KEY_STORAGE) || "").trim();
       const model = (localStorage.getItem(GEMINI_MODEL_STORAGE) || "gemini-4-hydrogen").trim();
@@ -1340,9 +1368,9 @@
 
     function buildDirectPhotoParts(prompt, photos) {
       const parts = [{ text: prompt }];
-      photos.forEach(p => {
+      photos.forEach((p, idx) => {
         const isBack = p.side === "back" || String(p.label || "").includes("back");
-        parts.push({ text: isBack ? "【裏ラベル / インポーターシール写真】" : "【表ラベル写真】" });
+        parts.push({ text: isBack ? `【裏ラベル / インポーターシール写真 #${idx + 1}】` : `【表ラベル写真 #${idx + 1}】` });
         parts.push({ inline_data: { mime_type: "image/jpeg", data: p.base64 } });
       });
       return parts;
@@ -1480,9 +1508,12 @@
       if (ai.wineType && MASTER.wineTypes.includes(ai.wineType) && (!overwriteEmptyOnly || !w.wineTypeTouched)) {
         w.wineType = ai.wineType;
       }
-      if (ai.wineName && (!overwriteEmptyOnly || !w.info.wineName)) w.info.wineName = String(ai.wineName);
+      // 仮タイトル「ブラインド #1 (赤)」が入っている場合も空欄とみなして本物のワイン名で上書き
+      if (ai.wineName && (!overwriteEmptyOnly || isPlaceholderWineName(w.info.wineName))) {
+        w.info.wineName = String(ai.wineName);
+      }
       if (ai.vintage && (!overwriteEmptyOnly || !w.info.vintage)) w.info.vintage = String(ai.vintage);
-      if (ai.country && (!overwriteEmptyOnly || !w.info.country)) w.info.country = String(ai.country);
+      if (ai.country && (!overwriteEmptyOnly || !w.info.country)) w.info.country = normalizeCountryName(ai.country);
       if (ai.region && (!overwriteEmptyOnly || !w.info.region)) w.info.region = String(ai.region);
       if (ai.variety && (!overwriteEmptyOnly || !w.info.variety)) w.info.variety = String(ai.variety);
       if (ai.abv && (!overwriteEmptyOnly || !w.info.abv)) w.info.abv = normalizeAbvToStep(ai.abv);
@@ -1495,6 +1526,7 @@
       const prompt = [
         "あなたはWSET Diploma保持者かつワインラベル解析の専門家です。",
         "添付された表ラベル・裏ラベル（ズーム写真や日本語インポーターシールを含む）をすべて総合して読み取り、以下のJSON形式で抽出してください。",
+        `国名は可能な限り次から選択してください: ${OFFICIAL_COUNTRY_LIST}`,
         "ノンヴィンテージの場合は vintage を \"NV\" にしてください。不明な項目は null にしてください。国名・地域・品種は日本語表記にしてください。",
         "{",
         '  "wineName": "生産者名＋キュヴェ名",',
@@ -1510,15 +1542,22 @@
       return callGeminiDirectStream(cfg.apiKey, cfg.model, buildDirectPhotoParts(prompt, photos), { jsonMode: true, thinkingLevel: "MEDIUM" }, onProgress);
     }
 
-    async function analyzeLineupBatchDirect(photos, order, onProgress) {
+    async function analyzeAllLineupPhotosDirect(photos, order, onProgress) {
       const cfg = getGeminiConfigOrPrompt();
       if (!cfg) throw new Error("Gemini APIキーが未設定です");
-      const dirText = order === "right_to_left" ? "【右端から左端へ向かって】1番目、2番目...の順" : "【左端から右端へ向かって】1番目、2番目...の順";
+      const dirText = order === "right_to_left" ? "各写真の中で【右端から左端へ向かって】" : "各写真の中で【左端から右端へ向かって】";
       const prompt = [
         "あなたはWSET Diploma保持者かつワインラベル解析の専門家です。",
-        "添付された写真に並んでいるすべてのワインボトルを漏れなく正確に読み取ってください。",
-        `写真に写っているすべてのボトル（最大12本まで）を ${dirText} に認識し、JSON配列で出力してください。`,
-        "ノンヴィンテージは vintage を \"NV\"、不明な項目は null にしてください。国名・地域・品種は日本語表記にしてください。",
+        "添付された複数の写真には、以下のケースが混在している可能性があります：",
+        "・複数の写真に分けて別々のボトル群が写っている（例：1枚目に赤6本、2枚目に白6本）",
+        "・同じボトルのズームアップ写真や、裏ラベル（インポーターシール）の写真が含まれている",
+        "",
+        "すべての画像を視覚的に見比べ、以下のルールで厳密に抽出してください：",
+        "1. 同じボトルのズームアップ写真や裏ラベル写真は重複カウントせず、同一ボトルの情報（銘柄・ヴィンテージ・度数・輸入元等）を1件に統合すること。",
+        `2. 別々のユニークなボトルは、表ラベル写真の1枚目→2枚目→3枚目の順、かつ ${dirText} 並んだ順にすべてリストアップすること（最大12本まで）。`,
+        `3. 国名は可能な限り次から選択すること: ${OFFICIAL_COUNTRY_LIST}`,
+        "4. ノンヴィンテージは vintage を \"NV\"、不明な項目は null にすること。国名・地域・品種は日本語表記にすること。",
+        "",
         "{",
         '  "wines": [',
         "    {",
@@ -1607,7 +1646,7 @@
     async function fetchTechnicalDataForIndicesInBatches(indices, onStatusUpdate) {
       const targets = indices
         .map(idx => ({ idx, wine: flight.wines[idx] }))
-        .filter(item => item.wine && item.wine.info.wineName.trim() && !item.wine.info.technicalData.trim());
+        .filter(item => item.wine && !isPlaceholderWineName(item.wine.info.wineName) && !item.wine.info.technicalData.trim());
       if (targets.length === 0) return;
 
       const totalBatches = Math.ceil(targets.length / TECH_BATCH_SIZE);
@@ -1638,44 +1677,19 @@
       const targetEl = statusEl || document.getElementById("groupAnalyzeStatus");
       targetEl.classList.remove("hidden");
 
-      const fronts = flight.groupPhotos.front || [];
-      const backs = flight.groupPhotos.back || [];
-      const batchCount = Math.max(fronts.length, backs.length);
-      const mergedList = [];
-      const normName = (s) => String(s || "").toLowerCase().replace(/[\s　\-・.,']/g, "");
+      const allPhotos = getPhotoArray(flight.groupPhotos);
+      if (allPhotos.length === 0) return [];
 
-      for (let b = 0; b < batchCount; b++) {
-        const batchPhotos = [];
-        if (fronts[b]) batchPhotos.push({ label: `front_${b + 1}`, side: "front", base64: fronts[b].base64 });
-        if (backs[b]) batchPhotos.push({ label: `back_${b + 1}`, side: "back", base64: backs[b].base64 });
-        if (batchPhotos.length === 0) continue;
+      let lastPhase = "接続中...";
+      targetEl.innerHTML = `⏳ [1/2] 全${allPhotos.length}枚の写真からボトルをAI解析・重複統合中...`;
+      const detected = await analyzeAllLineupPhotosDirect(allPhotos, flight.common.lineupOrder || "left_to_right", (sec, phase) => {
+        if (phase) lastPhase = phase;
+        targetEl.innerHTML = `⏳ [1/2] 全${allPhotos.length}枚をAI解析中（${sec}秒・${lastPhase}）`;
+      });
 
-        let lastPhase = "接続中...";
-        targetEl.innerHTML = `⏳ [1/2] 集合写真をAI解析中...（${b + 1} / ${batchCount} 枚目）`;
-        const detected = await analyzeLineupBatchDirect(batchPhotos, flight.common.lineupOrder || "left_to_right", (sec, phase) => {
-          if (phase) lastPhase = phase;
-          targetEl.innerHTML = `⏳ [1/2] 集合写真をAI解析中...（${b + 1}/${batchCount}枚目・${sec}秒・${lastPhase}）`;
-        });
-
-        detected.forEach(item => {
-          const key = normName(item.wineName);
-          const dup = key ? mergedList.find(ex => {
-            const exKey = normName(ex.wineName);
-            return exKey && (exKey === key || exKey.includes(key) || key.includes(exKey));
-          }) : null;
-          if (dup) {
-            ["wineType", "vintage", "country", "region", "variety", "abv", "importer"].forEach(k => {
-              if (!dup[k] && item[k]) dup[k] = item[k];
-            });
-          } else {
-            mergedList.push(item);
-          }
-        });
-      }
-
-      const targetLen = Math.min(MAX_BOTTLES, mergedList.length);
+      const targetLen = Math.min(MAX_BOTTLES, detected.length);
       while (flight.wines.length < targetLen) flight.wines.push(createWineEntry());
-      for (let i = 0; i < targetLen; i++) applyAiResultToWine(flight.wines[i], mergedList[i], true);
+      for (let i = 0; i < targetLen; i++) applyAiResultToWine(flight.wines[i], detected[i], true);
       saveDraft();
       renderAll();
 
@@ -1691,10 +1705,10 @@
         const w = flight.wines[i];
         summaryLines.push(`<div><b>#${i + 1} (${w.wineType})</b>: ${w.info.wineName || "読取不明"}（${w.info.country || "-"} / ${w.info.variety || "-"} / ${w.info.vintage || "NV"}）${w.info.technicalData ? " 🔬" : ""}</div>`);
       }
-      const overflowNote = mergedList.length > MAX_BOTTLES
-        ? `<div class="text-amber-700 text-[11px]">※ 計${mergedList.length}本検出されたため、上限の${MAX_BOTTLES}本まで反映しました。</div>` : "";
+      const overflowNote = detected.length > MAX_BOTTLES
+        ? `<div class="text-amber-700 text-[11px]">※ 計${detected.length}本検出されたため、上限の${MAX_BOTTLES}本まで反映しました。</div>` : "";
       targetEl.innerHTML = `<div class="font-bold text-emerald-700">✅ ${targetLen}本のラベル解析＆テクニカルデータ取得が完了しました！</div>` + overflowNote + summaryLines.join("");
-      return mergedList;
+      return detected;
     }
 
     document.getElementById("btnAnalyzeGroupPhoto").addEventListener("click", async () => {
@@ -1736,7 +1750,7 @@
         applyAiResultToWine(w, analyzed, true);
         saveDraft(); renderAll();
 
-        if (w.info.wineName && !w.info.technicalData) {
+        if (!isPlaceholderWineName(w.info.wineName) && !w.info.technicalData) {
           let tp = "検索中...";
           statusEl.textContent = `⏳ [2/2] 「${w.info.wineName}」のテクニカルデータを検索中...`;
           try {
@@ -1761,7 +1775,7 @@
     document.getElementById("btnFetchTechOne").addEventListener("click", async () => {
       if (!getGeminiConfigOrPrompt()) return;
       const w = currentWine();
-      if (!w.info.wineName.trim()) { showToast("先にワイン名を入力してください"); return; }
+      if (isPlaceholderWineName(w.info.wineName)) { showToast("先にワイン名を入力してください"); return; }
       const btn = document.getElementById("btnFetchTechOne");
       btn.disabled = true;
       try {
@@ -1845,8 +1859,16 @@
         aroma: { ...def.aroma, ...(rec.aroma || {}) }, aromaNotes: rec.aromaNotes || "",
         palate: { ...def.palate, ...(rec.palate || {}) },
         conclusions: { ...def.conclusions, ...(rec.conclusions || {}) },
-        guess: { ...def.guess, ...(rec.guess || {}), abv: normalizeAbvToStep((rec.guess && rec.guess.abv) || "13.0") || "13.0" },
-        info: { ...def.info, ...(rec.info || {}), abv: normalizeAbvToStep(rec.info && rec.info.abv) },
+        guess: {
+          ...def.guess, ...(rec.guess || {}),
+          country: normalizeCountryName(rec.guess && rec.guess.country),
+          abv: normalizeAbvToStep((rec.guess && rec.guess.abv) || "13.0") || "13.0"
+        },
+        info: {
+          ...def.info, ...(rec.info || {}),
+          country: normalizeCountryName(rec.info && rec.info.country),
+          abv: normalizeAbvToStep(rec.info && rec.info.abv)
+        },
         photos: { front: [], back: [] },
         existingSavedPhotos: Array.isArray(rec.savedPhotos) ? rec.savedPhotos : [],
         notionPageId: result.pageId || item.pageId,
@@ -1870,6 +1892,7 @@
             if (result.record.info.date) flight.common.date = result.record.info.date;
             if (result.record.info.locationName !== undefined) flight.common.locationName = result.record.info.locationName;
             if (result.record.info.mapUrl !== undefined) flight.common.mapUrl = result.record.info.mapUrl;
+            flight.common.lat = null; flight.common.lng = null;
           }
         }
         if (loadedEntries.length > 0) {
@@ -1892,6 +1915,7 @@
         if (rec.info && rec.info.date) flight.common.date = rec.info.date;
         if (rec.info && rec.info.locationName !== undefined) flight.common.locationName = rec.info.locationName;
         if (rec.info && rec.info.mapUrl !== undefined) flight.common.mapUrl = rec.info.mapUrl;
+        flight.common.lat = null; flight.common.lng = null;
         flight.wines[slotIdx] = buildEntryFromLoadedResult(result, item);
         saveDraft(); renderAll(); historyModal.classList.add("hidden"); window.scrollTo({ top: 0, behavior: "smooth" });
         showToast(`「${flight.wines[slotIdx].info.wineName}」を読み込みました`);
@@ -1905,7 +1929,7 @@
     document.getElementById("historySearchInput").addEventListener("input", () => renderHistoryItems());
 
     // ==========================================
-    // 10. 参加者配布用の参照専用ページ作成・上書き更新
+    // 10. 参加者配布用の参照専用ページ作成（集合写真の重複表示を完全防止）
     // ==========================================
     document.getElementById("btnPublishShare").addEventListener("click", async () => {
       const gasUrl = localStorage.getItem(GAS_URL_KEY);
@@ -1914,25 +1938,55 @@
       btn.disabled = true; btn.textContent = "⏳ 配布用参照ページを生成・公開中...";
       box.classList.remove("hidden"); box.innerHTML = "⏳ 写真を整理して配布用HTMLをGitHub Pagesへ公開しています...";
       try {
-        const groupSavedPhotos = await ensureGroupPhotoUploaded(gasUrl);
+        const uploadedGroup = await ensureGroupPhotoUploaded(gasUrl);
+        const groupUrlSet = new Set((uploadedGroup || []).map(p => p.directImageUrl).filter(Boolean));
+
+        // 複数ボトルで共通利用されている写真（過去保存の集合写真）も自動検出して上部ラインナップへ集約
+        const urlFreq = {};
+        flight.wines.forEach(w => {
+          const seenInBottle = new Set();
+          (w.existingSavedPhotos || []).forEach(p => {
+            if (!p || !p.directImageUrl) return;
+            if (p.isGroup) { groupUrlSet.add(p.directImageUrl); return; }
+            if (!seenInBottle.has(p.directImageUrl)) {
+              seenInBottle.add(p.directImageUrl);
+              urlFreq[p.directImageUrl] = (urlFreq[p.directImageUrl] || 0) + 1;
+            }
+          });
+        });
+        Object.keys(urlFreq).forEach(u => {
+          if (flight.wines.length >= 2 && urlFreq[u] >= 2) groupUrlSet.add(u);
+        });
+
         const shareWines = [];
         for (let i = 0; i < flight.wines.length; i++) {
           const w = flight.wines[i];
-          let photoUrls = (w.existingSavedPhotos || []).map(p => p.directImageUrl).filter(Boolean);
+          let ownPhotoUrls = (w.existingSavedPhotos || [])
+            .filter(p => p && p.directImageUrl && !p.isGroup && !groupUrlSet.has(p.directImageUrl))
+            .map(p => p.directImageUrl);
+
           const ownNew = getPhotoArray(w.photos);
           if (ownNew.length > 0) {
-            const upJson = await postToGasWithRetry(gasUrl, { action: "upload_bottle_photos", date: flight.common.date || getTodayString(), bottleNumber: i + 1, wineName: w.info.wineName || `wine_${i + 1}`, photos: ownNew }, 1);
+            const upJson = await postToGasWithRetry(gasUrl, {
+              action: "upload_bottle_photos",
+              date: flight.common.date || getTodayString(),
+              bottleNumber: i + 1,
+              wineName: w.info.wineName || `wine_${i + 1}`,
+              photos: ownNew
+            }, 1);
             if (upJson.status === "ok" && Array.isArray(upJson.savedPhotos)) {
-              w.existingSavedPhotos = upJson.savedPhotos; w.photos = { front: [], back: [] };
-              photoUrls = upJson.savedPhotos.map(p => p.directImageUrl);
+              w.existingSavedPhotos = upJson.savedPhotos;
+              w.photos = { front: [], back: [] };
+              ownPhotoUrls = upJson.savedPhotos.map(p => p.directImageUrl);
             }
           }
-          shareWines.push({ number: i + 1, wineType: w.wineType, info: w.info, photoUrls });
+          shareWines.push({ number: i + 1, wineType: w.wineType, info: w.info, photoUrls: ownPhotoUrls });
         }
+
         const result = await postToGasWithRetry(gasUrl, {
           action: "publish_share",
           common: { date: flight.common.date || getTodayString(), locationName: flight.common.locationName || "", mapUrl: flight.common.mapUrl || "" },
-          groupPhotoUrls: (groupSavedPhotos || []).map(p => p.directImageUrl),
+          groupPhotoUrls: Array.from(groupUrlSet),
           wines: shareWines
         }, 1);
         if (result.status !== "ok") throw new Error(result.message || "配布ページ作成エラー");
@@ -2057,11 +2111,12 @@
         const hasGeminiKey = !!(localStorage.getItem(GEMINI_KEY_STORAGE) || "").trim();
         let groupSavedPhotos = [];
         if (getPhotoArray(flight.groupPhotos).length > 0) {
-          const anyMissingInfo = flight.wines.some(w => !w.info.wineName.trim());
-          if (!flight.groupAnalyzedDone && anyMissingInfo && hasGeminiKey) {
+          // 集合写真の自動一括AI解析は「全ボトル一括保存」時のみ実行（1本保存時の誤爆防止）
+          const anyMissingInfo = flight.wines.some(w => isPlaceholderWineName(w.info.wineName));
+          if (isBatchAll && !flight.groupAnalyzedDone && anyMissingInfo && hasGeminiKey) {
             const gLine = document.createElement("div"); statusEl.appendChild(gLine);
             await runGroupLineupAnalysisWithTech(gLine);
-            if (isBatchAll) indices = flight.wines.map((w, idx) => (!w.saved ? idx : -1)).filter(idx => idx !== -1);
+            indices = flight.wines.map((w, idx) => (!w.saved ? idx : -1)).filter(idx => idx !== -1);
           }
           const upLine = document.createElement("div"); upLine.textContent = "⏳ 集合写真をGoogleドライブに保存中..."; statusEl.appendChild(upLine);
           groupSavedPhotos = await ensureGroupPhotoUploaded(gasUrl);
@@ -2072,7 +2127,7 @@
           for (let i = 0; i < indices.length; i++) {
             const idx = indices[i], w = flight.wines[idx];
             const ownPhotos = getPhotoArray(w.photos);
-            if (ownPhotos.length > 0 && !w.info.wineName.trim()) {
+            if (ownPhotos.length > 0 && isPlaceholderWineName(w.info.wineName)) {
               const aLine = document.createElement("div"); statusEl.appendChild(aLine);
               aLine.textContent = `⏳ ボトル #${idx + 1} のラベルをAI解析中...`;
               const analyzed = await analyzeSingleWineDirect(ownPhotos, (sec, phase) => {
@@ -2084,7 +2139,7 @@
             }
           }
 
-          const needsTech = indices.some(idx => flight.wines[idx].info.wineName.trim() && !flight.wines[idx].info.technicalData.trim());
+          const needsTech = indices.some(idx => !isPlaceholderWineName(flight.wines[idx].info.wineName) && !flight.wines[idx].info.technicalData.trim());
           if (needsTech) {
             const tLine = document.createElement("div"); statusEl.appendChild(tLine);
             await fetchTechnicalDataForIndicesInBatches(indices, (msg) => { tLine.textContent = msg; });
