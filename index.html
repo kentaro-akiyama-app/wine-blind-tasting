@@ -232,12 +232,12 @@
         <span id="infoTypeHint" class="text-xs bg-stone-200/80 text-stone-700 px-2.5 py-0.5 rounded-full font-semibold"></span>
       </div>
 
-      <!-- ① 全ボトル集合写真（表・裏 各最大3枚：1枚ずつ分割解析） -->
+      <!-- ① 全ボトル集合写真（表・裏 各最大3枚：非同期バックグラウンド解析） -->
       <div class="bg-indigo-50/80 p-4 rounded-xl shadow-sm border border-indigo-200 space-y-3">
         <div>
           <h3 class="font-bold text-sm text-indigo-950">📸 全ボトル集合写真（表・裏 各最大3枚／ズーム撮影も追加可）</h3>
           <p class="text-[11px] text-indigo-900/80 mt-0.5">
-            ボタン1回で「1枚ずつ分割ラベル解析（gemini-4-hydrogen / 中）→ 各ワインのテクニカルデータ自動調査」まで全自動で完了します。
+            非同期バックグラウンド解析により、gemini-4-hydrogen（精度：中）で最大5分までタイムアウトせず自動完走します。
           </p>
         </div>
 
@@ -1798,8 +1798,37 @@
     });
 
     // ==========================================
-    // 8. AI解析（1枚ずつ分割送信 → テクニカルデータ自動調査）
+    // 8. AI解析（非同期バックグラウンド実行：最大5分待機・経過秒数表示）
     // ==========================================
+    async function callGeminiAsync(gasUrl, payloadObj, mode, onProgress) {
+      const startRes = await postToGasWithRetry(gasUrl, payloadObj, 1);
+      if (startRes.status === "ok") return startRes;
+      if (startRes.status !== "pending" || !startRes.interactionId) {
+        throw new Error(startRes.message || "AIジョブの開始に失敗しました");
+      }
+
+      const interactionId = startRes.interactionId;
+      const startedAt = Date.now();
+      const maxWaitMs = 5 * 60 * 1000; // 最大5分間待機
+
+      while (Date.now() - startedAt < maxWaitMs) {
+        await new Promise(r => setTimeout(r, 3500));
+        const sec = Math.floor((Date.now() - startedAt) / 1000);
+        if (onProgress) onProgress(sec);
+
+        const pollRes = await postToGasWithRetry(gasUrl, {
+          action: "poll_gemini",
+          interactionId: interactionId,
+          mode: mode
+        }, 2);
+
+        if (pollRes.status === "ok") return pollRes;
+        if (pollRes.status === "pending") continue;
+        throw new Error(pollRes.message || "AI解析エラー");
+      }
+      throw new Error("AI解析が5分以内に完了しませんでした。再度お試しください。");
+    }
+
     function applyAiResultToWine(w, ai, overwriteEmptyOnly = true) {
       if (!ai) return;
       if (ai.wineType && MASTER.wineTypes.includes(ai.wineType) && (!overwriteEmptyOnly || !w.wineType)) {
@@ -1814,9 +1843,9 @@
       if (ai.importer && (!overwriteEmptyOnly || !w.info.importer)) w.info.importer = String(ai.importer);
     }
 
-    async function fetchTechnicalDataForWine(gasUrl, wine) {
+    async function fetchTechnicalDataForWine(gasUrl, wine, onProgress) {
       if (!wine.info.wineName || !wine.info.wineName.trim()) return "";
-      const result = await postToGasWithRetry(gasUrl, {
+      const result = await callGeminiAsync(gasUrl, {
         action: "fetch_technical",
         wine: {
           wineName: wine.info.wineName,
@@ -1827,8 +1856,7 @@
           variety: wine.info.variety,
           importer: wine.info.importer
         }
-      }, 1);
-      if (result.status !== "ok") throw new Error(result.message || "テクニカルデータ取得エラー");
+      }, "technical", onProgress);
       return result.technicalData || "";
     }
 
@@ -1842,7 +1870,6 @@
       const mergedList = [];
       const normName = (s) => String(s || "").toLowerCase().replace(/[\s　\-・.,']/g, "");
 
-      // ステップ1：表・裏ペアごとに1回ずつ分割してAI解析（iPhone SafariのLoad failed防止）
       for (let b = 0; b < batchCount; b++) {
         const batchPhotos = [];
         if (fronts[b]) batchPhotos.push({ label: `front_${b + 1}`, side: "front", base64: fronts[b].base64 });
@@ -1850,24 +1877,21 @@
         if (batchPhotos.length === 0) continue;
 
         targetEl.innerHTML = `⏳ [1/2] gemini-4-hydrogen（中）で集合写真を解析中...（${b + 1} / ${batchCount} 枚目）`;
-        const result = await postToGasWithRetry(gasUrl, {
+        const result = await callGeminiAsync(gasUrl, {
           action: "analyze_lineup",
           order: flight.common.lineupOrder || "left_to_right",
-          expectedCount: MAX_BOTTLES,
           photos: batchPhotos
-        }, 1);
+        }, "lineup", (sec) => {
+          targetEl.innerHTML = `⏳ [1/2] gemini-4-hydrogen（中）で集合写真を解析中...（${b + 1} / ${batchCount} 枚目・${sec}秒経過）`;
+        });
 
-        if (result.status !== "ok") throw new Error(result.message || `集合写真(${b + 1}枚目)の解析エラー`);
         const detected = Array.isArray(result.wines) ? result.wines : [];
-
-        // ズーム写真の重複ボトルは補完マージ、別ボトルは順番に追加
         detected.forEach(item => {
           const key = normName(item.wineName);
           const dup = key ? mergedList.find(ex => {
             const exKey = normName(ex.wineName);
             return exKey && (exKey === key || exKey.includes(key) || key.includes(exKey));
           }) : null;
-
           if (dup) {
             ["wineType", "vintage", "country", "region", "variety", "abv", "importer"].forEach(k => {
               if (!dup[k] && item[k]) dup[k] = item[k];
@@ -1879,23 +1903,19 @@
       }
 
       const targetLen = Math.min(MAX_BOTTLES, mergedList.length);
-      while (flight.wines.length < targetLen) {
-        flight.wines.push(createWineEntry());
-      }
-
-      for (let i = 0; i < targetLen; i++) {
-        applyAiResultToWine(flight.wines[i], mergedList[i], true);
-      }
+      while (flight.wines.length < targetLen) flight.wines.push(createWineEntry());
+      for (let i = 0; i < targetLen; i++) applyAiResultToWine(flight.wines[i], mergedList[i], true);
       saveDraft();
       renderAll();
 
-      // ステップ2：人間の追加操作なしで1本ずつテクニカルデータを自動調査
       for (let i = 0; i < targetLen; i++) {
         const w = flight.wines[i];
         if (!w.info.wineName || w.info.technicalData) continue;
         targetEl.innerHTML = `⏳ [2/2] テクニカルデータをAI検索中...（${i + 1} / ${targetLen} 本目: ${w.info.wineName}）`;
         try {
-          const tech = await fetchTechnicalDataForWine(gasUrl, w);
+          const tech = await fetchTechnicalDataForWine(gasUrl, w, (sec) => {
+            targetEl.innerHTML = `⏳ [2/2] テクニカルデータをAI検索中...（${i + 1} / ${targetLen} 本目: ${w.info.wineName}・${sec}秒経過）`;
+          });
           if (tech) w.info.technicalData = tech;
           saveDraft();
           renderAll();
@@ -1955,8 +1975,9 @@
       statusEl.classList.remove("hidden");
 
       try {
-        const result = await postToGasWithRetry(gasUrl, { action: "analyze", photos: photoList }, 1);
-        if (result.status !== "ok") throw new Error(result.message || "解析失敗");
+        const result = await callGeminiAsync(gasUrl, { action: "analyze", photos: photoList }, "single", (sec) => {
+          statusEl.textContent = `⏳ [1/2] gemini-4-hydrogen（中）で表・裏ラベルを読み取り中...（${sec}秒経過）`;
+        });
         applyAiResultToWine(w, result.analyzed, true);
         saveDraft();
         renderAll();
@@ -1964,7 +1985,9 @@
         if (w.info.wineName && !w.info.technicalData) {
           statusEl.textContent = `⏳ [2/2] 「${w.info.wineName}」のテクニカルデータをAI検索中...`;
           try {
-            const tech = await fetchTechnicalDataForWine(gasUrl, w);
+            const tech = await fetchTechnicalDataForWine(gasUrl, w, (sec) => {
+              statusEl.textContent = `⏳ [2/2] 「${w.info.wineName}」のテクニカルデータをAI検索中...（${sec}秒経過）`;
+            });
             if (tech) w.info.technicalData = tech;
           } catch (te) {}
         }
@@ -1989,7 +2012,9 @@
       btn.disabled = true;
       btn.textContent = "⏳ 調査中...";
       try {
-        const tech = await fetchTechnicalDataForWine(gasUrl, w);
+        const tech = await fetchTechnicalDataForWine(gasUrl, w, (sec) => {
+          btn.textContent = `⏳ 調査中(${sec}秒)...`;
+        });
         w.info.technicalData = tech;
         saveDraft();
         renderAll();
@@ -2401,7 +2426,6 @@
       if (photoList.length === 0) return [];
       if (flight.groupPhotosUploaded) return flight.groupPhotosUploaded;
 
-      // 集合写真も1枚ずつ送信してiPhone Safariのペイロード超過/タイムアウトを防止
       const savedAll = [];
       for (let i = 0; i < photoList.length; i++) {
         const result = await postToGasWithRetry(gasUrl, {
@@ -2489,14 +2513,18 @@
             const ownPhotos = getPhotoArray(w.photos);
             if (ownPhotos.length > 0 && !w.info.wineName.trim()) {
               line.textContent = `⏳ ボトル #${idx + 1} のラベルをAI解析中（gemini-4-hydrogen / 中）... (${i + 1}/${indices.length})`;
-              const anJson = await postToGasWithRetry(gasUrl, { action: "analyze", photos: ownPhotos }, 1);
+              const anJson = await callGeminiAsync(gasUrl, { action: "analyze", photos: ownPhotos }, "single", (sec) => {
+                line.textContent = `⏳ ボトル #${idx + 1} のラベルをAI解析中（${sec}秒経過）...`;
+              });
               if (anJson.status === "ok" && anJson.analyzed) applyAiResultToWine(w, anJson.analyzed, true);
             }
 
             if (w.info.wineName.trim() && !w.info.technicalData.trim()) {
               line.textContent = `⏳ ボトル #${idx + 1}（${w.info.wineName}）のテクニカルデータをAI調査中...`;
               try {
-                const tech = await fetchTechnicalDataForWine(gasUrl, w);
+                const tech = await fetchTechnicalDataForWine(gasUrl, w, (sec) => {
+                  line.textContent = `⏳ ボトル #${idx + 1}（${w.info.wineName}）のテクニカルデータをAI調査中（${sec}秒経過）...`;
+                });
                 if (tech) w.info.technicalData = tech;
               } catch (te) {}
             }
