@@ -232,12 +232,12 @@
         <span id="infoTypeHint" class="text-xs bg-stone-200/80 text-stone-700 px-2.5 py-0.5 rounded-full font-semibold"></span>
       </div>
 
-      <!-- ① 全ボトル集合写真（表・裏 各最大3枚：ズームアップ対応） -->
+      <!-- ① 全ボトル集合写真（表・裏 各最大3枚：1枚ずつ分割解析） -->
       <div class="bg-indigo-50/80 p-4 rounded-xl shadow-sm border border-indigo-200 space-y-3">
         <div>
           <h3 class="font-bold text-sm text-indigo-950">📸 全ボトル集合写真（表・裏 各最大3枚／ズーム撮影も追加可）</h3>
           <p class="text-[11px] text-indigo-900/80 mt-0.5">
-            ボタン1回で「ラベル一括解析（精度：中）→ 各ワインのテクニカルデータ自動調査」まで全自動で完了します。
+            ボタン1回で「1枚ずつ分割ラベル解析（gemini-4-hydrogen / 中）→ 各ワインのテクニカルデータ自動調査」まで全自動で完了します。
           </p>
         </div>
 
@@ -254,7 +254,6 @@
         </div>
 
         <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
-          <!-- 集合：表（最大3枚） -->
           <div class="bg-white rounded-xl border border-indigo-200 p-3 space-y-2">
             <div class="flex items-center justify-between">
               <span class="text-xs font-bold text-indigo-900">表ラベル（<span id="groupFrontCount">0</span>/3枚）</span>
@@ -266,7 +265,6 @@
             <div id="groupFrontPreview" class="flex flex-wrap gap-2"></div>
           </div>
 
-          <!-- 集合：裏（最大3枚） -->
           <div class="bg-white rounded-xl border border-indigo-200 p-3 space-y-2">
             <div class="flex items-center justify-between">
               <span class="text-xs font-bold text-indigo-900">裏ラベル・輸入元（<span id="groupBackCount">0</span>/3枚）</span>
@@ -300,7 +298,6 @@
         </div>
 
         <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
-          <!-- 単体：表（最大3枚） -->
           <div class="bg-white rounded-xl border border-amber-200 p-3 space-y-2">
             <div class="flex items-center justify-between">
               <span class="text-xs font-bold text-[#722f37]">表ラベル（<span id="singleFrontCount">0</span>/3枚）</span>
@@ -312,7 +309,6 @@
             <div id="singleFrontPreview" class="flex flex-wrap gap-2"></div>
           </div>
 
-          <!-- 単体：裏（最大3枚） -->
           <div class="bg-white rounded-xl border border-amber-200 p-3 space-y-2">
             <div class="flex items-center justify-between">
               <span class="text-xs font-bold text-[#722f37]">裏ラベル・輸入元（<span id="singleBackCount">0</span>/3枚）</span>
@@ -331,7 +327,7 @@
         <div id="aiAnalyzeStatus" class="hidden text-xs font-semibold text-amber-900"></div>
       </div>
 
-      <!-- ③ 答え合わせフォーム（評価削除・テクニカルデータ追加） -->
+      <!-- ③ 答え合わせフォーム -->
       <div class="bg-white p-4 sm:p-5 rounded-xl shadow-sm border border-stone-200 space-y-4">
         <div>
           <label class="block text-xs font-bold text-gray-600 mb-1">ワイン名（写真のみの場合は空欄のままでAI自動入力）</label>
@@ -379,7 +375,6 @@
           </div>
         </div>
 
-        <!-- テクニカルデータ（AI自動調査＆Notion格納） -->
         <div class="space-y-1.5">
           <div class="flex items-center justify-between gap-2">
             <label class="block text-xs font-bold text-[#722f37]">🔬 テクニカルデータ（AI検索で自動入力 → Notion格納）</label>
@@ -390,7 +385,6 @@
           <textarea rows="5" data-field="info.technicalData" placeholder="写真解析時にAIが生産者・畑/土壌・樹齢・醸造・熟成・特徴などを自動調査してまとめます（手入力・編集も可）" class="w-full border border-stone-300 rounded-lg px-3 py-2 text-xs sm:text-sm leading-relaxed focus:outline-none focus:border-[#722f37]"></textarea>
         </div>
 
-        <!-- コメント -->
         <div>
           <label class="block text-xs font-bold text-gray-600 mb-1">コメント・答え合わせ振り返り</label>
           <textarea rows="3" data-field="info.comment" placeholder="答え合わせの感想、時間経過、料理との相性など" class="w-full border border-stone-300 rounded-lg px-3 py-2 text-sm"></textarea>
@@ -406,7 +400,6 @@
           ☁️ 未保存の全ボトルを一括保存（AI解析・テクニカル調査・Drive・Notion）
         </button>
 
-        <!-- 参加者配布用 参照専用ページ作成 -->
         <button type="button" id="btnPublishShare" class="w-full bg-emerald-700 hover:bg-emerald-800 text-white font-bold py-3 rounded-xl shadow-md transition text-sm">
           📤 参加者配布用の参照ページを作成・上書き更新（GitHub Pages）
         </button>
@@ -447,7 +440,7 @@
 
   </main>
 
-  <!-- 履歴呼び出し・編集モーダル（同日一括読込対応） -->
+  <!-- 履歴呼び出し・編集モーダル -->
   <div id="historyModal" class="hidden fixed inset-0 z-50 bg-black/55 flex items-center justify-center p-3 sm:p-4">
     <div class="bg-white rounded-2xl max-w-lg w-full max-h-[85vh] flex flex-col shadow-xl overflow-hidden">
       <div class="bg-[#722f37] text-white px-4 py-3 flex items-center justify-between">
@@ -514,7 +507,6 @@
       "スパークリング": "#38bdf8"
     };
 
-    // アルコール度数プルダウン（10.0%以下〜22.0%、0.5%刻み）
     const ABV_OPTIONS = (() => {
       const list = [{ value: "10.0", label: "10.0%以下" }];
       for (let v = 10.5; v <= 22.001; v += 0.5) {
@@ -524,7 +516,6 @@
       return list;
     })();
 
-    // ヴィンテージプルダウン（NV ＋ 2027〜2000）
     const VINTAGE_OPTIONS = (() => {
       const list = ["NV"];
       for (let y = 2027; y >= 2000; y--) list.push(String(y));
@@ -776,7 +767,7 @@
     };
 
     // ==========================================
-    // 2. モーダル & トースト
+    // 2. モーダル & トースト & GAS通信ヘルパー
     // ==========================================
     let toastTimer = null;
     function showToast(msg) {
@@ -804,8 +795,27 @@
       confirmCallback = null;
     });
 
+    async function postToGasWithRetry(gasUrl, payloadObj, retries = 1) {
+      for (let attempt = 0; attempt <= retries; attempt++) {
+        try {
+          const res = await fetch(gasUrl, {
+            method: "POST",
+            headers: { "Content-Type": "text/plain;charset=utf-8" },
+            body: JSON.stringify(payloadObj)
+          });
+          return await res.json();
+        } catch (err) {
+          if (attempt < retries) {
+            await new Promise(r => setTimeout(r, 1500));
+            continue;
+          }
+          throw err;
+        }
+      }
+    }
+
     // ==========================================
-    // 3. 状態管理（最大12本・写真各3枚・グラス写真12枚）
+    // 3. 状態管理
     // ==========================================
     const STORAGE_KEY = "wine_blind_tasting_diploma_v8";
     const GAS_URL_KEY = "wine_blind_tasting_gas_url";
@@ -843,7 +853,7 @@
         conclusions: { quality: "", ageing: "", reason: "" },
         guess: { variety: "", country: "", region: "", abv: "13.0", vintage: "", price: "", memo: "" },
         info: { wineName: "", variety: "", country: "", region: "", abv: "", vintage: "", importer: "", price: "", technicalData: "", comment: "" },
-        photos: { front: [], back: [] }, // 各最大3枚: [{ base64, previewUrl }]
+        photos: { front: [], back: [] },
         existingSavedPhotos: [],
         notionPageId: "",
         driveJsonFileId: "",
@@ -863,10 +873,10 @@
           mapUrl: "",
           lineupOrder: "left_to_right"
         },
-        groupPhotos: { front: [], back: [] }, // 各最大3枚
+        groupPhotos: { front: [], back: [] },
         groupPhotosUploaded: null,
         groupAnalyzedDone: false,
-        glassPhotos: [], // 最大12枚: [{ base64, previewUrl, saved }]
+        glassPhotos: [],
         wines: [createWineEntry()]
       };
     }
@@ -965,7 +975,6 @@
           flight.common.lng = lng;
           flight.common.mapUrl = `https://www.google.com/maps?q=${lat},${lng}`;
 
-          // 1) 国土地理院API（日本の町丁目名 lv01Nm を高精度取得）と Nominatim（都道府県・市区町村・町名）を併用
           let prefCity = "";
           let townName = "";
           try {
@@ -982,7 +991,6 @@
               const ward = a.city_district || a.ward || (a.suburb && a.suburb.endsWith("区") ? a.suburb : "");
               prefCity = [pref, city, ward].filter((v, i, arr) => v && arr.indexOf(v) === i).join("");
 
-              // Nominatim側の町名候補
               const nomTown = a.quarter || a.neighbourhood || (a.suburb && !a.suburb.endsWith("区") ? a.suburb : "") || a.hamlet || "";
               if (nomTown) townName = nomTown;
             }
@@ -990,14 +998,13 @@
             if (gsiRes.status === "fulfilled" && gsiRes.value.ok) {
               const gsi = await gsiRes.value.json();
               if (gsi.results && gsi.results.lv01Nm && gsi.results.lv01Nm !== "－") {
-                townName = gsi.results.lv01Nm; // 例: 神宮前五丁目 / 南青山三丁目
+                townName = gsi.results.lv01Nm;
               }
             }
           } catch (e) {}
 
           let resolvedName = `${lat}, ${lng}`;
           if (prefCity || townName) {
-            // 重複を避けて結合（例: 東京都渋谷区 + 神宮前五丁目）
             resolvedName = (townName && !prefCity.includes(townName)) ? `${prefCity}${townName}` : (prefCity || townName);
           }
 
@@ -1553,7 +1560,7 @@
     // ==========================================
     // 7. 写真管理（表・裏 各最大3枚 ＋ グラス写真 最大12枚）
     // ==========================================
-    function resizeImageToJpeg(file, maxSide = 1600) {
+    function resizeImageToJpeg(file, maxSide = 1400) {
       return new Promise((resolve, reject) => {
         const reader = new FileReader();
         reader.onerror = reject;
@@ -1569,7 +1576,7 @@
             const canvas = document.createElement("canvas");
             canvas.width = width; canvas.height = height;
             canvas.getContext("2d").drawImage(img, 0, 0, width, height);
-            const dataUrl = canvas.toDataURL("image/jpeg", 0.84);
+            const dataUrl = canvas.toDataURL("image/jpeg", 0.8);
             resolve({ base64: dataUrl.split(",")[1], previewUrl: dataUrl });
           };
           img.src = ev.target.result;
@@ -1675,7 +1682,7 @@
             break;
           }
           try {
-            flight.groupPhotos[key].push(await resizeImageToJpeg(f, 1800));
+            flight.groupPhotos[key].push(await resizeImageToJpeg(f, 1400));
             flight.groupPhotosUploaded = null;
             flight.groupAnalyzedDone = false;
           } catch (err) { showToast("画像の読み込みに失敗しました"); }
@@ -1756,17 +1763,12 @@
           statusEl.classList.remove("hidden");
           statusEl.textContent = `⏳ グラス写真を保存中... (${i + 1}/${unsaved.length})`;
         }
-        const res = await fetch(gasUrl, {
-          method: "POST",
-          headers: { "Content-Type": "text/plain;charset=utf-8" },
-          body: JSON.stringify({
-            action: "upload_glass_photo",
-            date: dateStr,
-            index: idxInAll + 1,
-            base64: unsaved[i].base64
-          })
-        });
-        const result = await res.json();
+        const result = await postToGasWithRetry(gasUrl, {
+          action: "upload_glass_photo",
+          date: dateStr,
+          index: idxInAll + 1,
+          base64: unsaved[i].base64
+        }, 1);
         if (result.status !== "ok") throw new Error(result.message || "グラス写真保存失敗");
         unsaved[i].saved = true;
         folderUrl = result.folderUrl || folderUrl;
@@ -1796,7 +1798,7 @@
     });
 
     // ==========================================
-    // 8. AI解析（ワンタップ全自動：ラベル解析 → 1本ずつテクニカルデータ自動調査）
+    // 8. AI解析（1枚ずつ分割送信 → テクニカルデータ自動調査）
     // ==========================================
     function applyAiResultToWine(w, ai, overwriteEmptyOnly = true) {
       if (!ai) return;
@@ -1814,23 +1816,18 @@
 
     async function fetchTechnicalDataForWine(gasUrl, wine) {
       if (!wine.info.wineName || !wine.info.wineName.trim()) return "";
-      const res = await fetch(gasUrl, {
-        method: "POST",
-        headers: { "Content-Type": "text/plain;charset=utf-8" },
-        body: JSON.stringify({
-          action: "fetch_technical",
-          wine: {
-            wineName: wine.info.wineName,
-            wineType: wine.wineType,
-            vintage: wine.info.vintage,
-            country: wine.info.country,
-            region: wine.info.region,
-            variety: wine.info.variety,
-            importer: wine.info.importer
-          }
-        })
-      });
-      const result = await res.json();
+      const result = await postToGasWithRetry(gasUrl, {
+        action: "fetch_technical",
+        wine: {
+          wineName: wine.info.wineName,
+          wineType: wine.wineType,
+          vintage: wine.info.vintage,
+          country: wine.info.country,
+          region: wine.info.region,
+          variety: wine.info.variety,
+          importer: wine.info.importer
+        }
+      }, 1);
       if (result.status !== "ok") throw new Error(result.message || "テクニカルデータ取得エラー");
       return result.technicalData || "";
     }
@@ -1838,35 +1835,61 @@
     async function runGroupLineupAnalysisWithTech(gasUrl, statusEl) {
       const targetEl = statusEl || document.getElementById("groupAnalyzeStatus");
       targetEl.classList.remove("hidden");
-      targetEl.innerHTML = "⏳ [1/2] gemini-4-hydrogen（精度：中）で集合写真の全ボトルを読み取り中...";
 
-      const photoList = getPhotoArray(flight.groupPhotos);
-      const res = await fetch(gasUrl, {
-        method: "POST",
-        headers: { "Content-Type": "text/plain;charset=utf-8" },
-        body: JSON.stringify({
+      const fronts = flight.groupPhotos.front || [];
+      const backs = flight.groupPhotos.back || [];
+      const batchCount = Math.max(fronts.length, backs.length);
+      const mergedList = [];
+      const normName = (s) => String(s || "").toLowerCase().replace(/[\s　\-・.,']/g, "");
+
+      // ステップ1：表・裏ペアごとに1回ずつ分割してAI解析（iPhone SafariのLoad failed防止）
+      for (let b = 0; b < batchCount; b++) {
+        const batchPhotos = [];
+        if (fronts[b]) batchPhotos.push({ label: `front_${b + 1}`, side: "front", base64: fronts[b].base64 });
+        if (backs[b]) batchPhotos.push({ label: `back_${b + 1}`, side: "back", base64: backs[b].base64 });
+        if (batchPhotos.length === 0) continue;
+
+        targetEl.innerHTML = `⏳ [1/2] gemini-4-hydrogen（中）で集合写真を解析中...（${b + 1} / ${batchCount} 枚目）`;
+        const result = await postToGasWithRetry(gasUrl, {
           action: "analyze_lineup",
           order: flight.common.lineupOrder || "left_to_right",
-          expectedCount: flight.wines.length,
-          photos: photoList
-        })
-      });
-      const result = await res.json();
-      if (result.status !== "ok") throw new Error(result.message || "集合写真解析エラー");
+          expectedCount: MAX_BOTTLES,
+          photos: batchPhotos
+        }, 1);
 
-      const list = Array.isArray(result.wines) ? result.wines : [];
-      const targetLen = Math.min(MAX_BOTTLES, list.length);
+        if (result.status !== "ok") throw new Error(result.message || `集合写真(${b + 1}枚目)の解析エラー`);
+        const detected = Array.isArray(result.wines) ? result.wines : [];
+
+        // ズーム写真の重複ボトルは補完マージ、別ボトルは順番に追加
+        detected.forEach(item => {
+          const key = normName(item.wineName);
+          const dup = key ? mergedList.find(ex => {
+            const exKey = normName(ex.wineName);
+            return exKey && (exKey === key || exKey.includes(key) || key.includes(exKey));
+          }) : null;
+
+          if (dup) {
+            ["wineType", "vintage", "country", "region", "variety", "abv", "importer"].forEach(k => {
+              if (!dup[k] && item[k]) dup[k] = item[k];
+            });
+          } else {
+            mergedList.push(item);
+          }
+        });
+      }
+
+      const targetLen = Math.min(MAX_BOTTLES, mergedList.length);
       while (flight.wines.length < targetLen) {
         flight.wines.push(createWineEntry());
       }
 
       for (let i = 0; i < targetLen; i++) {
-        applyAiResultToWine(flight.wines[i], list[i], true);
+        applyAiResultToWine(flight.wines[i], mergedList[i], true);
       }
       saveDraft();
       renderAll();
 
-      // ステップ2：そのまま人間の追加操作なしで1本ずつテクニカルデータを自動調査（60秒タイムアウト回避）
+      // ステップ2：人間の追加操作なしで1本ずつテクニカルデータを自動調査
       for (let i = 0; i < targetLen; i++) {
         const w = flight.wines[i];
         if (!w.info.wineName || w.info.technicalData) continue;
@@ -1892,8 +1915,10 @@
           `<div><b>#${i + 1}</b>: ${w.info.wineName || "読取不明"}（${w.info.country || "-"} / ${w.info.variety || "-"} / ${w.info.vintage || "NV"}）${w.info.technicalData ? " 🔬" : ""}</div>`
         );
       }
-      targetEl.innerHTML = `<div class="font-bold text-emerald-700">✅ ${targetLen}本のラベル解析＆テクニカルデータ取得が完了しました！</div>` + summaryLines.join("");
-      return list;
+      const overflowNote = mergedList.length > MAX_BOTTLES
+        ? `<div class="text-amber-700 text-[11px]">※ 計${mergedList.length}本検出されたため、上限の${MAX_BOTTLES}本まで反映しました。</div>` : "";
+      targetEl.innerHTML = `<div class="font-bold text-emerald-700">✅ ${targetLen}本のラベル解析＆テクニカルデータ取得が完了しました！</div>` + overflowNote + summaryLines.join("");
+      return mergedList;
     }
 
     document.getElementById("btnAnalyzeGroupPhoto").addEventListener("click", async () => {
@@ -1926,16 +1951,11 @@
       const statusEl = document.getElementById("aiAnalyzeStatus");
       btn.disabled = true;
       btn.textContent = "⏳ AI解析 ＆ テクニカルデータ取得中...";
-      statusEl.textContent = "⏳ [1/2] 表・裏ラベルを読み取り中（精度：中）...";
+      statusEl.textContent = "⏳ [1/2] gemini-4-hydrogen（中）で表・裏ラベルを読み取り中...";
       statusEl.classList.remove("hidden");
 
       try {
-        const res = await fetch(gasUrl, {
-          method: "POST",
-          headers: { "Content-Type": "text/plain;charset=utf-8" },
-          body: JSON.stringify({ action: "analyze", photos: photoList })
-        });
-        const result = await res.json();
+        const result = await postToGasWithRetry(gasUrl, { action: "analyze", photos: photoList }, 1);
         if (result.status !== "ok") throw new Error(result.message || "解析失敗");
         applyAiResultToWine(w, result.analyzed, true);
         saveDraft();
@@ -1995,12 +2015,7 @@
       listEl.innerHTML = `<div class="text-center text-stone-500 py-8 text-xs">⏳ Notionから登録済みデータを読み込んでいます...</div>`;
 
       try {
-        const res = await fetch(gasUrl, {
-          method: "POST",
-          headers: { "Content-Type": "text/plain;charset=utf-8" },
-          body: JSON.stringify({ action: "list" })
-        });
-        const result = await res.json();
+        const result = await postToGasWithRetry(gasUrl, { action: "list" }, 1);
         if (result.status !== "ok") throw new Error(result.message || "一覧取得エラー");
         cachedHistory = result.items || [];
         renderHistoryItems();
@@ -2023,7 +2038,6 @@
         return;
       }
 
-      // 日付ごとにグルーピング
       const byDate = {};
       filtered.forEach(item => {
         const key = item.date || "日付なし";
@@ -2033,9 +2047,7 @@
 
       listEl.innerHTML = "";
       Object.keys(byDate).sort().reverse().forEach(dateKey => {
-        // 検索でマッチした日付の全ワイン（フィルタ前も含む同日全件）
         const allSameDay = cachedHistory.filter(it => (it.date || "日付なし") === dateKey);
-        // 登録順（古い順＝テイスティングした#1→#N順）に並べる
         const orderedDay = [...allSameDay].sort((a, b) => (a.createdTime || "").localeCompare(b.createdTime || ""));
 
         const groupCard = document.createElement("div");
@@ -2106,7 +2118,7 @@
           ...(rec.info || {}),
           abv: normalizeAbvToStep(rec.info && rec.info.abv)
         },
-        photos: { front: null, back: null, front: [], back: [] },
+        photos: { front: [], back: [] },
         existingSavedPhotos: Array.isArray(rec.savedPhotos) ? rec.savedPhotos : [],
         notionPageId: result.pageId || item.pageId,
         driveJsonFileId: result.driveJsonFileId || "",
@@ -2122,16 +2134,11 @@
       try {
         for (let i = 0; i < items.length; i++) {
           btnEl.textContent = `⏳ 読込中 (${i + 1}/${items.length})...`;
-          const res = await fetch(gasUrl, {
-            method: "POST",
-            headers: { "Content-Type": "text/plain;charset=utf-8" },
-            body: JSON.stringify({
-              action: "load",
-              pageId: items[i].pageId,
-              driveJsonUrl: items[i].driveJsonUrl || ""
-            })
-          });
-          const result = await res.json();
+          const result = await postToGasWithRetry(gasUrl, {
+            action: "load",
+            pageId: items[i].pageId,
+            driveJsonUrl: items[i].driveJsonUrl || ""
+          }, 1);
           if (result.status !== "ok") throw new Error(result.message || "復元エラー");
           const entry = buildEntryFromLoadedResult(result, items[i]);
           loadedEntries.push(entry);
@@ -2168,12 +2175,11 @@
       btnEl.disabled = true;
       btnEl.textContent = "読込中...";
       try {
-        const res = await fetch(gasUrl, {
-          method: "POST",
-          headers: { "Content-Type": "text/plain;charset=utf-8" },
-          body: JSON.stringify({ action: "load", pageId: item.pageId, driveJsonUrl: item.driveJsonUrl || "" })
-        });
-        const result = await res.json();
+        const result = await postToGasWithRetry(gasUrl, {
+          action: "load",
+          pageId: item.pageId,
+          driveJsonUrl: item.driveJsonUrl || ""
+        }, 1);
         if (result.status !== "ok") throw new Error(result.message || "データ復元エラー");
         const rec = result.record || {};
         if (rec.info && rec.info.date) flight.common.date = rec.info.date;
@@ -2203,7 +2209,7 @@
     document.getElementById("historySearchInput").addEventListener("input", () => renderHistoryItems());
 
     // ==========================================
-    // 10. 参加者配布用の参照専用ページ作成・上書き更新（GitHub Pages）
+    // 10. 参加者配布用の参照専用ページ作成・上書き更新
     // ==========================================
     document.getElementById("btnPublishShare").addEventListener("click", async () => {
       const gasUrl = localStorage.getItem(GAS_URL_KEY);
@@ -2217,28 +2223,20 @@
       box.innerHTML = "⏳ 写真を整理して配布用HTMLをGitHub Pagesへ公開しています...";
 
       try {
-        // まだDriveに上がっていない集合写真があれば先にアップ
         const groupSavedPhotos = await ensureGroupPhotoUploaded(gasUrl);
-
-        // 個別写真でまだDriveに上がっていないものがあれば先にアップ（配布ページに画像を載せるため）
         const shareWines = [];
         for (let i = 0; i < flight.wines.length; i++) {
           const w = flight.wines[i];
           let photoUrls = (w.existingSavedPhotos || []).map(p => p.directImageUrl).filter(Boolean);
           const ownNew = getPhotoArray(w.photos);
           if (ownNew.length > 0) {
-            const upRes = await fetch(gasUrl, {
-              method: "POST",
-              headers: { "Content-Type": "text/plain;charset=utf-8" },
-              body: JSON.stringify({
-                action: "upload_bottle_photos",
-                date: flight.common.date || getTodayString(),
-                bottleNumber: i + 1,
-                wineName: w.info.wineName || `wine_${i + 1}`,
-                photos: ownNew
-              })
-            });
-            const upJson = await upRes.json();
+            const upJson = await postToGasWithRetry(gasUrl, {
+              action: "upload_bottle_photos",
+              date: flight.common.date || getTodayString(),
+              bottleNumber: i + 1,
+              wineName: w.info.wineName || `wine_${i + 1}`,
+              photos: ownNew
+            }, 1);
             if (upJson.status === "ok" && Array.isArray(upJson.savedPhotos)) {
               w.existingSavedPhotos = upJson.savedPhotos;
               w.photos = { front: [], back: [] };
@@ -2253,21 +2251,16 @@
           });
         }
 
-        const res = await fetch(gasUrl, {
-          method: "POST",
-          headers: { "Content-Type": "text/plain;charset=utf-8" },
-          body: JSON.stringify({
-            action: "publish_share",
-            common: {
-              date: flight.common.date || getTodayString(),
-              locationName: flight.common.locationName || "",
-              mapUrl: flight.common.mapUrl || ""
-            },
-            groupPhotoUrls: (groupSavedPhotos || []).map(p => p.directImageUrl),
-            wines: shareWines
-          })
-        });
-        const result = await res.json();
+        const result = await postToGasWithRetry(gasUrl, {
+          action: "publish_share",
+          common: {
+            date: flight.common.date || getTodayString(),
+            locationName: flight.common.locationName || "",
+            mapUrl: flight.common.mapUrl || ""
+          },
+          groupPhotoUrls: (groupSavedPhotos || []).map(p => p.directImageUrl),
+          wines: shareWines
+        }, 1);
         if (result.status !== "ok") throw new Error(result.message || "配布ページ作成エラー");
 
         const modeText = result.overwritten ? "上書き更新しました" : "新規作成しました";
@@ -2401,30 +2394,30 @@
     });
 
     // ==========================================
-    // 13. GAS送信（ワンタップでAI解析→テクニカル調査→Drive＆Notion＆グラス保存）
+    // 13. GAS送信
     // ==========================================
     async function ensureGroupPhotoUploaded(gasUrl) {
       const photoList = getPhotoArray(flight.groupPhotos);
       if (photoList.length === 0) return [];
       if (flight.groupPhotosUploaded) return flight.groupPhotosUploaded;
 
-      const res = await fetch(gasUrl, {
-        method: "POST",
-        headers: { "Content-Type": "text/plain;charset=utf-8" },
-        body: JSON.stringify({
+      // 集合写真も1枚ずつ送信してiPhone Safariのペイロード超過/タイムアウトを防止
+      const savedAll = [];
+      for (let i = 0; i < photoList.length; i++) {
+        const result = await postToGasWithRetry(gasUrl, {
           action: "upload_group_photo",
           date: flight.common.date || getTodayString(),
-          photos: photoList
-        })
-      });
-      const result = await res.json();
-      if (result.status !== "ok") throw new Error(result.message || "集合写真アップロード失敗");
-      flight.groupPhotosUploaded = result.savedPhotos || [];
+          photos: [photoList[i]]
+        }, 1);
+        if (result.status !== "ok") throw new Error(result.message || "集合写真アップロード失敗");
+        if (Array.isArray(result.savedPhotos)) savedAll.push(...result.savedPhotos);
+      }
+      flight.groupPhotosUploaded = savedAll;
       return flight.groupPhotosUploaded;
     }
 
     async function sendSingleBottle(gasUrl, wine, bottleNumber, groupSavedPhotos) {
-      const payload = {
+      const result = await postToGasWithRetry(gasUrl, {
         action: "save",
         bottleNumber: bottleNumber,
         notionPageId: wine.notionPageId || "",
@@ -2447,13 +2440,7 @@
           locationName: flight.common.locationName || "",
           mapUrl: flight.common.mapUrl || ""
         }
-      };
-      const res = await fetch(gasUrl, {
-        method: "POST",
-        headers: { "Content-Type": "text/plain;charset=utf-8" },
-        body: JSON.stringify(payload)
-      });
-      const result = await res.json();
+      }, 1);
       if (result.status !== "ok") throw new Error(result.message || "送信失敗");
       return result;
     }
@@ -2472,7 +2459,6 @@
       statusEl.innerHTML = "";
 
       try {
-        // 1) 集合写真がある場合：未解析ならワンタップで「ラベル解析(MEDIUM)→テクニカルデータ調査」まで全自動実行
         let groupSavedPhotos = [];
         if (getPhotoArray(flight.groupPhotos).length > 0) {
           const anyMissingInfo = flight.wines.some(w => !w.info.wineName.trim());
@@ -2493,7 +2479,6 @@
           upLine.textContent = "✅ 集合写真をGoogleドライブに保存しました";
         }
 
-        // 2) 各ボトルの個別AI解析（写真あり＆未入力の場合）＋ テクニカルデータ補完 ＋ Drive＆Notion保存
         for (let i = 0; i < indices.length; i++) {
           const idx = indices[i];
           const w = flight.wines[idx];
@@ -2503,13 +2488,8 @@
           try {
             const ownPhotos = getPhotoArray(w.photos);
             if (ownPhotos.length > 0 && !w.info.wineName.trim()) {
-              line.textContent = `⏳ ボトル #${idx + 1} のラベルをAI解析中（精度：中）... (${i + 1}/${indices.length})`;
-              const anRes = await fetch(gasUrl, {
-                method: "POST",
-                headers: { "Content-Type": "text/plain;charset=utf-8" },
-                body: JSON.stringify({ action: "analyze", photos: ownPhotos })
-              });
-              const anJson = await anRes.json();
+              line.textContent = `⏳ ボトル #${idx + 1} のラベルをAI解析中（gemini-4-hydrogen / 中）... (${i + 1}/${indices.length})`;
+              const anJson = await postToGasWithRetry(gasUrl, { action: "analyze", photos: ownPhotos }, 1);
               if (anJson.status === "ok" && anJson.analyzed) applyAiResultToWine(w, anJson.analyzed, true);
             }
 
@@ -2546,7 +2526,6 @@
           }
         }
 
-        // 3) 一括保存時、未保存のグラス写真があれば自動で日別フォルダへ保存
         if (isBatchAll && flight.glassPhotos.some(g => !g.saved)) {
           const glLine = document.createElement("div");
           statusEl.appendChild(glLine);
