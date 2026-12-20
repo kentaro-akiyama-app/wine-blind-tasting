@@ -9,46 +9,30 @@
   <style>
     html { scroll-behavior: smooth; }
     body { -webkit-tap-highlight-color: transparent; background-color: #faf8f6; color: #2d2424; }
-    .chip {
-      display: inline-flex; align-items: center; padding: 0.36rem 0.72rem;
-      border-radius: 9999px; font-size: 0.84rem; border: 1px solid #d6ccc2;
-      background-color: #ffffff; color: #4a3f3f; cursor: pointer;
-      transition: all 0.15s ease; user-select: none;
-    }
-    .chip.selected {
-      background-color: #722f37; border-color: #722f37; color: #ffffff; font-weight: 600;
-      box-shadow: 0 2px 4px rgba(114, 47, 55, 0.25);
-    }
-    button:disabled, .chip:disabled {
-      opacity: 0.42 !important; cursor: not-allowed !important; pointer-events: none !important; box-shadow: none !important;
-    }
-    .chip:disabled {
-      background-color: #f5f3f0 !important; border-color: #e2dcd5 !important; color: #a39a93 !important;
-    }
-    .nav-btn { border-bottom: 3px solid transparent; transition: all 0.15s; }
-    .nav-btn.active { border-bottom-color: #722f37; color: #722f37; font-weight: 700; }
-    .bottle-tab {
-      display: inline-flex; align-items: center; gap: 0.3rem; padding: 0.32rem 0.6rem;
-      border-radius: 0.5rem; font-size: 0.8rem; background: rgba(255,255,255,0.14);
-      color: rgba(255,255,255,0.92); border: 1px solid transparent; white-space: nowrap; cursor: pointer;
-    }
-    .bottle-tab.active { background: #ffffff; color: #722f37; font-weight: 700; box-shadow: 0 1px 3px rgba(0,0,0,0.2); }
-    .no-scrollbar::-webkit-scrollbar { display: none; }
-    .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+    .chip { display:inline-flex; align-items:center; padding:0.34rem 0.68rem; border-radius:9999px; font-size:0.84rem; border:1px solid #d6ccc2; background:#fff; color:#4a3f3f; cursor:pointer; transition:all .15s; user-select:none; }
+    .chip.selected { background:#722f37; border-color:#722f37; color:#fff; font-weight:600; box-shadow:0 2px 4px rgba(114,47,55,.25); }
+    button:disabled, .chip:disabled { opacity:.42 !important; cursor:not-allowed !important; pointer-events:none !important; box-shadow:none !important; }
+    .chip:disabled { background:#f5f3f0 !important; border-color:#e2dcd5 !important; color:#a39a93 !important; }
+    .nav-btn { border-bottom:3px solid transparent; transition:all .15s; }
+    .nav-btn.active { border-bottom-color:#722f37; color:#722f37; font-weight:700; }
+    .bottle-tab { display:inline-flex; align-items:center; gap:.3rem; padding:.32rem .58rem; border-radius:.5rem; font-size:.8rem; background:rgba(255,255,255,.14); color:rgba(255,255,255,.92); border:1px solid transparent; white-space:nowrap; transition:all .15s; cursor:pointer; }
+    .bottle-tab.active { background:#fff; color:#722f37; font-weight:700; box-shadow:0 1px 3px rgba(0,0,0,.2); }
+    .no-scrollbar::-webkit-scrollbar { display:none; }
+    .no-scrollbar { -ms-overflow-style:none; scrollbar-width:none; }
   </style>
 </head>
 <body class="pb-16">
 
-  <!-- 未認証ユーザー向け画面（参加者に入力画面を見せない） -->
-  <div id="blockedScreen" class="hidden min-h-screen flex flex-col items-center justify-center p-6 text-center text-stone-500">
-    <p class="text-base font-bold text-stone-700 mb-2">このページは表示できません</p>
-    <p class="text-xs">配布された参照用URLからアクセスしてください。</p>
+  <!-- 未認証時（参加者には入力画面を見せない） -->
+  <div id="accessDenied" class="hidden min-h-screen flex items-center justify-center p-6 text-center text-stone-500">
+    <div class="space-y-2">
+      <div class="text-base font-bold text-stone-700">このページは表示できません</div>
+      <div class="text-xs">共有された参照ページのURLからアクセスしてください。</div>
+    </div>
   </div>
 
-  <!-- アプリ本体（合言葉認証通過時のみ表示） -->
+  <!-- アプリ本体 -->
   <div id="appRoot" class="hidden">
-
-    <!-- 固定ヘッダー -->
     <header id="appHeader" class="sticky top-0 z-30 bg-[#722f37] text-white shadow-md">
       <div class="max-w-3xl mx-auto px-3 sm:px-4 py-2 flex flex-wrap items-center justify-between gap-x-2 gap-y-1.5">
         <h1 class="text-base font-bold tracking-wide whitespace-nowrap shrink-0">🍷 Blind Tasting</h1>
@@ -87,14 +71,13 @@
     </header>
 
     <main class="max-w-3xl mx-auto px-3 sm:px-4 py-4 space-y-6">
-
-      <!-- 全ボトル共通：場所・Googleマップ -->
+      <!-- 全ボトル共通エリア -->
       <div class="bg-stone-100/90 p-3.5 rounded-xl border border-stone-300 space-y-2">
-        <span class="text-xs font-bold text-stone-600">🌐 全ボトル共通（場所・地図）</span>
+        <span class="text-xs font-bold text-stone-600">🌐 全ボトル共通（場所・地図）※ボトルごとの入力不要</span>
         <div class="flex flex-col sm:flex-row sm:items-center gap-2">
           <div class="flex items-center gap-1.5 flex-1">
             <span class="text-sm font-bold text-stone-700 whitespace-nowrap">📍</span>
-            <input type="text" id="commonLocationInput" placeholder="現在地（町名まで）を取得中...（店名等も入力可）" class="flex-1 min-w-0 bg-white border border-stone-300 rounded-lg px-2.5 py-1.5 text-sm focus:outline-none focus:border-[#722f37]" />
+            <input type="text" id="commonLocationInput" autocomplete="off" placeholder="現在地（町名まで）を取得中...（店名等も入力可）" class="flex-1 min-w-0 bg-white border border-stone-300 rounded-lg px-2.5 py-1.5 text-sm focus:outline-none focus:border-[#722f37]" />
           </div>
           <div class="flex items-center gap-1.5 shrink-0">
             <button type="button" id="btnGetLocation" class="text-xs bg-white hover:bg-stone-50 text-stone-700 px-2.5 py-1.5 rounded-lg font-semibold border border-stone-300">🔄 現在地取得</button>
@@ -105,25 +88,26 @@
       </div>
 
       <!-- 現在選択中ボトルの表示バー -->
-      <div class="flex flex-wrap items-center justify-between gap-2 bg-[#722f37]/10 border border-[#722f37]/20 px-3.5 py-2 rounded-xl text-xs sm:text-sm">
+      <div class="flex flex-wrap items-center justify-between gap-2 bg-[#722f37]/10 border border-[#722f37]/20 px-3.5 py-2 rounded-xl text-xs">
         <div class="flex flex-wrap items-center gap-2 font-bold text-[#722f37]">
           <span id="currentBottleBadge">現在入力中：ボトル #1</span>
           <span id="editModeBadge" class="hidden bg-amber-600 text-white px-2 py-0.5 rounded-full text-[11px]">✏️ 編集モード</span>
           <span id="savedBadge" class="hidden bg-emerald-600 text-white px-2 py-0.5 rounded-full text-[11px]">Notion保存済</span>
         </div>
         <div class="flex items-center gap-3">
-          <a id="currentNotionLink" href="#" target="_blank" class="hidden text-blue-700 underline font-semibold text-xs">Notionを開く</a>
-          <button type="button" id="btnDeleteBottle" class="hidden text-red-700 hover:underline font-semibold text-xs">🗑 このボトルを削除</button>
+          <a id="currentNotionLink" href="#" target="_blank" class="hidden text-blue-700 underline font-semibold">Notionを開く</a>
+          <button type="button" id="btnDeleteBottle" class="hidden text-red-700 hover:underline font-semibold">🗑 このボトルを削除</button>
         </div>
       </div>
 
       <!-- SECTION 1: APPEARANCE -->
       <section id="sec-appearance" class="tasting-section space-y-4">
-        <div class="flex items-center gap-2 border-l-4 border-[#722f37] pl-3">
-          <h2 class="text-base font-bold text-[#722f37]">1. Appearance（外観）</h2>
-        </div>
+        <div class="border-l-4 border-[#722f37] pl-3"><h2 class="text-base font-bold text-[#722f37]">1. Appearance（外観）</h2></div>
         <div class="bg-white p-4 rounded-xl shadow-sm border border-stone-200 space-y-2.5">
-          <h3 class="font-bold text-sm text-stone-700">ワインのタイプ</h3>
+          <div class="flex flex-wrap justify-between items-center gap-1">
+            <h3 class="font-bold text-sm text-stone-700">ワインのタイプ</h3>
+            <span class="text-xs text-stone-500">※色・品種・国名の選択肢が絞られます</span>
+          </div>
           <div id="wineTypeChips" class="flex flex-wrap gap-2"></div>
         </div>
         <div id="appearanceContainer" class="space-y-3.5"></div>
@@ -132,9 +116,7 @@
 
       <!-- SECTION 2: NOSE -->
       <section id="sec-aroma" class="tasting-section space-y-3">
-        <div class="flex items-center gap-2 border-l-4 border-[#722f37] pl-3">
-          <h2 class="text-base font-bold text-[#722f37]">2. Nose（香り）</h2>
-        </div>
+        <div class="border-l-4 border-[#722f37] pl-3"><h2 class="text-base font-bold text-[#722f37]">2. Nose（香り）</h2></div>
         <div id="aromaContainer" class="space-y-2.5"></div>
         <div class="bg-white p-4 rounded-xl shadow-sm border border-stone-200 space-y-1.5">
           <label class="block text-xs font-bold text-stone-700">Aroma notes（自由記述）</label>
@@ -144,9 +126,7 @@
 
       <!-- SECTION 3: PALATE & CONCLUSIONS -->
       <section id="sec-palate" class="tasting-section space-y-3.5">
-        <div class="flex items-center gap-2 border-l-4 border-[#722f37] pl-3">
-          <h2 class="text-base font-bold text-[#722f37]">3. Palate & Conclusions（味わい・評価）</h2>
-        </div>
+        <div class="border-l-4 border-[#722f37] pl-3"><h2 class="text-base font-bold text-[#722f37]">3. Palate & Conclusions（味わい・品質評価）</h2></div>
         <div id="palateContainer" class="space-y-3.5"></div>
         <div id="conclusionsContainer" class="space-y-3.5"></div>
       </section>
@@ -156,23 +136,23 @@
         <div class="flex flex-wrap items-center justify-between gap-2 border-l-4 border-[#722f37] pl-3">
           <h2 class="text-base font-bold text-[#722f37]">4. ブラインド予想（Identification）</h2>
           <div class="flex items-center gap-2">
-            <button type="button" id="btnShowSelectedTerms" class="text-xs bg-[#722f37]/10 hover:bg-[#722f37]/20 text-[#722f37] border border-[#722f37]/30 px-2.5 py-1 rounded-lg font-bold">📋 選択用語を確認</button>
+            <button type="button" id="btnShowSelectedTerms" class="text-xs bg-[#722f37] hover:bg-[#5c252c] text-white font-bold px-2.5 py-1 rounded-lg">📋 1〜3の選択用語確認</button>
             <span id="guessTypeHint" class="text-xs bg-stone-200/80 text-stone-700 px-2.5 py-0.5 rounded-full font-semibold"></span>
           </div>
         </div>
 
         <!-- 予想メモ写真からの一括取り込み（最大20件） -->
-        <div class="bg-stone-100/90 p-3.5 rounded-xl border border-stone-300 space-y-2">
+        <div class="bg-sky-50/80 p-3.5 rounded-xl border border-sky-200 space-y-2">
           <div class="flex flex-wrap items-center justify-between gap-2">
-            <span class="text-xs font-bold text-stone-700">📝 写真のテキストから複数本の予想を一括取り込み（最大20件）</span>
-            <label class="cursor-pointer bg-white hover:bg-stone-50 text-stone-800 border border-stone-300 px-2.5 py-1.5 rounded-lg text-xs font-bold">
-              📷 予想メモ写真を選択
+            <span class="text-xs font-bold text-sky-950">📝 予想メモ写真から一括取り込み（最大20件）</span>
+            <label class="cursor-pointer bg-white hover:bg-sky-50 text-sky-900 border border-sky-300 px-3 py-1.5 rounded-lg text-xs font-bold shadow-sm">
+              📷 写真を選択
               <input type="file" id="guessMemoPhotoInput" accept="image/*" multiple class="hidden" />
             </label>
           </div>
-          <div id="guessPhotoPreview" class="flex flex-wrap gap-2"></div>
-          <button type="button" id="btnImportGuessPhoto" class="hidden w-full bg-stone-800 hover:bg-stone-900 text-white py-2 rounded-lg text-xs font-bold">✨ 写真から全ボトルの予想を一括入力</button>
-          <div id="guessPhotoStatus" class="hidden text-xs font-semibold text-stone-700"></div>
+          <div id="guessMemoPreview" class="flex flex-wrap gap-2"></div>
+          <button type="button" id="btnImportGuessPhoto" class="hidden w-full bg-sky-700 hover:bg-sky-800 text-white text-xs font-bold py-2 rounded-lg shadow-sm">✨ 写真のテキストから予想を一括取り込み</button>
+          <div id="guessImportStatus" class="hidden text-xs font-semibold text-sky-950 bg-white/80 p-2 rounded-lg border border-sky-200"></div>
         </div>
 
         <div class="bg-white p-4 sm:p-5 rounded-xl shadow-sm border border-stone-200 space-y-4">
@@ -208,7 +188,7 @@
           </div>
           <div>
             <label class="block text-xs font-bold text-gray-600 mb-1">予想の根拠・醸造法推測</label>
-            <textarea rows="3" data-field="guess.memo" placeholder="色調・香り・酸味・タンニンからの推論..." class="w-full border border-stone-300 rounded-lg px-3 py-2 text-sm focus:outline-none focus:border-[#722f37]"></textarea>
+            <textarea rows="3" data-field="guess.memo" placeholder="例: High acidity, med+ fine-grained tannin..." class="w-full border border-stone-300 rounded-lg px-3 py-2 text-sm focus:outline-none focus:border-[#722f37]"></textarea>
           </div>
         </div>
       </section>
@@ -225,15 +205,13 @@
           <div>
             <h3 class="font-bold text-sm text-indigo-950">📸 全ボトル写真（表・裏 各最大3枚）</h3>
             <p class="text-xs text-indigo-900/80 mt-0.5">
-              1本ずつ切り出して下の単体写真にも自動表示します（AI設定：<span id="aiConfigBadge" class="font-bold"></span>）。
+              1本ずつ自動切り出し＆AI統合（AI設定：<span id="aiConfigBadge" class="font-bold"></span>／タップで拡大）。
             </p>
           </div>
-          <!-- 履歴復元された保存済みの全ボトル写真 -->
-          <div id="groupSavedWrap" class="hidden bg-white p-2.5 rounded-lg border border-indigo-200 space-y-1.5">
+          <div id="existingGroupPhotosWrap" class="hidden bg-white p-2.5 rounded-lg border border-indigo-200 space-y-1.5">
             <div class="text-xs font-bold text-indigo-900">📎 保存済みの全ボトル写真</div>
-            <div id="groupSavedList" class="flex flex-wrap gap-2"></div>
+            <div id="existingGroupPhotosList" class="flex flex-wrap gap-2"></div>
           </div>
-
           <div class="flex flex-wrap items-center gap-2 text-xs">
             <span class="font-bold text-indigo-950">並び順：</span>
             <label class="inline-flex items-center gap-1 bg-white px-2.5 py-1 rounded-lg border border-indigo-200 cursor-pointer">
@@ -243,7 +221,6 @@
               <input type="radio" name="lineupOrder" value="right_to_left" /><span>右 → 左</span>
             </label>
           </div>
-
           <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
             <div class="bg-white rounded-xl border border-indigo-200 p-3 space-y-2">
               <div class="flex items-center justify-between">
@@ -264,18 +241,17 @@
               <div id="groupBackPreview" class="flex flex-wrap gap-2"></div>
             </div>
           </div>
-
           <button type="button" id="btnAnalyzeGroupPhoto" class="hidden w-full bg-indigo-600 hover:bg-indigo-700 text-white px-3 py-2.5 rounded-lg text-sm font-bold shadow-sm transition">
             ✨ 全ボトル一括読み取り
           </button>
           <div id="groupAnalyzeStatus" class="hidden text-xs font-medium text-indigo-950 bg-white/85 p-3 rounded-lg border border-indigo-200 space-y-1"></div>
         </div>
 
-        <!-- ② 個別ボトルのラベル写真 -->
+        <!-- ② 個別ボトル写真 -->
         <div class="bg-amber-50/70 p-4 rounded-xl shadow-sm border border-amber-200 space-y-3">
           <h3 class="font-bold text-sm text-[#722f37]">📷 このボトル単体のラベル写真（表・裏 各最大3枚）</h3>
           <div id="existingPhotosWrap" class="hidden bg-white p-2.5 rounded-lg border border-stone-200 space-y-1.5">
-            <div class="text-xs font-bold text-stone-600">📎 保存済みの写真（タップで拡大／×で削除）</div>
+            <div class="text-xs font-bold text-stone-600">📎 保存済みの写真（タップで拡大・×で削除）</div>
             <div id="existingPhotosList" class="flex flex-wrap gap-2"></div>
           </div>
           <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
@@ -298,7 +274,7 @@
               <div id="singleBackPreview" class="flex flex-wrap gap-2"></div>
             </div>
           </div>
-          <button type="button" id="btnAnalyzePhoto" class="hidden w-full bg-amber-600 hover:bg-amber-700 text-white px-3 py-2.5 rounded-lg text-sm font-bold shadow-sm transition">
+          <button type="button" id="btnAnalyzePhoto" class="hidden w-full bg-amber-600 hover:bg-amber-700 text-white px-3 py-2.5 rounded-lg text-xs font-bold shadow-sm transition">
             ✨ このボトルの写真からAI自動入力
           </button>
           <div id="aiAnalyzeStatus" class="hidden text-xs font-semibold text-amber-900"></div>
@@ -314,7 +290,7 @@
             <div>
               <label class="block text-xs font-bold text-gray-600 mb-1">品種</label>
               <select id="infoVarietySelect" class="w-full border border-stone-300 rounded-lg px-3 py-2 text-sm bg-white focus:outline-none focus:border-[#722f37]"></select>
-              <input type="text" id="infoVarietyCustom" placeholder="品種名を入力" class="hidden mt-1.5 w-full border border-stone-300 rounded-lg px-3 py-2 text-sm focus:outline-none focus:border-[#722f37]" />
+              <input type="text" id="infoVarietyCustom" placeholder="品種名・ブレンド比率を入力" class="hidden mt-1.5 w-full border border-stone-300 rounded-lg px-3 py-2 text-sm focus:outline-none focus:border-[#722f37]" />
             </div>
             <div>
               <label class="block text-xs font-bold text-gray-600 mb-1">国名</label>
@@ -342,34 +318,29 @@
               <input type="number" min="0" inputmode="numeric" data-nonneg="true" data-field="info.price" placeholder="5500" class="w-full border border-stone-300 rounded-lg px-3 py-2 text-sm" />
             </div>
             <div>
-              <label class="block text-xs font-bold text-gray-600 mb-1">インポーター</label>
-              <input type="text" data-field="info.importer" placeholder="輸入元名" class="w-full border border-stone-300 rounded-lg px-3 py-2 text-sm" />
+              <label class="block text-xs font-bold text-gray-600 mb-1">輸入元（インポーター）</label>
+              <input type="text" data-field="info.importer" placeholder="裏ラベル・テクニカルから自動入力可" class="w-full border border-stone-300 rounded-lg px-3 py-2 text-sm" />
             </div>
           </div>
-
           <div class="space-y-1.5">
             <div class="flex items-center justify-between gap-2">
               <label class="block text-xs font-bold text-[#722f37]">テクニカルデータ</label>
               <button type="button" id="btnFetchTechOne" class="text-xs bg-stone-100 hover:bg-stone-200 text-stone-700 border border-stone-300 px-2.5 py-1 rounded-lg font-bold">🔍 この1本だけAI調査</button>
             </div>
-            <textarea rows="10" data-field="info.technicalData" placeholder="ブレンド比率・発酵容器・樽熟成・瓶熟成・酸度/残糖/pHなど" class="w-full border border-stone-300 rounded-lg px-3 py-2 text-sm leading-relaxed focus:outline-none focus:border-[#722f37]"></textarea>
-            <div class="flex items-center gap-2">
-              <span class="text-xs font-bold text-stone-500 shrink-0">出典URL:</span>
-              <input type="url" data-field="info.sourceUrl" placeholder="https://...（AI調査で自動入力／任意）" class="flex-1 border border-stone-300 rounded-lg px-2.5 py-1.5 text-xs focus:outline-none focus:border-[#722f37]" />
-            </div>
+            <textarea rows="9" data-field="info.technicalData" placeholder="ブレンド比率・発酵容器・樽材/新樽比率/樽熟期間・瓶熟期間・酸度/残糖/pHなどをAIが自動でまとめます" class="w-full border border-stone-300 rounded-lg px-3 py-2 text-sm leading-relaxed focus:outline-none focus:border-[#722f37]"></textarea>
+            <input type="url" data-field="info.sourceUrl" placeholder="出典URL（AI調査時に自動入力・参照ページに1件表示）" class="w-full border border-stone-300 rounded-lg px-3 py-1.5 text-xs focus:outline-none focus:border-[#722f37]" />
           </div>
-
           <div>
             <label class="block text-xs font-bold text-gray-600 mb-1">コメント・答え合わせ振り返り</label>
             <textarea rows="3" data-field="info.comment" placeholder="答え合わせの感想、時間経過、料理との相性など" class="w-full border border-stone-300 rounded-lg px-3 py-2 text-sm"></textarea>
           </div>
         </div>
 
-        <!-- 送信 ＆ 配布ページ作成ボタン -->
+        <!-- 送信 ＆ 参照ページ作成 -->
         <div class="space-y-2.5 pt-1">
-          <button type="button" id="btnSubmitOne" class="w-full bg-[#722f37] hover:bg-[#5c252c] text-white font-bold py-3.5 rounded-xl shadow-md transition text-sm">☁️ ボトル #1 を保存</button>
+          <button type="button" id="btnSubmitOne" class="w-full bg-[#722f37] hover:bg-[#5c252c] text-white font-bold py-3.5 rounded-xl shadow-md transition">☁️ ボトル #1 を保存（Drive & Notion）</button>
           <button type="button" id="btnSubmitAll" class="w-full bg-stone-800 hover:bg-stone-900 text-white font-bold py-3.5 rounded-xl shadow-md transition text-sm">☁️ 未保存の全ボトルを一括保存</button>
-          <button type="button" id="btnPublishShare" class="w-full bg-emerald-700 hover:bg-emerald-800 text-white font-bold py-3.5 rounded-xl shadow-md transition text-sm">📤 参加者用参照ページ作成</button>
+          <button type="button" id="btnPublishShare" class="w-full bg-emerald-700 hover:bg-emerald-800 text-white font-bold py-3 rounded-xl shadow-md transition text-sm">📤 参加者用参照ページ作成</button>
           <div id="shareResultBox" class="hidden p-4 rounded-xl bg-emerald-50 border border-emerald-200 text-xs sm:text-sm space-y-2"></div>
           <button type="button" id="btnDownloadJson" class="w-full bg-white hover:bg-stone-100 text-stone-700 border border-stone-300 font-semibold py-2.5 rounded-xl text-sm">💾 全ボトルのJSONをダウンロード</button>
         </div>
@@ -387,17 +358,29 @@
             <span>📷 グラス写真を追加</span>
             <input type="file" id="glassPhotoInput" accept="image/*" multiple class="hidden" />
           </label>
-          <button type="button" id="btnSaveGlassPhotos" class="hidden inline-flex items-center gap-1.5 bg-stone-700 hover:bg-stone-800 text-white px-3 py-2 rounded-lg text-xs font-bold">☁️ グラス写真を保存</button>
+          <button type="button" id="btnSaveGlassPhotos" class="hidden inline-flex items-center gap-1.5 bg-stone-700 hover:bg-stone-800 text-white px-3 py-2 rounded-lg text-xs font-bold">
+            <span>☁️ グラス写真をDriveへ保存</span>
+          </button>
         </div>
         <div id="glassPhotoPreview" class="flex flex-wrap gap-2"></div>
         <div id="glassStatusMsg" class="hidden text-xs font-semibold text-stone-700"></div>
       </section>
-
     </main>
   </div>
 
-  <!-- 画像拡大モーダル -->
-  <div id="imageLightbox" class="hidden fixed inset-0 z-[70] bg-black/90 flex flex-col items-center justify-center p-3">
+  <!-- 1〜3選択用語確認モーダル -->
+  <div id="termsModal" class="hidden fixed inset-0 z-50 bg-black/55 flex items-center justify-center p-3">
+    <div class="bg-white rounded-2xl max-w-lg w-full max-h-[82dvh] flex flex-col shadow-xl overflow-hidden">
+      <div class="bg-[#722f37] text-white px-4 py-3 flex items-center justify-between shrink-0">
+        <h3 class="font-bold text-sm">📋 1〜3で選択したテイスティング用語</h3>
+        <button type="button" id="btnCloseTerms" class="bg-white/20 text-white rounded-full w-8 h-8 font-bold">×</button>
+      </div>
+      <div id="termsModalBody" class="flex-1 overflow-y-auto p-4 space-y-3 text-sm"></div>
+    </div>
+  </div>
+
+  <!-- 画像拡大ライトボックス -->
+  <div id="imageLightbox" class="hidden fixed inset-0 z-[60] bg-black/90 flex flex-col items-center justify-center p-3">
     <div class="w-full max-w-4xl flex items-center justify-between text-white pb-2 px-1">
       <span id="lightboxCaption" class="text-sm font-semibold truncate"></span>
       <button type="button" id="btnCloseLightbox" class="bg-white/20 hover:bg-white/35 text-white rounded-full w-9 h-9 text-lg font-bold flex items-center justify-center shrink-0">×</button>
@@ -405,28 +388,17 @@
     <img id="lightboxImg" src="" alt="拡大画像" class="max-w-[96vw] max-h-[84vh] object-contain rounded-lg shadow-2xl" />
   </div>
 
-  <!-- 1・2・3 選択済み用語確認モーダル -->
-  <div id="termsModal" class="hidden fixed inset-0 z-[60] bg-black/55 flex items-center justify-center p-3 sm:p-4">
+  <!-- 検索モーダル（iPhone上部見切れ防止＆削除機能付き） -->
+  <div id="historyModal" class="hidden fixed inset-0 z-50 bg-black/55 flex items-center justify-center p-3 pt-6 pb-6">
     <div class="bg-white rounded-2xl max-w-lg w-full max-h-[82dvh] flex flex-col shadow-xl overflow-hidden">
       <div class="bg-[#722f37] text-white px-4 py-3 flex items-center justify-between shrink-0">
-        <h3 class="font-bold text-sm sm:text-base">📋 選択した用語（1.外観 / 2.香り / 3.味わい）</h3>
-        <button type="button" id="btnCloseTerms" class="text-white/90 hover:text-white text-xl font-bold px-2">×</button>
-      </div>
-      <div id="termsModalBody" class="flex-1 overflow-y-auto p-4 space-y-3 text-sm"></div>
-    </div>
-  </div>
-
-  <!-- 検索モーダル（iPhone上部×ボタン固定・入力リセット付き・日単位＆1本削除対応） -->
-  <div id="historyModal" class="hidden fixed inset-0 z-50 bg-black/55 flex items-center justify-center p-3 pt-10 sm:p-4">
-    <div class="bg-white rounded-2xl max-w-lg w-full max-h-[80dvh] flex flex-col shadow-xl overflow-hidden">
-      <div class="bg-[#722f37] text-white px-4 py-3 flex items-center justify-between shrink-0">
         <h3 class="font-bold text-base">🔍 検索</h3>
-        <button type="button" id="btnCloseHistory" class="bg-white/20 hover:bg-white/30 text-white rounded-full w-8 h-8 text-lg font-bold flex items-center justify-center shrink-0">×</button>
+        <button type="button" id="btnCloseHistory" class="bg-white/20 hover:bg-white/35 text-white rounded-full w-8 h-8 text-lg font-bold flex items-center justify-center shrink-0">×</button>
       </div>
-      <div class="p-3 border-b border-stone-200 flex gap-2 bg-stone-50 shrink-0">
+      <div class="p-3 border-b border-stone-200 flex items-center gap-2 bg-stone-50 shrink-0">
         <div class="relative flex-1">
-          <input type="text" id="historySearchInput" name="wine_filter_q_999" autocomplete="new-password" autocorrect="off" autocapitalize="off" spellcheck="false" placeholder="日付・ワイン名・国名・品種で検索..." class="w-full border border-stone-300 rounded-lg pl-3 pr-8 py-1.5 text-sm bg-white focus:outline-none focus:border-[#722f37]" />
-          <button type="button" id="btnClearSearch" class="hidden absolute right-2 top-1/2 -translate-y-1/2 text-stone-400 hover:text-stone-700 font-bold text-base px-1">×</button>
+          <input type="text" id="historySearchInput" name="wine_q_nofill_99" autocomplete="new-password" autocorrect="off" autocapitalize="off" spellcheck="false" placeholder="日付・ワイン名・国名・品種で検索..." class="w-full border border-stone-300 rounded-lg pl-3 pr-8 py-1.5 text-sm bg-white focus:outline-none focus:border-[#722f37]" />
+          <button type="button" id="btnClearHistorySearch" class="hidden absolute right-2 top-1/2 -translate-y-1/2 text-stone-400 hover:text-stone-700 font-bold text-sm px-1">×</button>
         </div>
         <button type="button" id="btnReloadHistory" class="text-xs bg-white hover:bg-stone-100 border border-stone-300 px-3 py-1.5 rounded-lg font-semibold shrink-0">🔄 更新</button>
       </div>
@@ -450,17 +422,17 @@
       </div>
       <div class="space-y-1">
         <label class="block text-xs font-bold text-stone-700">3. Geminiモデル名</label>
-        <select id="geminiModelSelect" class="w-full border border-stone-300 rounded-lg px-3 py-2 text-sm bg-white">
+        <select id="geminiModelSelect" class="w-full border border-stone-300 rounded-lg px-3 py-2 text-sm bg-white focus:outline-none focus:border-[#722f37]">
           <option value="gemini-4-hydrogen">gemini-4-hydrogen（最上位・高精度）</option>
           <option value="gemini-3.8-flash">gemini-3.8-flash（高速・混雑しにくい）</option>
-          <option value="gemini-flash-latest">gemini-flash-latest（最新Flash）</option>
+          <option value="gemini-flash-latest">gemini-flash-latest（最新Flash自動追従）</option>
           <option value="__OTHER__">その他（自由入力）</option>
         </select>
         <input type="text" id="geminiModelCustom" placeholder="モデル名を入力" class="hidden mt-1.5 w-full border border-stone-300 rounded-lg px-3 py-2 text-sm" />
       </div>
       <div class="space-y-1">
-        <label class="block text-xs font-bold text-stone-700">4. 思考レベル</label>
-        <select id="geminiThinkingSelect" class="w-full border border-stone-300 rounded-lg px-3 py-2 text-sm bg-white">
+        <label class="block text-xs font-bold text-stone-700">4. 思考レベル（Thinking Level）</label>
+        <select id="geminiThinkingSelect" class="w-full border border-stone-300 rounded-lg px-3 py-2 text-sm bg-white focus:outline-none focus:border-[#722f37]">
           <option value="LOW">LOW（最速・タイムアウトしにくい）</option>
           <option value="MEDIUM">MEDIUM（バランス・標準）</option>
           <option value="HIGH">HIGH（最深思考・時間がかかる）</option>
@@ -474,7 +446,7 @@
   </div>
 
   <!-- 確認ダイアログ -->
-  <div id="confirmModal" class="hidden fixed inset-0 z-[65] bg-black/50 flex items-center justify-center p-4">
+  <div id="confirmModal" class="hidden fixed inset-0 z-50 bg-black/50 flex items-center justify-center p-4">
     <div class="bg-white rounded-2xl max-w-sm w-full p-5 space-y-4 shadow-xl">
       <h3 id="confirmTitle" class="font-bold text-base text-[#722f37]">確認</h3>
       <p id="confirmMessage" class="text-sm text-stone-700 leading-relaxed"></p>
@@ -485,31 +457,34 @@
     </div>
   </div>
 
-  <div id="toast" class="hidden fixed bottom-5 left-1/2 -translate-x-1/2 z-[70] bg-stone-900 text-white text-xs sm:text-sm font-semibold px-4 py-2.5 rounded-full shadow-lg"></div>
+  <div id="toast" class="hidden fixed bottom-5 left-1/2 -translate-x-1/2 z-50 bg-stone-900 text-white text-xs sm:text-sm font-semibold px-4 py-2.5 rounded-full shadow-lg"></div>
 
   <script>
     // ==========================================
-    // 0. 簡易アクセス保護（案B：初回 ?key=wine2026 で自動記憶）
+    // 0. 簡易アクセス保護（案B：初回 ?key=合言葉 で自動記憶）
     // ==========================================
-    const ACCESS_KEY = "wine2026";
-    const AUTH_STORAGE_KEY = "wine_app_auth_key_v1";
+    const ACCESS_KEY = "wine2026"; // ← お好みの合言葉に変更可
+    const AUTH_STORAGE_KEY = "wine_blind_tasting_auth_ok";
+
     (function checkAccess() {
       const params = new URLSearchParams(window.location.search);
       const urlKey = params.get("key");
       if (urlKey === ACCESS_KEY) {
         localStorage.setItem(AUTH_STORAGE_KEY, ACCESS_KEY);
         params.delete("key");
-        const cleanUrl = window.location.pathname + (params.toString() ? "?" + params.toString() : "") + window.location.hash;
-        window.history.replaceState({}, "", cleanUrl);
+        const newUrl = window.location.pathname + (params.toString() ? "?" + params.toString() : "") + window.location.hash;
+        window.history.replaceState({}, "", newUrl);
       }
-      const isAuthed = localStorage.getItem(AUTH_STORAGE_KEY) === ACCESS_KEY;
-      document.getElementById("appRoot").classList.toggle("hidden", !isAuthed);
-      document.getElementById("blockedScreen").classList.toggle("hidden", isAuthed);
-      if (!isAuthed) { throw new Error("Access blocked"); }
+      if (localStorage.getItem(AUTH_STORAGE_KEY) === ACCESS_KEY) {
+        document.getElementById("appRoot").classList.remove("hidden");
+      } else {
+        document.getElementById("accessDenied").classList.remove("hidden");
+        throw new Error("ACCESS_DENIED");
+      }
     })();
 
     // ==========================================
-    // 1. 定数 ＆ マスタデータ（添付84品種頻度順＋厳密な品種→国マッピング）
+    // 1. 定数 ＆ マスタデータ（添付84品種頻度順＋厳密生産国マップ＋括弧なし地域）
     // ==========================================
     const MAX_BOTTLES = 20;
     const MAX_PHOTOS_PER_SIDE = 3;
@@ -548,134 +523,133 @@
       "croatia": "クロアチア", "hungary": "ハンガリー", "switzerland": "スイス", "uruguay": "ウルグアイ"
     };
 
-    // 全品種マスター（添付リストの頻度順を完全維持＋厳密な確認可能生産国）
-    const VARIETY_DB = [
-      { name: "シャルドネ", types: ["白","スパークリング","オレンジ"], countries: ["フランス","アメリカ","オーストラリア","チリ","ニュージーランド","イタリア","南アフリカ","アルゼンチン","日本","スペイン","イギリス","オーストリア"] },
-      { name: "ピノ・ノワール", types: ["赤","ロゼ","スパークリング"], countries: ["フランス","アメリカ","ニュージーランド","ドイツ","オーストラリア","チリ","イタリア","南アフリカ","オーストリア","アルゼンチン","日本","イギリス"] },
-      { name: "カベルネ・ソーヴィニヨン", types: ["赤","ロゼ"], countries: ["フランス","アメリカ","チリ","オーストラリア","イタリア","アルゼンチン","南アフリカ","スペイン","ニュージーランド","日本"] },
-      { name: "ソーヴィニヨン・ブラン", types: ["白","オレンジ"], countries: ["フランス","ニュージーランド","チリ","南アフリカ","アメリカ","オーストラリア","オーストリア","イタリア","スペイン","日本"] },
-      { name: "リースリング", types: ["白","スパークリング","オレンジ"], countries: ["ドイツ","フランス","オーストリア","オーストラリア","アメリカ","ニュージーランド","イタリア","チリ","日本"] },
-      { name: "シラー/シラーズ", types: ["赤","ロゼ"], countries: ["フランス","オーストラリア","アメリカ","チリ","南アフリカ","ニュージーランド","スペイン","イタリア","アルゼンチン","日本"] },
-      { name: "メルロー", types: ["赤","ロゼ"], countries: ["フランス","アメリカ","イタリア","チリ","オーストラリア","ニュージーランド","南アフリカ","アルゼンチン","日本","スペイン"] },
-      { name: "グルナッシュ", types: ["赤","ロゼ","酒精強化"], countries: ["フランス","スペイン","オーストラリア","アメリカ","イタリア"] },
-      { name: "サンジョヴェーゼ", types: ["赤","ロゼ"], countries: ["イタリア","アメリカ","オーストラリア","アルゼンチン"] },
-      { name: "テンプラニーリョ", types: ["赤","ロゼ"], countries: ["スペイン","ポルトガル","アルゼンチン","オーストラリア","アメリカ"] },
-      { name: "シュナン・ブラン", types: ["白","スパークリング","オレンジ"], countries: ["フランス","南アフリカ","アメリカ","アルゼンチン","オーストラリア"] },
-      { name: "ジンファンデル", types: ["赤","ロゼ"], countries: ["アメリカ","イタリア","オーストラリア","クロアチア"] },
-      { name: "甲州", types: ["白","オレンジ","スパークリング"], countries: ["日本"] },
-      { name: "カベルネ・フラン", types: ["赤","ロゼ"], countries: ["フランス","イタリア","アメリカ","アルゼンチン","チリ","南アフリカ","ハンガリー","日本"] },
-      { name: "マルベック", types: ["赤","ロゼ"], countries: ["アルゼンチン","フランス","チリ","アメリカ","オーストラリア"] },
-      { name: "ガメイ", types: ["赤","ロゼ"], countries: ["フランス","スイス","アメリカ"] },
-      { name: "ネッビオーロ", types: ["赤","ロゼ"], countries: ["イタリア","オーストラリア","アメリカ"] },
-      { name: "アルバリーニョ", types: ["白"], countries: ["スペイン","ポルトガル","ウルグアイ","アメリカ","日本"] },
-      { name: "ヴィオニエ", types: ["白","オレンジ"], countries: ["フランス","アメリカ","オーストラリア","南アフリカ","チリ","アルゼンチン"] },
-      { name: "ピノ・グリ", types: ["白","オレンジ"], countries: ["イタリア","フランス","ドイツ","アメリカ","ニュージーランド","オーストラリア","オーストリア","スロヴェニア","日本"] },
-      { name: "カルメネール", types: ["赤"], countries: ["チリ","イタリア"] },
-      { name: "ミュスカデ", types: ["白"], countries: ["フランス"] },
-      { name: "セミヨン", types: ["白"], countries: ["フランス","オーストラリア","チリ","南アフリカ","アメリカ","アルゼンチン"] },
-      { name: "ゲヴュルツトラミネール", types: ["白","オレンジ"], countries: ["フランス","ドイツ","イタリア","ニュージーランド","チリ","アメリカ","オーストリア","オーストラリア","日本"] },
-      { name: "アリアニコ", types: ["赤"], countries: ["イタリア"] },
-      { name: "アリゴテ", types: ["白"], countries: ["フランス"] },
-      { name: "トロンテス", types: ["白"], countries: ["アルゼンチン"] },
-      { name: "ガルガーネガ", types: ["白"], countries: ["イタリア"] },
-      { name: "マスカット・ベーリーA", types: ["赤","ロゼ"], countries: ["日本"] },
-      { name: "グリューナー・フェルトリーナー", types: ["白","オレンジ"], countries: ["オーストリア","ハンガリー","ドイツ","イタリア"] },
-      { name: "ピノタージュ", types: ["赤"], countries: ["南アフリカ"] },
-      { name: "アシルティコ", types: ["白"], countries: ["ギリシャ","オーストラリア"] },
-      { name: "ミュスカ", types: ["白","オレンジ","スパークリング","酒精強化"], countries: ["フランス","イタリア","スペイン","オーストラリア","ポルトガル","ギリシャ","オーストリア"] },
-      { name: "コルヴィーナ", types: ["赤"], countries: ["イタリア"] },
-      { name: "コルテーゼ", types: ["白"], countries: ["イタリア"] },
-      { name: "サヴァニャン", types: ["白","酒精強化"], countries: ["フランス"] },
-      { name: "ツヴァイゲルト", types: ["赤","ロゼ"], countries: ["オーストリア","ドイツ","日本"] },
-      { name: "バルベーラ", types: ["赤"], countries: ["イタリア","アメリカ","アルゼンチン"] },
-      { name: "タナ", types: ["赤"], countries: ["フランス","ウルグアイ","アルゼンチン"] },
-      { name: "シルヴァーナー", types: ["白"], countries: ["ドイツ","フランス","イタリア","オーストリア","スイス"] },
-      { name: "メンシア", types: ["赤"], countries: ["スペイン","ポルトガル"] },
-      { name: "シャスラ", types: ["白"], countries: ["スイス","フランス","ドイツ"] },
-      { name: "ケルナー", types: ["白","オレンジ","スパークリング"], countries: ["日本","ドイツ","イタリア"] },
-      { name: "アルネイス", types: ["白"], countries: ["イタリア"] },
-      { name: "クシノマヴロ", types: ["赤"], countries: ["ギリシャ"] },
-      { name: "ムールヴェードル", types: ["赤","ロゼ"], countries: ["フランス","スペイン","オーストラリア","アメリカ"] },
-      { name: "チャレッロ", types: ["白","スパークリング"], countries: ["スペイン"] },
-      { name: "ヴェルデホ", types: ["白"], countries: ["スペイン"] },
-      { name: "マルサンヌ", types: ["白"], countries: ["フランス","オーストラリア","アメリカ","スイス"] },
-      { name: "ルカツィテリ", types: ["オレンジ","白"], countries: ["ジョージア"] },
-      { name: "グレーラ", types: ["スパークリング","白"], countries: ["イタリア"] },
-      { name: "ネレッロ・マスカレーゼ", types: ["赤","ロゼ"], countries: ["イタリア"] },
-      { name: "モンテプルチアーノ", types: ["赤"], countries: ["イタリア","オーストラリア"] },
-      { name: "トゥーリガ・フランカ", types: ["赤","酒精強化"], countries: ["ポルトガル"] },
-      { name: "ヴェルメンティーノ", types: ["白","オレンジ"], countries: ["イタリア","フランス","オーストラリア"] },
-      { name: "ピノ・ブラン", types: ["白","スパークリング"], countries: ["フランス","ドイツ","イタリア","オーストリア"] },
-      { name: "ムツヴァネ", types: ["オレンジ","白"], countries: ["ジョージア"] },
-      { name: "ピノ・ムニエ", types: ["スパークリング","赤"], countries: ["フランス","ドイツ","イギリス"] },
-      { name: "ネロ・ダーヴォラ", types: ["赤"], countries: ["イタリア"] },
-      { name: "フルミント", types: ["白"], countries: ["ハンガリー","オーストリア","スロヴェニア"] },
-      { name: "サンソー", types: ["ロゼ","赤"], countries: ["フランス","南アフリカ","チリ"] },
-      { name: "クレレット", types: ["白","スパークリング"], countries: ["フランス"] },
-      { name: "セルシアル", types: ["酒精強化","白"], countries: ["ポルトガル"] },
-      { name: "ロウレイロ", types: ["白"], countries: ["ポルトガル"] },
-      { name: "ペドロ・ヒメネス", types: ["酒精強化","白"], countries: ["スペイン","アルゼンチン","チリ"] },
-      { name: "ブラウフレンキッシュ", types: ["赤"], countries: ["オーストリア","ドイツ","ハンガリー"] },
-      { name: "ボアル", types: ["酒精強化"], countries: ["ポルトガル"] },
-      { name: "ショイレーベ", types: ["白"], countries: ["ドイツ","オーストリア"] },
-      { name: "山幸", types: ["赤"], countries: ["日本"] },
-      { name: "デラウェア", types: ["白","オレンジ","スパークリング"], countries: ["日本"] },
-      { name: "マカベオ", types: ["白","スパークリング"], countries: ["スペイン","フランス"] },
-      { name: "ドルチェット", types: ["赤"], countries: ["イタリア"] },
-      { name: "プティ・マンサン", types: ["白"], countries: ["フランス","ウルグアイ","アメリカ"] },
-      { name: "オンダラビ・スリ", types: ["白"], countries: ["スペイン"] },
-      { name: "マラグジア", types: ["白"], countries: ["ギリシャ"] },
-      { name: "ブラッククイーン", types: ["赤"], countries: ["日本"] },
-      { name: "マルヴォワジー", types: ["白","オレンジ","酒精強化"], countries: ["イタリア","ポルトガル","フランス","スペイン","スロヴェニア","クロアチア"] },
-      { name: "信濃リースリング", types: ["白"], countries: ["日本"] },
-      { name: "バガ", types: ["赤"], countries: ["ポルトガル"] },
-      { name: "カリニャン", types: ["赤"], countries: ["フランス","スペイン","チリ","イタリア","アメリカ"] },
-      { name: "トゥーリガ・ナショナル", types: ["赤","酒精強化"], countries: ["ポルトガル"] },
-      { name: "ブラウアー・ヴィルトバッハー", types: ["ロゼ","赤"], countries: ["オーストリア"] },
-      { name: "ホワイト・ポート", types: ["酒精強化"], countries: ["ポルトガル"] },
-      { name: "フラッパート", types: ["赤"], countries: ["イタリア"] },
-      { name: "ヤマ・ソーヴィニヨン", types: ["赤"], countries: ["日本"] },
-      { name: "パロミノ", types: ["酒精強化"], countries: ["スペイン"] },
-      { name: "ティンタ・ネグラ", types: ["酒精強化"], countries: ["ポルトガル"] }
+    // 添付リスト84品種（出題頻度順）＋ヤマ・ソーヴィニヨン／酒精強化主要品種
+    // [品種名, 対象タイプ配列, 実際に確認できる主要生産国配列]
+    const VARIETY_DEF = [
+      ["シャルドネ", ["白","スパークリング","オレンジ"], ["フランス","アメリカ","オーストラリア","チリ","ニュージーランド","イタリア","南アフリカ","アルゼンチン","日本","イギリス","ドイツ","オーストリア"]],
+      ["ピノ・ノワール", ["赤","ロゼ","スパークリング"], ["フランス","アメリカ","ニュージーランド","ドイツ","オーストラリア","チリ","イタリア","南アフリカ","アルゼンチン","日本","オーストリア","イギリス","スイス"]],
+      ["カベルネ・ソーヴィニヨン", ["赤","ロゼ"], ["フランス","アメリカ","チリ","オーストラリア","イタリア","南アフリカ","アルゼンチン","スペイン","ニュージーランド","日本"]],
+      ["ソーヴィニヨン・ブラン", ["白","オレンジ"], ["フランス","ニュージーランド","チリ","南アフリカ","アメリカ","オーストラリア","オーストリア","イタリア","スペイン","日本"]],
+      ["リースリング", ["白","スパークリング","オレンジ"], ["ドイツ","フランス","オーストリア","オーストラリア","アメリカ","ニュージーランド","イタリア","日本"]],
+      ["シラー/シラーズ", ["赤","ロゼ"], ["フランス","オーストラリア","アメリカ","南アフリカ","チリ","ニュージーランド","スペイン","イタリア","アルゼンチン","日本"]],
+      ["メルロー", ["赤","ロゼ"], ["フランス","イタリア","アメリカ","チリ","オーストラリア","ニュージーランド","南アフリカ","アルゼンチン","日本","スイス"]],
+      ["グルナッシュ", ["赤","ロゼ","酒精強化"], ["フランス","スペイン","オーストラリア","アメリカ","イタリア"]],
+      ["サンジョヴェーゼ", ["赤","ロゼ"], ["イタリア","アメリカ","オーストラリア","アルゼンチン"]],
+      ["テンプラニーリョ", ["赤","ロゼ"], ["スペイン","ポルトガル","アルゼンチン","オーストラリア","アメリカ"]],
+      ["シュナン・ブラン", ["白","スパークリング","オレンジ"], ["フランス","南アフリカ","アメリカ","アルゼンチン"]],
+      ["ジンファンデル", ["赤","ロゼ"], ["アメリカ","イタリア","クロアチア","オーストラリア"]],
+      ["甲州", ["白","オレンジ","スパークリング"], ["日本"]],
+      ["カベルネ・フラン", ["赤","ロゼ"], ["フランス","イタリア","アルゼンチン","アメリカ","チリ","南アフリカ","ハンガリー","日本"]],
+      ["マルベック", ["赤","ロゼ"], ["アルゼンチン","フランス","チリ","アメリカ","オーストラリア"]],
+      ["ガメイ", ["赤","ロゼ"], ["フランス","スイス","アメリカ"]],
+      ["ネッビオーロ", ["赤","ロゼ"], ["イタリア","オーストラリア","アメリカ"]],
+      ["アルバリーニョ", ["白"], ["スペイン","ポルトガル","ウルグアイ","アメリカ","日本"]],
+      ["ヴィオニエ", ["白","オレンジ"], ["フランス","オーストラリア","アメリカ","南アフリカ","チリ","アルゼンチン"]],
+      ["ピノ・グリ", ["白","オレンジ"], ["イタリア","フランス","ドイツ","アメリカ","ニュージーランド","オーストラリア","オーストリア","日本"]],
+      ["カルメネール", ["赤"], ["チリ","イタリア"]],
+      ["ミュスカデ", ["白"], ["フランス"]],
+      ["セミヨン", ["白"], ["フランス","オーストラリア","南アフリカ","チリ","アメリカ","アルゼンチン"]],
+      ["ゲヴュルツトラミネール", ["白","オレンジ"], ["フランス","イタリア","ドイツ","アメリカ","ニュージーランド","チリ","オーストラリア","日本"]],
+      ["アリアニコ", ["赤"], ["イタリア"]],
+      ["アリゴテ", ["白"], ["フランス"]],
+      ["トロンテス", ["白"], ["アルゼンチン"]],
+      ["ガルガーネガ", ["白"], ["イタリア"]],
+      ["マスカット・ベーリーA", ["赤","ロゼ"], ["日本"]],
+      ["グリューナー・フェルトリーナー", ["白","オレンジ"], ["オーストリア","ドイツ","イタリア","ハンガリー"]],
+      ["ピノタージュ", ["赤"], ["南アフリカ"]],
+      ["アシルティコ", ["白"], ["ギリシャ"]],
+      ["ミュスカ", ["白","オレンジ","スパークリング","酒精強化"], ["フランス","イタリア","スペイン","オーストラリア","ポルトガル","ドイツ","オーストリア","ギリシャ"]],
+      ["コルヴィーナ", ["赤"], ["イタリア"]],
+      ["コルテーゼ", ["白"], ["イタリア"]],
+      ["サヴァニャン", ["白","酒精強化"], ["フランス"]],
+      ["ツヴァイゲルト", ["赤","ロゼ"], ["オーストリア","日本","ドイツ"]],
+      ["バルベーラ", ["赤"], ["イタリア","アメリカ","アルゼンチン"]],
+      ["タナ", ["赤"], ["フランス","ウルグアイ","アルゼンチン"]],
+      ["シルヴァーナー", ["白"], ["ドイツ","フランス","イタリア","オーストリア"]],
+      ["メンシア", ["赤"], ["スペイン","ポルトガル"]],
+      ["シャスラ", ["白"], ["スイス","フランス","ドイツ"]],
+      ["ケルナー", ["白","オレンジ","スパークリング"], ["日本","ドイツ","イタリア"]],
+      ["アルネイス", ["白"], ["イタリア"]],
+      ["クシノマヴロ", ["赤"], ["ギリシャ"]],
+      ["ムールヴェードル", ["赤","ロゼ"], ["フランス","スペイン","オーストラリア","アメリカ","南アフリカ"]],
+      ["チャレッロ", ["スパークリング","白"], ["スペイン"]],
+      ["ヴェルデホ", ["白"], ["スペイン"]],
+      ["マルサンヌ", ["白"], ["フランス","オーストラリア","アメリカ"]],
+      ["ルカツィテリ", ["オレンジ","白"], ["ジョージア"]],
+      ["グレーラ", ["スパークリング","白"], ["イタリア"]],
+      ["ネレッロ・マスカレーゼ", ["赤","ロゼ"], ["イタリア"]],
+      ["モンテプルチアーノ", ["赤"], ["イタリア"]],
+      ["トゥーリガ・フランカ", ["赤","酒精強化"], ["ポルトガル"]],
+      ["ヴェルメンティーノ", ["白","オレンジ"], ["イタリア","フランス","オーストラリア"]],
+      ["ピノ・ブラン", ["白","スパークリング"], ["フランス","イタリア","ドイツ","オーストリア"]],
+      ["ムツヴァネ", ["オレンジ","白"], ["ジョージア"]],
+      ["ピノ・ムニエ", ["スパークリング","赤"], ["フランス","イギリス","ドイツ"]],
+      ["ネロ・ダーヴォラ", ["赤"], ["イタリア"]],
+      ["フルミント", ["白"], ["ハンガリー","オーストリア","スロヴェニア"]],
+      ["サンソー", ["ロゼ","赤"], ["フランス","南アフリカ","チリ"]],
+      ["クレレット", ["白","スパークリング"], ["フランス"]],
+      ["セルシアル", ["酒精強化","白"], ["ポルトガル"]],
+      ["ロウレイロ", ["白"], ["ポルトガル"]],
+      ["ペドロ・ヒメネス", ["酒精強化","白"], ["スペイン","オーストラリア","アルゼンチン"]],
+      ["ブラウフレンキッシュ", ["赤"], ["オーストリア","ドイツ","ハンガリー"]],
+      ["ボアル", ["酒精強化"], ["ポルトガル"]],
+      ["ショイレーベ", ["白"], ["ドイツ","オーストリア"]],
+      ["山幸", ["赤"], ["日本"]],
+      ["デラウェア", ["白","オレンジ","スパークリング"], ["日本"]],
+      ["マカベオ", ["スパークリング","白"], ["スペイン","フランス"]],
+      ["ドルチェット", ["赤"], ["イタリア"]],
+      ["プティ・マンサン", ["白"], ["フランス","アメリカ","日本"]],
+      ["オンダラビ・スリ", ["白"], ["スペイン"]],
+      ["マラグジア", ["白"], ["ギリシャ"]],
+      ["ブラッククイーン", ["赤"], ["日本"]],
+      ["マルヴォワジー", ["白","オレンジ","酒精強化"], ["イタリア","ポルトガル","スペイン","フランス","スロヴェニア","クロアチア"]],
+      ["信濃リースリング", ["白"], ["日本"]],
+      ["バガ", ["赤"], ["ポルトガル"]],
+      ["カリニャン", ["赤"], ["フランス","スペイン","チリ","イタリア","アメリカ"]],
+      ["トゥーリガ・ナショナル", ["赤","酒精強化"], ["ポルトガル"]],
+      ["ブラウアー・ヴィルトバッハー", ["ロゼ","赤"], ["オーストリア"]],
+      ["ホワイト・ポート", ["酒精強化"], ["ポルトガル"]],
+      ["フラッパート", ["赤"], ["イタリア"]],
+      ["ヤマ・ソーヴィニヨン", ["赤"], ["日本"]],
+      ["パロミノ", ["酒精強化"], ["スペイン"]],
+      ["ティンタ・ネグラ", ["酒精強化"], ["ポルトガル"]]
     ];
 
-    const VARIETY_COUNTRIES = {};
-    VARIETY_DB.forEach(v => { VARIETY_COUNTRIES[v.name] = v.countries; });
+    const COUNTRIES_BY_VARIETY = {};
+    const VARIETIES_BY_TYPE = { "赤":[], "白":[], "ロゼ":[], "オレンジ":[], "スパークリング":[], "酒精強化":[] };
+    VARIETY_DEF.forEach(([name, types, countries]) => {
+      COUNTRIES_BY_VARIETY[name] = countries;
+      types.forEach(t => { if (VARIETIES_BY_TYPE[t]) VARIETIES_BY_TYPE[t].push(name); });
+    });
 
     const MASTER = {
       wineTypes: ["赤", "白", "ロゼ", "オレンジ", "スパークリング", "酒精強化"],
-      varietiesByType: (() => {
-        const map = {};
-        ["赤", "白", "ロゼ", "オレンジ", "スパークリング", "酒精強化"].forEach(t => {
-          map[t] = VARIETY_DB.filter(v => v.types.includes(t)).map(v => v.name);
-        });
-        return map;
-      })(),
+      varietiesByType: VARIETIES_BY_TYPE,
       countriesByType: {
-        "赤": ["フランス","イタリア","スペイン","アメリカ","チリ","アルゼンチン","オーストラリア","ニュージーランド","南アフリカ","ドイツ","オーストリア","ポルトガル","日本","ギリシャ","ジョージア","スイス","ウルグアイ","ハンガリー","クロアチア"],
-        "白": ["フランス","イタリア","ドイツ","オーストリア","スペイン","アメリカ","ニュージーランド","オーストラリア","チリ","南アフリカ","アルゼンチン","ポルトガル","日本","ギリシャ","ハンガリー","スイス","スロヴェニア","ウルグアイ","ジョージア"],
+        "赤": ["フランス","イタリア","スペイン","アメリカ","チリ","アルゼンチン","オーストラリア","ニュージーランド","南アフリカ","ドイツ","オーストリア","ポルトガル","日本","ギリシャ","ジョージア","スイス","ウルグアイ","ハンガリー"],
+        "白": ["フランス","イタリア","ドイツ","オーストリア","スペイン","アメリカ","ニュージーランド","オーストラリア","チリ","南アフリカ","アルゼンチン","ポルトガル","日本","ギリシャ","ハンガリー","スイス","ジョージア","スロヴェニア","ウルグアイ"],
         "ロゼ": ["フランス","イタリア","スペイン","アメリカ","オーストラリア","チリ","南アフリカ","ドイツ","オーストリア","ポルトガル","日本","ギリシャ","スイス"],
-        "オレンジ": ["ジョージア","イタリア","スロヴェニア","フランス","オーストリア","日本","クロアチア","オーストラリア","アメリカ","スペイン","ドイツ","ギリシャ","ポルトガル"],
+        "オレンジ": ["ジョージア","イタリア","スロヴェニア","フランス","オーストリア","日本","クロアチア","オーストラリア","アメリカ","スペイン","ドイツ","ギリシャ"],
         "スパークリング": ["フランス","イタリア","スペイン","イギリス","ドイツ","オーストリア","アメリカ","オーストラリア","ニュージーランド","南アフリカ","チリ","アルゼンチン","日本"],
-        "酒精強化": ["スペイン","ポルトガル","フランス","イタリア","オーストラリア","ギリシャ"]
+        "酒精強化": ["ポルトガル","スペイン","フランス","イタリア","オーストラリア","ギリシャ"]
       },
-      // 地域プルダウン（括弧書きをすべて削除）
+      // 地域プルダウン：括弧書きをすべて削除済み
       regionsByCountry: {
         "フランス": ["ボルドー","ブルゴーニュ","シャンパーニュ","ロワール","ローヌ北部","ローヌ南部","アルザス","プロヴァンス","ラングドック・ルーション","ボージョレ","ジュラ","サヴォワ","南西地方","コルシカ"],
-        "イタリア": ["ピエモンテ","トスカーナ","ヴェネト","フリウリ＝ヴェネツィア・ジュリア","トレンティーノ＝アルト・アディジェ","ロンバルディア","エミリア＝ロマーニャ","シチリア","プーリア","カンパーニア","サルデーニャ","マルケ","ウンブリア","アブルッツォ","ラツィオ"],
-        "スペイン": ["リオハ","リベラ・デル・ドゥエロ","プリオラート","リアス・バイシャス","ルエダ","ペネデス","ヘレス","ラ・マンチャ","ナヴァーラ","フミーリャ","トロ","ビエルソ","バスク"],
+        "イタリア": ["ピエモンテ","トスカーナ","ヴェネト","フリウリ＝ヴェネツィア・ジュリア","トレンティーノ＝アルト・アディジェ","ロンバルディア","フランチャコルタ","エミリア＝ロマーニャ","シチリア","プーリア","カンパーニア","サルデーニャ","マルケ","ウンブリア","アブルッツォ","ラツィオ"],
+        "スペイン": ["リオハ","リベラ・デル・ドゥエロ","プリオラート","リアス・バイシャス","ルエダ","ペネデス","ヘレス","ラ・マンチャ","ナヴァーラ","フミーリャ","トロ","ビエルソ","チャコリ"],
         "ドイツ": ["モーゼル","ラインガウ","ファルツ","ラインヘッセン","バーデン","フランケン","アール","ナーエ","ヴュルテンベルク"],
         "オーストリア": ["ヴァッハウ","カンプタール","クレムスタール","ヴァインフィアテル","ブルゲンラント","シュタイアーマルク","ウィーン"],
-        "アメリカ": ["ナパ・ヴァレー","ソノマ","セントラル・コースト","サンタ・バーバラ","メンドシーノ","ローダイ","オレゴン","ワシントン","ニューヨーク"],
+        "アメリカ": ["ナパ・ヴァレー","ソノマ","セントラル・コースト","サンタ・バーバラ","メンドシーノ","ローダイ","オレゴン","ウィラメット・ヴァレー","ワシントン","コロンビア・ヴァレー","ニューヨーク","フィンガー・レイクス"],
         "チリ": ["マイポ・ヴァレー","カサブランカ・ヴァレー","コルチャグア・ヴァレー","アコンカグア・ヴァレー","レイダ・ヴァレー","カチャポアル・ヴァレー","マウレ・ヴァレー","リマリ・ヴァレー","セントラル・ヴァレー"],
         "アルゼンチン": ["メンドーサ","ウコ・ヴァレー","サルタ","サン・ファン","パタゴニア"],
         "オーストラリア": ["バロッサ・ヴァレー","エデン・ヴァレー","マクラーレン・ヴェール","クナワラ","クレア・ヴァレー","アデレード・ヒルズ","マーガレット・リヴァー","ヤラ・ヴァレー","ハンター・ヴァレー","モーニントン・ペニンシュラ","タスマニア","ラザグレン"],
         "ニュージーランド": ["マールボロ","セントラル・オタゴ","ホークス・ベイ","マーティンボロー","ギズボーン","ネルソン","カンタベリー","オークランド"],
         "南アフリカ": ["ステレンボッシュ","パール","スワートランド","ウォーカー・ベイ","コンスタンシア","エルギン","フランシュック","ロバートソン"],
-        "ポルトガル": ["ドウロ","ヴィーニョ・ヴェルデ","ダン","バイラーダ","アレンテージョ","リスボア","マデイラ"],
+        "ポルトガル": ["ドウロ","ヴィーニョ・ヴェルデ","ダン","バイラーダ","アレンテージョ","リスボア","マデイラ","ポート"],
         "日本": ["山梨","長野","北海道","山形","新潟","岩手","栃木","大阪","島根","広島","宮崎"],
         "ジョージア": ["カヘティ","カルトリ","イメレティ","ラチャ＝レチフミ"],
-        "スロヴェニア": ["プリモルスカ","ポドラヴイェ","ポサヴイェ"],
+        "スロヴェニア": ["プリモルスカ","ゴリシュカ・ブルダ","ヴィパヴァ","ポドラヴイェ","ポサヴイェ"],
         "クロアチア": ["イストラ","ダルマチア","スラヴォニア"],
         "イギリス": ["サセックス","ケント","ハンプシャー","サリー","コーンウォール"],
         "ギリシャ": ["サントリーニ","ナウサ","ネメア","マンティニア","クレタ","マケドニア"],
@@ -684,59 +658,59 @@
         "ウルグアイ": ["カネロネス","マルドナド"]
       },
       appearance: [
-        { key: "intensity", label: "Intensity（濃淡）", multi: false, options: ["pale（淡い）", "medium（中程度）", "deep（濃い）"] },
-        { key: "other", label: "Other observations（その他所見・任意）", multi: true, options: ["clear（澄んだ）", "hazy（濁った）", "legs / tears（脚・粘性）", "deposit（澱）", "pétillance（微発泡）", "bubbles: fine（細かい気泡）", "bubbles: persistent（持続する泡）"] }
+        { key:"intensity", label:"Intensity（濃淡）", multi:false, options:["pale（淡い）","medium（中程度）","deep（濃い）"] },
+        { key:"other", label:"Other observations（その他所見・任意）", multi:true, options:["clear（澄んだ）","hazy（濁った）","legs / tears（脚・粘性）","deposit（澱）","pétillance（微発泡）","bubbles: fine（細かい気泡）","bubbles: persistent（持続する泡）"] }
       ],
       colors: [
-        { key: "white", label: "白", options: ["lemon-green（レモン・グリーン）", "lemon（レモン）", "gold（ゴールド）", "amber（琥珀）", "brown（褐色）"] },
-        { key: "rose", label: "ロゼ", options: ["pink（ピンク）", "pink-orange / salmon（ピンク・オレンジ）", "orange（オレンジ）"] },
-        { key: "orange", label: "オレンジ", options: ["gold（ゴールド）", "orange（オレンジ）", "amber（琥珀）", "copper（銅色）", "brown（褐色）"] },
-        { key: "red", label: "赤", options: ["purple（紫）", "ruby（ルビー）", "garnet（ガーネット）", "tawny（黄褐色）", "brown（褐色）"] }
+        { key:"white", label:"白", options:["lemon-green（レモン・グリーン）","lemon（レモン）","gold（ゴールド）","amber（琥珀）","brown（褐色）"] },
+        { key:"rose", label:"ロゼ", options:["pink（ピンク）","pink-orange / salmon（ピンク・オレンジ）","orange（オレンジ）"] },
+        { key:"orange", label:"オレンジ", options:["gold（ゴールド）","orange（オレンジ）","amber（琥珀）","copper（銅色）","brown（褐色）"] },
+        { key:"red", label:"赤", options:["purple（紫）","ruby（ルビー）","garnet（ガーネット）","tawny（黄褐色）","brown（褐色）"] }
       ],
       aromaSections: [
-        { id: "intensity", title: "Intensity（香りの強さ）", openDefault: true, subgroups: [{ key: "intensity", label: "", multi: false, options: ["light（弱い）", "medium(-)（やや弱い）", "medium（中程度）", "medium(+)（やや強い）", "pronounced（強い）"] }] },
-        { id: "primary", title: "Primary（第1アロマ：ブドウ・発酵由来）", openDefault: false, subgroups: [
-          { key: "p_floral", label: "Floral（花）", multi: true, options: ["blossom（白い花）", "acacia（アカシア）", "elderflower（エルダーフラワー）", "honeysuckle（スイカズラ）", "chamomile（カモミール）", "geranium（ゼラニウム）", "jasmine（ジャスミン）", "rose（バラ）", "violet（スミレ）"] },
-          { key: "p_green", label: "Green fruit（グリーンフルーツ）", multi: true, options: ["green apple（青リンゴ）", "red apple（赤リンゴ）", "gooseberry（グーズベリー）", "pear（洋ナシ）", "pear drop（洋ナシドロップ）", "quince（カリン）", "grape（ブドウ）"] },
-          { key: "p_citrus", label: "Citrus fruit（柑橘類）", multi: true, options: ["grapefruit（グレープフルーツ）", "lemon（レモン）", "lime（ライム）", "orange peel（オレンジピール）", "lemon peel（レモンピール）"] },
-          { key: "p_stone", label: "Stone fruit（核果類）", multi: true, options: ["peach（桃）", "apricot（アプリコット）", "nectarine（ネクタリン）"] },
-          { key: "p_tropical", label: "Tropical fruit（トロピカル）", multi: true, options: ["banana（バナナ）", "lychee（ライチ）", "mango（マンゴー）", "melon（メロン）", "passion fruit（パッションフルーツ）", "pineapple（パイナップル）"] },
-          { key: "p_red", label: "Red fruit（赤系果実）", multi: true, options: ["redcurrant（赤スグリ）", "cranberry（クランベリー）", "raspberry（ラズベリー）", "strawberry（ストロベリー）", "red cherry（レッドチェリー）", "red plum（赤プラム）"] },
-          { key: "p_black", label: "Black fruit（黒系果実）", multi: true, options: ["blackcurrant（カシス）", "blackberry（ブラックベリー）", "bramble（ブランブル）", "blueberry（ブルーベリー）", "black cherry（ブラックチェリー）", "black plum（黒プラム）"] },
-          { key: "p_dried", label: "Dried / Cooked fruit（ドライ・加熱果実）", multi: true, options: ["fig（イチジク）", "prune（プルーン）", "raisin（レーズン）", "sultana（サルタナ）", "kirsch（キルシュ）", "jamminess（ジャム感）", "baked/stewed fruits（煮込み果実）", "preserved fruits（砂糖漬け）"] },
-          { key: "p_herbaceous", label: "Herbaceous & Herbal（草本・ハーブ）", multi: true, options: ["green bell pepper（ピーマン）", "grass（芝生）", "tomato leaf（トマトの葉）", "asparagus（アスパラガス）", "blackcurrant leaf（カシスの葉）", "eucalyptus（ユーカリ）", "mint（ミント）", "medicinal（薬草）", "lavender（ラベンダー）", "fennel（フェンネル）", "dill（ディル）", "thyme（タイム）", "rosemary（ローズマリー）"] },
-          { key: "p_spice_other", label: "Pungent spice & Other（スパイス・ミネラル）", multi: true, options: ["black/white pepper（黒・白コショウ）", "liquorice（甘草）", "juniper（ジュニパー）", "flint（火打石）", "wet stones（濡れた石）", "wet wool（濡れた羊毛）", "saline（塩味・ミネラル）"] }
+        { id:"intensity", title:"Intensity（香りの強さ）", openDefault:true, subgroups:[{ key:"intensity", label:"", multi:false, options:["light（弱い）","medium(-)（やや弱い）","medium（中程度）","medium(+)（やや強い）","pronounced（強い）"] }] },
+        { id:"primary", title:"Primary（第1アロマ）", openDefault:false, subgroups:[
+          { key:"p_floral", label:"Floral（花）", multi:true, options:["blossom（白い花）","acacia（アカシア）","elderflower（エルダーフラワー）","honeysuckle（スイカズラ）","chamomile（カモミール）","geranium（ゼラニウム）","jasmine（ジャスミン）","rose（バラ）","violet（スミレ）"] },
+          { key:"p_green", label:"Green fruit（グリーンフルーツ）", multi:true, options:["green apple（青リンゴ）","red apple（赤リンゴ）","gooseberry（グーズベリー）","pear（洋ナシ）","pear drop（洋ナシドロップ）","quince（カリン）","grape（ブドウ）"] },
+          { key:"p_citrus", label:"Citrus fruit（柑橘類）", multi:true, options:["grapefruit（グレープフルーツ）","lemon（レモン）","lime（ライム）","orange peel（オレンジピール）","lemon peel（レモンピール）"] },
+          { key:"p_stone", label:"Stone fruit（核果類）", multi:true, options:["peach（桃）","apricot（アプリコット）","nectarine（ネクタリン）"] },
+          { key:"p_tropical", label:"Tropical fruit（トロピカル）", multi:true, options:["banana（バナナ）","lychee（ライチ）","mango（マンゴー）","melon（メロン）","passion fruit（パッションフルーツ）","pineapple（パイナップル）"] },
+          { key:"p_red", label:"Red fruit（赤系果実）", multi:true, options:["redcurrant（赤スグリ）","cranberry（クランベリー）","raspberry（ラズベリー）","strawberry（ストロベリー）","red cherry（レッドチェリー）","red plum（赤プラム）"] },
+          { key:"p_black", label:"Black fruit（黒系果実）", multi:true, options:["blackcurrant（カシス）","blackberry（ブラックベリー）","bramble（ブランブル）","blueberry（ブルーベリー）","black cherry（ブラックチェリー）","black plum（黒プラム）"] },
+          { key:"p_dried", label:"Dried / Cooked fruit（ドライ・加熱果実）", multi:true, options:["fig（イチジク）","prune（プルーン）","raisin（レーズン）","sultana（サルタナ）","kirsch（キルシュ）","jamminess（ジャム感）","baked/stewed fruits（煮込み果実）","preserved fruits（砂糖漬け）"] },
+          { key:"p_herbaceous", label:"Herbaceous & Herbal（草本・ハーブ）", multi:true, options:["green bell pepper（ピーマン）","grass（芝生）","tomato leaf（トマトの葉）","asparagus（アスパラガス）","blackcurrant leaf（カシスの葉）","eucalyptus（ユーカリ）","mint（ミント）","medicinal（薬草）","lavender（ラベンダー）","fennel（フェンネル）","dill（ディル）","thyme（タイム）","rosemary（ローズマリー）"] },
+          { key:"p_spice_other", label:"Pungent spice & Other（スパイス・ミネラル）", multi:true, options:["black/white pepper（黒・白コショウ）","liquorice（甘草）","juniper（ジュニパー）","flint（火打石）","wet stones（濡れた石）","wet wool（濡れた羊毛）","saline（塩味・ミネラル）"] }
         ]},
-        { id: "secondary", title: "Secondary（第2アロマ：醸造・樽熟成由来）", openDefault: false, subgroups: [
-          { key: "s_yeast_mlf", label: "Yeast & MLF（酵母・MLF）", multi: true, options: ["biscuit（ビスケット）", "bread（パン）", "toast（トースト）", "pastry（ペイストリー）", "brioche（ブリオッシュ）", "bread dough（パン生地）", "lees（澱）", "butter（バター）", "cheese（チーズ）", "cream（クリーム）", "yoghurt（ヨーグルト）"] },
-          { key: "s_oak", label: "Oak（樽熟成）", multi: true, options: ["vanilla（バニラ）", "cloves（クローブ）", "nutmeg（ナツメグ）", "coconut（ココナッツ）", "butterscotch（バタースコッチ）", "toast（トースト）", "cedar（杉）", "charred wood（焦がした木）", "smoke（スモーク）", "chocolate（チョコレート）", "coffee（コーヒー）", "resinous（松脂）"] }
+        { id:"secondary", title:"Secondary（第2アロマ）", openDefault:false, subgroups:[
+          { key:"s_yeast_mlf", label:"Yeast & MLF（酵母・MLF）", multi:true, options:["biscuit（ビスケット）","bread（パン）","toast（トースト）","pastry（ペイストリー）","brioche（ブリオッシュ）","bread dough（パン生地）","lees（澱）","butter（バター）","cheese（チーズ）","cream（クリーム）","yoghurt（ヨーグルト）"] },
+          { key:"s_oak", label:"Oak（樽熟成）", multi:true, options:["vanilla（バニラ）","cloves（クローブ）","nutmeg（ナツメグ）","coconut（ココナッツ）","butterscotch（バタースコッチ）","toast（トースト）","cedar（杉）","charred wood（焦がした木）","smoke（スモーク）","chocolate（チョコレート）","coffee（コーヒー）","resinous（松脂）"] }
         ]},
-        { id: "tertiary", title: "Tertiary（第3アロマ：熟成・酸化由来）", openDefault: false, subgroups: [
-          { key: "t_oxidation", label: "Deliberate oxidation（意図的酸化）", multi: true, options: ["almond（アーモンド）", "marzipan（マジパン）", "hazelnut（ヘーゼルナッツ）", "walnut（クルミ）", "chocolate（チョコレート）", "coffee（コーヒー）", "toffee（トフィー）", "caramel（キャラメル）"] },
-          { key: "t_white_age", label: "White development & Bottle age（白の熟成）", multi: true, options: ["dried apricot（ドライアプリコット）", "marmalade（マーマレード）", "dried apple（ドライアップル）", "dried banana（ドライバナナ）", "petrol / kerosene（ペトロール）", "cinnamon（シナモン）", "ginger（ジンジャー）", "nutmeg（ナツメグ）", "nutty（ナッツ）", "mushroom（マッシュルーム）", "hay（干し草）", "honey（はちみつ）"] },
-          { key: "t_red_age", label: "Red development & Bottle age（赤の熟成）", multi: true, options: ["fig（イチジク）", "prune（プルーン）", "tar（タール）", "dried blackberry（ドライブラックベリー）", "dried cranberry（ドライクランベリー）", "cooked red/black fruit（煮た果実）", "leather（革）", "forest floor（森の下草）", "earth（土）", "mushroom（マッシュルーム）", "game（ジビエ）", "tobacco（タバコ）", "vegetal（熟成野菜）", "wet leaves（濡れた落ち葉）", "savoury（セイボリー）", "meaty（肉）", "farmyard（納屋）"] }
+        { id:"tertiary", title:"Tertiary（第3アロマ）", openDefault:false, subgroups:[
+          { key:"t_oxidation", label:"Deliberate oxidation（意図的酸化）", multi:true, options:["almond（アーモンド）","marzipan（マジパン）","hazelnut（ヘーゼルナッツ）","walnut（クルミ）","chocolate（チョコレート）","coffee（コーヒー）","toffee（トフィー）","caramel（キャラメル）"] },
+          { key:"t_white_age", label:"White development & Bottle age（白の熟成）", multi:true, options:["dried apricot（ドライアプリコット）","marmalade（マーマレード）","dried apple（ドライアップル）","dried banana（ドライバナナ）","petrol / kerosene（ペトロール）","cinnamon（シナモン）","ginger（ジンジャー）","nutmeg（ナツメグ）","nutty（ナッツ）","mushroom（マッシュルーム）","hay（干し草）","honey（はちみつ）"] },
+          { key:"t_red_age", label:"Red development & Bottle age（赤の熟成）", multi:true, options:["fig（イチジク）","prune（プルーン）","tar（タール）","dried blackberry（ドライブラックベリー）","dried cranberry（ドライクランベリー）","cooked red/black fruit（煮た果実）","leather（革）","forest floor（森の下草）","earth（土）","mushroom（マッシュルーム）","game（ジビエ）","tobacco（タバコ）","vegetal（熟成野菜）","wet leaves（濡れた落ち葉）","savoury（セイボリー）","meaty（肉）","farmyard（納屋）"] }
         ]},
-        { id: "fault", title: "Fault（欠陥臭）", openDefault: false, subgroups: [{ key: "faults", label: "", multi: true, options: ["TCA / corked（ブショネ）", "reduction（還元臭）", "volatile acidity（揮発酸）", "Brettanomyces（ブレット）", "oxidation（酸化）", "maderised（マデラ化）"] }] }
+        { id:"fault", title:"Fault（欠陥臭）", openDefault:false, subgroups:[{ key:"faults", label:"", multi:true, options:["TCA / corked（ブショネ）","reduction（還元臭）","volatile acidity（揮発酸）","Brettanomyces（ブレット）","oxidation（酸化）","maderised（マデラ化）"] }] }
       ],
       palate: [
-        { key: "sweetness", label: "Sweetness（甘味）", multi: false, options: ["dry（辛口）", "off-dry（オフドライ）", "medium-dry（やや辛口）", "medium-sweet（やや甘口）", "sweet（甘口）", "luscious（極甘口）"] },
-        { key: "acidity", label: "Acidity（酸味）", multi: false, options: ["low（低い）", "medium(-)（やや低い）", "medium（中程度）", "medium(+)（やや高い）", "high（高い）"] },
-        { key: "tanninLevel", label: "Tannin - level（タンニン量）", multi: false, options: ["low（低い）", "medium(-)（やや低い）", "medium（中程度）", "medium(+)（やや高い）", "high（高い）"] },
-        { key: "tanninNature", label: "Tannin - nature（タンニン質・複数可）", multi: true, options: ["ripe（熟した）", "soft（柔らかい）", "smooth（滑らか）", "velvety（ベルベット状）", "silky（シルキー）", "fine-grained（きめ細かい）", "chalky（チョーキー）", "grippy（グリップ感）", "firm（引き締まった）", "unripe（未熟な）", "green（青い）", "coarse（粗い）", "stalky（茎っぽい）"] },
-        { key: "alcohol", label: "Alcohol（アルコール）", multi: false, options: ["low（低い）", "medium（中程度）", "high（高い）"] },
-        { key: "body", label: "Body（ボディ）", multi: false, options: ["light（ライト）", "medium(-)（やや軽い）", "medium（ミディアム）", "medium(+)（やや重い）", "full（フル）"] },
-        { key: "flavourIntensity", label: "Flavour intensity（風味の強さ）", multi: false, options: ["light（弱い）", "medium(-)（やや弱い）", "medium（中程度）", "medium(+)（やや強い）", "pronounced（強い）"] },
-        { key: "otherObservations", label: "Other observations（テクスチャー・泡など・複数可）", multi: true, options: ["oily（オイリー）", "creamy（クリーミー）", "austere（厳格・タイト）", "luscious（芳醇）", "crisp（キリッとした）", "fleshy（肉厚）", "pétillance（微発泡）", "mousse: delicate（繊細な泡）", "mousse: creamy（クリーミーな泡）", "mousse: aggressive（強い泡）"] },
-        { key: "finish", label: "Finish（余韻）", multi: false, options: ["short（短い）", "medium(-)（やや短い）", "medium（中程度）", "medium(+)（やや長い）", "long（長い）"] }
+        { key:"sweetness", label:"Sweetness（甘味）", multi:false, options:["dry（辛口）","off-dry（オフドライ）","medium-dry（やや辛口）","medium-sweet（やや甘口）","sweet（甘口）","luscious（極甘口）"] },
+        { key:"acidity", label:"Acidity（酸味）", multi:false, options:["low（低い）","medium(-)（やや低い）","medium（中程度）","medium(+)（やや高い）","high（高い）"] },
+        { key:"tanninLevel", label:"Tannin - level（タンニン量）", multi:false, options:["low（低い）","medium(-)（やや低い）","medium（中程度）","medium(+)（やや高い）","high（高い）"] },
+        { key:"tanninNature", label:"Tannin - nature（タンニン質・複数可）", multi:true, options:["ripe（熟した）","soft（柔らかい）","smooth（滑らか）","velvety（ベルベット状）","silky（シルキー）","fine-grained（きめ細かい）","chalky（チョーキー）","grippy（グリップ感）","firm（引き締まった）","unripe（未熟な）","green（青い）","coarse（粗い）","stalky（茎っぽい）"] },
+        { key:"alcohol", label:"Alcohol（アルコール）", multi:false, options:["low（低い）","medium（中程度）","high（高い）"] },
+        { key:"body", label:"Body（ボディ）", multi:false, options:["light（ライト）","medium(-)（やや軽い）","medium（ミディアム）","medium(+)（やや重い）","full（フル）"] },
+        { key:"flavourIntensity", label:"Flavour intensity（風味の強さ）", multi:false, options:["light（弱い）","medium(-)（やや弱い）","medium（中程度）","medium(+)（やや強い）","pronounced（強い）"] },
+        { key:"otherObservations", label:"Other observations（テクスチャー・泡など・複数可）", multi:true, options:["oily（オイリー）","creamy（クリーミー）","austere（厳格・タイト）","luscious（芳醇）","crisp（キリッとした）","fleshy（肉厚）","pétillance（微発泡）","mousse: delicate（繊細な泡）","mousse: creamy（クリーミーな泡）","mousse: aggressive（強い泡）"] },
+        { key:"finish", label:"Finish（余韻）", multi:false, options:["short（短い）","medium(-)（やや短い）","medium（中程度）","medium(+)（やや長い）","long（長い）"] }
       ],
       conclusions: [
-        { key: "quality", label: "Quality assessment（品質評価）", multi: false, options: ["poor（低品質）", "acceptable（許容）", "good（良い）", "very good（非常に良い）", "outstanding（極めて優れている）"] },
-        { key: "ageing", label: "Bottle ageing（熟成可能性）", multi: false, options: ["suitable for bottle ageing（瓶熟に適する）", "not suitable for bottle ageing（瓶熟に適さない）"] }
+        { key:"quality", label:"Quality assessment（品質評価）", multi:false, options:["poor（低品質）","acceptable（許容）","good（良い）","very good（非常に良い）","outstanding（極めて優れている）"] },
+        { key:"ageing", label:"Bottle ageing（熟成可能性）", multi:false, options:["suitable for bottle ageing（瓶熟に適する）","not suitable for bottle ageing（瓶熟に適さない）"] }
       ]
     };
 
     // ==========================================
-    // 2. モーダル・トースト・ライトボックス・Wake Lock
+    // 2. モーダル & トースト & ライトボックス & Wake Lock
     // ==========================================
     let toastTimer = null;
     function showToast(msg) {
@@ -775,7 +749,7 @@
     });
 
     document.querySelectorAll('[data-nonneg="true"]').forEach(el => {
-      el.addEventListener("keydown", (e) => { if (["-", "+", "e", "E", "."].includes(e.key)) e.preventDefault(); });
+      el.addEventListener("keydown", (e) => { if (["-","+","e","E","."].includes(e.key)) e.preventDefault(); });
       el.addEventListener("input", () => {
         const half = el.value.replace(/[０-９]/g, s => String.fromCharCode(s.charCodeAt(0) - 0xFEE0));
         const cleaned = half.replace(/[^0-9]/g, "");
@@ -786,7 +760,7 @@
     async function postToGasWithRetry(gasUrl, payloadObj, retries = 1) {
       for (let attempt = 0; attempt <= retries; attempt++) {
         try {
-          const res = await fetch(gasUrl, { method: "POST", headers: { "Content-Type": "text/plain;charset=utf-8" }, body: JSON.stringify(payloadObj) });
+          const res = await fetch(gasUrl, { method:"POST", headers:{"Content-Type":"text/plain;charset=utf-8"}, body:JSON.stringify(payloadObj) });
           return await res.json();
         } catch (err) {
           if (attempt < retries) { await new Promise(r => setTimeout(r, 1500)); continue; }
@@ -809,7 +783,7 @@
       return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
     }
     function isPlaceholderWineName(name) { const s = String(name || "").trim(); return !s || /^ブラインド\s*#\d+/.test(s); }
-    function normalizeCountryName(name) { const s = String(name || "").trim(); return s ? (COUNTRY_ALIASES[s] || COUNTRY_ALIASES[s.toLowerCase()] || s) : ""; }
+    function normalizeCountryName(name) { const s = String(name || "").trim(); if (!s) return ""; return COUNTRY_ALIASES[s] || COUNTRY_ALIASES[s.toLowerCase()] || s; }
     function normalizeAbvToStep(val) {
       if (val === null || val === undefined || String(val).trim() === "") return "";
       const n = Number(String(val).replace(/[^0-9.]/g, ""));
@@ -824,14 +798,12 @@
       MASTER.aromaSections.forEach(sec => sec.subgroups.forEach(sub => { aromaObj[sub.key] = sub.multi ? [] : ""; }));
       return {
         wineType: "赤", wineTypeTouched: false,
-        appearance: { intensity: "", other: [] }, colors: [],
-        aroma: aromaObj, aromaNotes: "",
-        palate: { sweetness: "", acidity: "", tanninLevel: "", tanninNature: [], alcohol: "", body: "", flavourIntensity: "", sameAsNose: true, flavourNotes: "", otherObservations: [], finish: "" },
-        conclusions: { quality: "", ageing: "", reason: "" },
-        guess: { variety: "", country: "", region: "", abv: "13.0", vintage: "", price: "", memo: "" },
-        info: { wineName: "", variety: "", country: "", region: "", abv: "", vintage: "", importer: "", price: "", technicalData: "", sourceUrl: "", comment: "" },
-        photos: { front: [], back: [] },
-        existingSavedPhotos: [],
+        appearance: { intensity:"", other:[] }, colors: [], aroma: aromaObj, aromaNotes: "",
+        palate: { sweetness:"", acidity:"", tanninLevel:"", tanninNature:[], alcohol:"", body:"", flavourIntensity:"", sameAsNose:true, flavourNotes:"", otherObservations:[], finish:"" },
+        conclusions: { quality:"", ageing:"", reason:"" },
+        guess: { variety:"", country:"", region:"", abv:"13.0", vintage:"", price:"", memo:"" },
+        info: { wineName:"", variety:"", country:"", region:"", abv:"", vintage:"", importer:"", price:"", technicalData:"", sourceUrl:"", comment:"" },
+        photos: { front:[], back:[] }, existingSavedPhotos: [],
         notionPageId: "", driveJsonFileId: "", saved: false, notionUrl: ""
       };
     }
@@ -840,12 +812,11 @@
       return {
         activeIdx: 0,
         common: { date: getTodayString(), locationName: "", lat: null, lng: null, mapUrl: "", lineupOrder: "left_to_right" },
-        groupPhotos: { front: [], back: [] },
-        groupSavedPhotos: [],
-        groupPhotosUploaded: null,
+        groupPhotos: { front:[], back:[] },
+        existingGroupPhotos: [], // Drive保存済みの集合写真（復元・重複防止用）
         groupAnalyzedDone: false,
         guessMemoPhotos: [],
-        glassPhotos: [],
+        glassPhotos: [], // [{ previewUrl, base64?, saved, fileId?, directImageUrl?, driveUrl? }]
         wines: [createWineEntry()]
       };
     }
@@ -861,7 +832,7 @@
               ...base,
               activeIdx: Math.min(parsed.activeIdx || 0, parsed.wines.length - 1),
               common: { ...base.common, ...(parsed.common || {}) },
-              groupSavedPhotos: Array.isArray(parsed.groupSavedPhotos) ? parsed.groupSavedPhotos : [],
+              existingGroupPhotos: Array.isArray(parsed.existingGroupPhotos) ? parsed.existingGroupPhotos : [],
               wines: parsed.wines.slice(0, MAX_BOTTLES).map(w => {
                 const def = createWineEntry();
                 return {
@@ -872,7 +843,7 @@
                   conclusions: { ...def.conclusions, ...(w.conclusions || {}) },
                   guess: { ...def.guess, ...(w.guess || {}) },
                   info: { ...def.info, ...(w.info || {}) },
-                  photos: { front: [], back: [] }
+                  photos: { front:[], back:[] }
                 };
               })
             };
@@ -886,12 +857,8 @@
 
     function getPhotoArray(photoObj) {
       const list = [];
-      ((photoObj && photoObj.front) || []).forEach((p, idx) => {
-        if (p && p.base64) list.push({ label: `front_${idx + 1}`, side: "front", base64: p.base64, previewUrl: p.previewUrl });
-      });
-      ((photoObj && photoObj.back) || []).forEach((p, idx) => {
-        if (p && p.base64) list.push({ label: `back_${idx + 1}`, side: "back", base64: p.base64, previewUrl: p.previewUrl });
-      });
+      ((photoObj && photoObj.front) || []).forEach((p, idx) => { if (p && p.base64) list.push({ label:`front_${idx + 1}`, side:"front", base64:p.base64, previewUrl:p.previewUrl }); });
+      ((photoObj && photoObj.back) || []).forEach((p, idx) => { if (p && p.base64) list.push({ label:`back_${idx + 1}`, side:"back", base64:p.base64, previewUrl:p.previewUrl }); });
       return list;
     }
 
@@ -899,11 +866,11 @@
       try {
         const stripped = {
           activeIdx: flight.activeIdx, common: flight.common,
-          groupSavedPhotos: flight.groupSavedPhotos || [],
-          wines: flight.wines.map(w => ({ ...w, photos: { front: [], back: [] } }))
+          existingGroupPhotos: flight.existingGroupPhotos,
+          wines: flight.wines.map(w => ({ ...w, photos: { front:[], back:[] } }))
         };
         localStorage.setItem(STORAGE_KEY, JSON.stringify(stripped));
-      } catch {}
+      } catch (e) {}
     }
 
     function updateAiConfigBadge() {
@@ -921,54 +888,43 @@
       document.getElementById("commonLocationInput").value = flight.common.locationName || "";
       document.querySelectorAll('input[name="lineupOrder"]').forEach(r => { r.checked = r.value === (flight.common.lineupOrder || "left_to_right"); });
       const mapLink = document.getElementById("mapLink");
-      if (flight.common.mapUrl) { mapLink.href = flight.common.mapUrl; mapLink.classList.remove("hidden"); }
-      else { mapLink.classList.add("hidden"); }
+      if (flight.common.mapUrl) { mapLink.href = flight.common.mapUrl; mapLink.classList.remove("hidden"); } else { mapLink.classList.add("hidden"); }
       updateAiConfigBadge();
     }
 
     async function fetchCurrentLocation(manual = false) {
       const statusEl = document.getElementById("geoStatus");
-      if (!navigator.geolocation) {
-        if (manual) { statusEl.textContent = "位置情報取得に未対応のブラウザです。"; statusEl.classList.remove("hidden"); }
-        return;
-      }
-      statusEl.textContent = "📡 現在地（町名まで）を取得しています...";
-      statusEl.classList.remove("hidden");
-
-      navigator.geolocation.getCurrentPosition(
-        async (pos) => {
-          const lat = Number(pos.coords.latitude.toFixed(6)), lng = Number(pos.coords.longitude.toFixed(6));
-          flight.common.lat = lat; flight.common.lng = lng;
-          flight.common.mapUrl = `https://www.google.com/maps?q=${lat},${lng}`;
-          let prefCity = "", townName = "";
-          try {
-            const [nomRes, gsiRes] = await Promise.allSettled([
-              fetch(`https://nominatim.openstreetmap.org/reverse?format=json&zoom=18&addressdetails=1&lat=${lat}&lon=${lng}&accept-language=ja`),
-              fetch(`https://mreversegeocoder.gsi.go.jp/reverse-geocoder/LonLatToAddress?lat=${lat}&lon=${lng}`)
-            ]);
-            if (nomRes.status === "fulfilled" && nomRes.value.ok) {
-              const geo = await nomRes.value.json(), a = geo.address || {};
-              const pref = a.province || a.state || "", city = a.city || a.county || a.town || a.village || "";
-              const ward = a.city_district || a.ward || (a.suburb && a.suburb.endsWith("区") ? a.suburb : "");
-              prefCity = [pref, city, ward].filter((v, i, arr) => v && arr.indexOf(v) === i).join("");
-              const nomTown = a.quarter || a.neighbourhood || (a.suburb && !a.suburb.endsWith("区") ? a.suburb : "") || a.hamlet || "";
-              if (nomTown) townName = nomTown;
-            }
-            if (gsiRes.status === "fulfilled" && gsiRes.value.ok) {
-              const gsi = await gsiRes.value.json();
-              if (gsi.results && gsi.results.lv01Nm && gsi.results.lv01Nm !== "－") townName = gsi.results.lv01Nm;
-            }
-          } catch {}
-          let resolvedName = `${lat}, ${lng}`;
-          if (prefCity || townName) resolvedName = (townName && !prefCity.includes(townName)) ? `${prefCity}${townName}` : (prefCity || townName);
-          if (manual || !flight.common.locationName) flight.common.locationName = resolvedName;
-          saveDraft(); renderCommonBar();
-          statusEl.textContent = `✅ 位置情報を取得しました（${resolvedName}）`;
-          if (manual) showToast("現在地を更新しました");
-        },
-        () => { statusEl.textContent = "位置情報を取得できませんでした（場所を手入力するとGoogleマップリンクが自動生成されます）"; statusEl.classList.remove("hidden"); },
-        { enableHighAccuracy: true, timeout: 10000, maximumAge: 60000 }
-      );
+      if (!navigator.geolocation) { if (manual) { statusEl.textContent = "位置情報取得に未対応のブラウザです。"; statusEl.classList.remove("hidden"); } return; }
+      statusEl.textContent = "📡 現在地（町名まで）を取得しています..."; statusEl.classList.remove("hidden");
+      navigator.geolocation.getCurrentPosition(async (pos) => {
+        const lat = Number(pos.coords.latitude.toFixed(6)), lng = Number(pos.coords.longitude.toFixed(6));
+        flight.common.lat = lat; flight.common.lng = lng;
+        flight.common.mapUrl = `https://www.google.com/maps?q=${lat},${lng}`;
+        let prefCity = "", townName = "";
+        try {
+          const [nomRes, gsiRes] = await Promise.allSettled([
+            fetch(`https://nominatim.openstreetmap.org/reverse?format=json&zoom=18&addressdetails=1&lat=${lat}&lon=${lng}&accept-language=ja`),
+            fetch(`https://mreversegeocoder.gsi.go.jp/reverse-geocoder/LonLatToAddress?lat=${lat}&lon=${lng}`)
+          ]);
+          if (nomRes.status === "fulfilled" && nomRes.value.ok) {
+            const a = (await nomRes.value.json()).address || {};
+            const pref = a.province || a.state || "", city = a.city || a.county || a.town || a.village || "", ward = a.city_district || a.ward || (a.suburb && a.suburb.endsWith("区") ? a.suburb : "");
+            prefCity = [pref, city, ward].filter((v, i, arr) => v && arr.indexOf(v) === i).join("");
+            const nomTown = a.quarter || a.neighbourhood || (a.suburb && !a.suburb.endsWith("区") ? a.suburb : "") || a.hamlet || "";
+            if (nomTown) townName = nomTown;
+          }
+          if (gsiRes.status === "fulfilled" && gsiRes.value.ok) {
+            const gsi = await gsiRes.value.json();
+            if (gsi.results && gsi.results.lv01Nm && gsi.results.lv01Nm !== "－") townName = gsi.results.lv01Nm;
+          }
+        } catch {}
+        let resolvedName = `${lat}, ${lng}`;
+        if (prefCity || townName) resolvedName = (townName && !prefCity.includes(townName)) ? `${prefCity}${townName}` : (prefCity || townName);
+        if (manual || !flight.common.locationName) flight.common.locationName = resolvedName;
+        saveDraft(); renderCommonBar();
+        statusEl.textContent = `✅ 位置情報を取得しました（${resolvedName}）`;
+        if (manual) showToast("現在地を更新しました");
+      }, () => { statusEl.textContent = "位置情報を取得できませんでした（手入力でマップリンク生成可）"; statusEl.classList.remove("hidden"); }, { enableHighAccuracy:true, timeout:10000, maximumAge:60000 });
     }
 
     document.getElementById("commonDateInput").addEventListener("change", (e) => { flight.common.date = e.target.value; saveDraft(); });
@@ -979,88 +935,62 @@
       renderCommonBar(); saveDraft();
     });
     document.getElementById("btnGetLocation").addEventListener("click", () => fetchCurrentLocation(true));
-    document.querySelectorAll('input[name="lineupOrder"]').forEach(r => { r.addEventListener("change", () => { flight.common.lineupOrder = r.value; saveDraft(); }); });
+    document.querySelectorAll('input[name="lineupOrder"]').forEach(r => r.addEventListener("change", () => { flight.common.lineupOrder = r.value; saveDraft(); }));
 
     // ==========================================
-    // 5. 連動プルダウン（品種→厳密な生産国絞り込み＆「その他」バグ完全修正）
+    // 5. 連動プルダウン（品種→厳密な国名絞り込み ＆ 「その他」バグ完全修正）
     // ==========================================
-    const customOpenState = {
-      guess: { variety: false, country: false, region: false, vintage: false },
-      info: { variety: false, country: false, region: false, vintage: false }
-    };
-
-    function populateSelect(selectEl, customEl, options, currentValue, placeholder, forceOtherOpen) {
+    function populateSelect(selectEl, customEl, options, currentValue, placeholder, forceOther = false) {
       selectEl.innerHTML = "";
-      const defOpt = document.createElement("option");
-      defOpt.value = ""; defOpt.textContent = placeholder;
-      selectEl.appendChild(defOpt);
-      options.forEach(opt => {
-        const el = document.createElement("option");
-        el.value = opt; el.textContent = opt;
-        selectEl.appendChild(el);
-      });
-      const otherOpt = document.createElement("option");
-      otherOpt.value = OTHER_VAL; otherOpt.textContent = "その他（自由入力）";
-      selectEl.appendChild(otherOpt);
+      const defOpt = document.createElement("option"); defOpt.value = ""; defOpt.textContent = placeholder; selectEl.appendChild(defOpt);
+      options.forEach(opt => { const el = document.createElement("option"); el.value = opt; el.textContent = opt; selectEl.appendChild(el); });
+      const otherOpt = document.createElement("option"); otherOpt.value = OTHER_VAL; otherOpt.textContent = "その他（自由入力）"; selectEl.appendChild(otherOpt);
 
       const curStr = currentValue !== null && currentValue !== undefined ? String(currentValue) : "";
-      if (forceOtherOpen) {
-        selectEl.value = OTHER_VAL;
-        customEl.classList.remove("hidden");
-        customEl.value = curStr;
+      if (forceOther) {
+        selectEl.value = OTHER_VAL; customEl.classList.remove("hidden"); customEl.value = curStr;
       } else if (!curStr) {
-        selectEl.value = "";
-        customEl.classList.add("hidden");
-        customEl.value = "";
+        selectEl.value = ""; customEl.classList.add("hidden"); customEl.value = "";
       } else if (options.includes(curStr)) {
-        selectEl.value = curStr;
-        customEl.classList.add("hidden");
-        customEl.value = "";
+        selectEl.value = curStr; customEl.classList.add("hidden"); customEl.value = "";
       } else {
-        selectEl.value = OTHER_VAL;
-        customEl.classList.remove("hidden");
-        customEl.value = curStr;
+        selectEl.value = OTHER_VAL; customEl.classList.remove("hidden"); customEl.value = curStr;
       }
     }
 
     function populateAbvSelect(selectEl, currentValue, allowEmpty) {
       selectEl.innerHTML = "";
-      if (allowEmpty) {
-        const def = document.createElement("option");
-        def.value = ""; def.textContent = "-- 度数を選択 --";
-        selectEl.appendChild(def);
-      }
-      ABV_OPTIONS.forEach(opt => {
-        const el = document.createElement("option");
-        el.value = opt.value; el.textContent = opt.label;
-        selectEl.appendChild(el);
-      });
+      if (allowEmpty) { const def = document.createElement("option"); def.value = ""; def.textContent = "-- 度数を選択 --"; selectEl.appendChild(def); }
+      ABV_OPTIONS.forEach(opt => { const el = document.createElement("option"); el.value = opt.value; el.textContent = opt.label; selectEl.appendChild(el); });
       const norm = normalizeAbvToStep(currentValue);
       selectEl.value = norm || (allowEmpty ? "" : "13.0");
     }
 
-    function getCountriesForSelection(wineType, variety) {
-      if (variety && VARIETY_COUNTRIES[variety]) {
-        return VARIETY_COUNTRIES[variety];
-      }
-      return MASTER.countriesByType[wineType] || [];
+    function getCountriesForSection(w, target) {
+      if (target.variety && COUNTRIES_BY_VARIETY[target.variety]) return COUNTRIES_BY_VARIETY[target.variety];
+      return MASTER.countriesByType[w.wineType] || [];
+    }
+
+    function renderRegionDropdown(sectionKey) {
+      const target = currentWine()[sectionKey];
+      const regions = MASTER.regionsByCountry[target.country] || [];
+      populateSelect(document.getElementById(`${sectionKey}RegionSelect`), document.getElementById(`${sectionKey}RegionCustom`), regions, target.region, target.country ? `-- ${target.country}の地域を選択 --` : "-- 先に国名を選択 --");
+    }
+
+    function renderCountryAndRegionDropdowns(sectionKey) {
+      const w = currentWine(), target = w[sectionKey];
+      const countries = getCountriesForSection(w, target);
+      const placeholder = (target.variety && COUNTRIES_BY_VARIETY[target.variety]) ? `-- ${target.variety}の主要国を選択 --` : `-- ${w.wineType}の主要国を選択 --`;
+      populateSelect(document.getElementById(`${sectionKey}CountrySelect`), document.getElementById(`${sectionKey}CountryCustom`), countries, target.country, placeholder);
+      renderRegionDropdown(sectionKey);
     }
 
     function renderLinkedDropdowns(sectionKey) {
-      const w = currentWine(), target = w[sectionKey], co = customOpenState[sectionKey];
-      const varieties = MASTER.varietiesByType[w.wineType] || [];
-      const countries = getCountriesForSelection(w.wineType, target.variety);
-      const regions = MASTER.regionsByCountry[target.country] || [];
-
-      populateSelect(document.getElementById(`${sectionKey}VarietySelect`), document.getElementById(`${sectionKey}VarietyCustom`), varieties, target.variety, `-- ${w.wineType}の品種を選択 --`, co.variety);
-      populateSelect(document.getElementById(`${sectionKey}CountrySelect`), document.getElementById(`${sectionKey}CountryCustom`), countries, target.country, target.variety && VARIETY_COUNTRIES[target.variety] ? `-- ${target.variety}の生産国を選択 --` : `-- ${w.wineType}の主要国を選択 --`, co.country);
-      populateSelect(document.getElementById(`${sectionKey}RegionSelect`), document.getElementById(`${sectionKey}RegionCustom`), regions, target.region, target.country ? `-- ${target.country}の地域を選択 --` : "-- 先に国名を選択（または自由入力）--", co.region);
-      populateSelect(document.getElementById(`${sectionKey}VintageSelect`), document.getElementById(`${sectionKey}VintageCustom`), VINTAGE_OPTIONS, target.vintage, "-- ヴィンテージを選択 --", co.vintage);
+      const w = currentWine(), target = w[sectionKey];
+      populateSelect(document.getElementById(`${sectionKey}VarietySelect`), document.getElementById(`${sectionKey}VarietyCustom`), MASTER.varietiesByType[w.wineType] || [], target.variety, `-- ${w.wineType}の品種を選択 --`);
+      renderCountryAndRegionDropdowns(sectionKey);
+      populateSelect(document.getElementById(`${sectionKey}VintageSelect`), document.getElementById(`${sectionKey}VintageCustom`), VINTAGE_OPTIONS, target.vintage, "-- ヴィンテージを選択 --");
       populateAbvSelect(document.getElementById(`${sectionKey}AbvSelect`), target.abv, sectionKey === "info");
-    }
-
-    function resetCustomOpenState() {
-      ["guess", "info"].forEach(s => { customOpenState[s] = { variety: false, country: false, region: false, vintage: false }; });
     }
 
     function bindDropdownEvents(sectionKey) {
@@ -1070,44 +1000,45 @@
         const customEl = document.getElementById(`${sectionKey}${field}Custom`);
 
         selectEl.addEventListener("change", () => {
-          const w = currentWine();
+          const w = currentWine(), target = w[sectionKey];
           if (selectEl.value === OTHER_VAL) {
-            customOpenState[sectionKey][prop] = true;
             customEl.classList.remove("hidden");
-            w[sectionKey][prop] = customEl.value.trim();
-            if (prop === "country") {
-              w[sectionKey].region = "";
-              customOpenState[sectionKey].region = false;
-            }
-            renderLinkedDropdowns(sectionKey);
             customEl.focus();
+            target[prop] = customEl.value.trim();
           } else {
-            customOpenState[sectionKey][prop] = false;
             customEl.classList.add("hidden");
             customEl.value = "";
-            w[sectionKey][prop] = selectEl.value;
+            target[prop] = selectEl.value;
+          }
 
-            if (prop === "variety") {
-              const allowedCountries = getCountriesForSelection(w.wineType, w[sectionKey].variety);
+          // 品種変更時は国・地域のみ更新（variety自身のselectは壊さない）
+          if (prop === "variety") {
+            const allowedCountries = getCountriesForSection(w, target);
+            if (target.variety && COUNTRIES_BY_VARIETY[target.variety]) {
               if (allowedCountries.length === 1) {
-                w[sectionKey].country = allowedCountries[0];
-                customOpenState[sectionKey].country = false;
-              } else if (w[sectionKey].country && !allowedCountries.includes(w[sectionKey].country)) {
-                w[sectionKey].country = "";
-                w[sectionKey].region = "";
+                target.country = allowedCountries[0]; // 1か国限定品種（甲州・ヤマソー等）は自動選択
+              } else if (target.country && !allowedCountries.includes(target.country)) {
+                target.country = "";
               }
-              renderLinkedDropdowns(sectionKey);
-            } else if (prop === "country") {
-              const newRegions = MASTER.regionsByCountry[w[sectionKey].country] || [];
-              if (w[sectionKey].region && !newRegions.includes(w[sectionKey].region)) w[sectionKey].region = "";
-              renderLinkedDropdowns(sectionKey);
             }
+            const allowedRegions = MASTER.regionsByCountry[target.country] || [];
+            if (target.region && !allowedRegions.includes(target.region)) target.region = "";
+            renderCountryAndRegionDropdowns(sectionKey);
+          }
+
+          // 国名変更時は地域のみ更新（countryを「その他」にした入力欄が絶対に消えない！）
+          if (prop === "country") {
+            const allowedRegions = MASTER.regionsByCountry[target.country] || [];
+            if (target.region && !allowedRegions.includes(target.region)) target.region = "";
+            renderRegionDropdown(sectionKey);
           }
           saveDraft();
         });
 
         customEl.addEventListener("input", () => {
-          currentWine()[sectionKey][prop] = customEl.value;
+          const target = currentWine()[sectionKey];
+          target[prop] = customEl.value;
+          if (prop === "country") renderRegionDropdown(sectionKey);
           saveDraft();
         });
       });
@@ -1125,13 +1056,11 @@
       renderCommonBar(); renderBottleBar(); renderWineType(); renderAppearance();
       renderColors(); renderAroma(); renderPalate(); renderConclusions();
       renderLinkedDropdowns("guess"); renderLinkedDropdowns("info");
-      syncInputsFromState(); renderGroupPhotoSlots(); renderSinglePhotoSlots();
-      renderGuessMemoPhotos(); renderGlassPhotos();
+      syncInputsFromState(); renderGuessMemoPreview(); renderGroupPhotoSlots(); renderSinglePhotoSlots(); renderGlassPhotos();
     }
 
     function renderBottleBar() {
-      const wrap = document.getElementById("bottleTabs");
-      wrap.innerHTML = "";
+      const wrap = document.getElementById("bottleTabs"); wrap.innerHTML = "";
       flight.wines.forEach((w, idx) => {
         const btn = document.createElement("button");
         btn.type = "button";
@@ -1140,8 +1069,8 @@
         const photoCnt = getPhotoArray(w.photos).length + (w.existingSavedPhotos || []).length;
         const editIcon = w.notionPageId ? "✏️" : "";
         const check = w.saved ? "✓" : "";
-        btn.innerHTML = `${renderTypeDotHtml(w.wineType)}<span>${shortName}</span>${editIcon ? `<span class="text-[10px]">${editIcon}</span>` : ""}${photoCnt ? `<span class="text-[10px]">📷${photoCnt}</span>` : ""}${check ? `<span class="text-emerald-500 font-bold">${check}</span>` : ""}`;
-        btn.onclick = () => { flight.activeIdx = idx; resetCustomOpenState(); saveDraft(); renderAll(); };
+        btn.innerHTML = `${renderTypeDotHtml(w.wineType)}<span>${shortName}</span>${editIcon ? `<span class="text-[10px]">${editIcon}</span>` : ""}${photoCnt ? `<span class="text-[10px]">📷${photoCnt}</span>` : ""}${check ? `<span class="text-emerald-400 font-bold">${check}</span>` : ""}`;
+        btn.onclick = () => { flight.activeIdx = idx; saveDraft(); renderAll(); };
         wrap.appendChild(btn);
       });
 
@@ -1161,43 +1090,36 @@
       document.getElementById("infoTypeHint").textContent = `タイプ: ${w.wineType}`;
       const unsavedCount = flight.wines.filter(x => !x.saved).length;
       document.getElementById("btnSubmitOne").textContent = isEdit
-        ? `✏️ ボトル #${flight.activeIdx + 1} を上書き更新`
-        : `☁️ ボトル #${flight.activeIdx + 1} だけ保存`;
+        ? `✏️ ボトル #${flight.activeIdx + 1} を上書き更新（Drive & Notion）`
+        : `☁️ ボトル #${flight.activeIdx + 1} だけ保存（Drive & Notion）`;
       document.getElementById("btnSubmitAll").textContent = `☁️ 未保存の全ボトルを一括保存（対象: ${unsavedCount} / ${flight.wines.length} 本）`;
     }
 
     function renderWineType() {
-      const w = currentWine(), wrap = document.getElementById("wineTypeChips");
-      wrap.innerHTML = "";
+      const w = currentWine(), wrap = document.getElementById("wineTypeChips"); wrap.innerHTML = "";
       MASTER.wineTypes.forEach(type => {
         const btn = document.createElement("button");
-        btn.type = "button";
-        btn.className = `chip ${w.wineType === type ? "selected" : ""}`;
+        btn.type = "button"; btn.className = `chip ${w.wineType === type ? "selected" : ""}`;
         btn.innerHTML = `${renderTypeDotHtml(type, "margin-right:6px;")}${type}`;
         btn.onclick = () => {
           w.wineType = type; w.wineTypeTouched = true;
           if (type === "スパークリング") w.colors = w.colors.filter(c => c.startsWith("白:"));
           else if (type !== "酒精強化") w.colors = w.colors.filter(c => c.startsWith(`${type}:`));
-          resetCustomOpenState(); saveDraft();
-          renderBottleBar(); renderWineType(); renderAppearance(); renderColors();
-          renderLinkedDropdowns("guess"); renderLinkedDropdowns("info");
+          saveDraft(); renderBottleBar(); renderWineType(); renderAppearance(); renderColors(); renderLinkedDropdowns("guess"); renderLinkedDropdowns("info");
         };
         wrap.appendChild(btn);
       });
     }
 
     function renderAppearance() {
-      const w = currentWine(), wrap = document.getElementById("appearanceContainer");
-      wrap.innerHTML = "";
+      const w = currentWine(), wrap = document.getElementById("appearanceContainer"); wrap.innerHTML = "";
       MASTER.appearance.forEach(item => {
-        const card = document.createElement("div");
-        card.className = "bg-white p-4 rounded-xl shadow-sm border border-stone-200 space-y-2.5";
+        const card = document.createElement("div"); card.className = "bg-white p-4 rounded-xl shadow-sm border border-stone-200 space-y-2.5";
         card.innerHTML = `<h3 class="font-bold text-sm text-stone-700">${item.label}</h3>`;
         const list = document.createElement("div"); list.className = "flex flex-wrap gap-2";
         item.options.forEach(opt => {
           const isSelected = item.multi ? (w.appearance[item.key] || []).includes(opt) : w.appearance[item.key] === opt;
-          const btn = document.createElement("button");
-          btn.type = "button"; btn.className = `chip ${isSelected ? "selected" : ""}`; btn.textContent = opt;
+          const btn = document.createElement("button"); btn.type = "button"; btn.className = `chip ${isSelected ? "selected" : ""}`; btn.textContent = opt;
           btn.onclick = () => {
             if (item.multi) { const arr = w.appearance[item.key] || []; w.appearance[item.key] = arr.includes(opt) ? arr.filter(x => x !== opt) : [...arr, opt]; }
             else { w.appearance[item.key] = w.appearance[item.key] === opt ? "" : opt; }
@@ -1209,22 +1131,18 @@
       });
     }
 
+    // スパークリングは「白」のみ活性、酒精強化は全色活性、その他は自色のみ活性
     function renderColors() {
       const w = currentWine(), wrap = document.getElementById("colorContainer");
-      wrap.innerHTML = `<h3 class="font-bold text-sm text-[#722f37]">Colour（色調）</h3>`;
+      wrap.innerHTML = `<h3 class="font-bold text-sm text-[#722f37]">Colour（色調 - WSET SAT）</h3>`;
       MASTER.colors.forEach(group => {
-        // スパークリングは白のみ活性、酒精強化は全色活性、それ以外は自色のみ活性
-        const isMain = w.wineType === "酒精強化"
-          || (w.wineType === "スパークリング" && group.label === "白")
-          || (w.wineType === group.label);
-        const sec = document.createElement("div");
-        sec.className = `space-y-2 ${isMain ? "" : "opacity-55"}`;
+        const isMain = w.wineType === "酒精強化" ? true : (w.wineType === "スパークリング" ? group.label === "白" : w.wineType === group.label);
+        const sec = document.createElement("div"); sec.className = `space-y-2 ${isMain ? "" : "opacity-55"}`;
         sec.innerHTML = `<div class="text-xs font-bold text-stone-500">${group.label}${isMain ? "" : "（選択不可）"}</div>`;
         const list = document.createElement("div"); list.className = "flex flex-wrap gap-2";
         group.options.forEach(opt => {
           const val = `${group.label}:${opt}`, isSelected = isMain && w.colors.includes(val);
-          const btn = document.createElement("button");
-          btn.type = "button"; btn.disabled = !isMain; btn.className = `chip ${isSelected ? "selected" : ""}`; btn.textContent = opt;
+          const btn = document.createElement("button"); btn.type = "button"; btn.disabled = !isMain; btn.className = `chip ${isSelected ? "selected" : ""}`; btn.textContent = opt;
           if (isMain) btn.onclick = () => { w.colors = isSelected ? w.colors.filter(x => x !== val) : [...w.colors, val]; saveDraft(); renderColors(); };
           list.appendChild(btn);
         });
@@ -1234,15 +1152,13 @@
 
     function renderAroma() {
       const w = currentWine(), wrap = document.getElementById("aromaContainer");
-      const openStates = {};
-      wrap.querySelectorAll("details").forEach(d => { openStates[d.dataset.secId] = d.open; });
+      const openStates = {}; wrap.querySelectorAll("details").forEach(d => { openStates[d.dataset.secId] = d.open; });
       wrap.innerHTML = "";
       MASTER.aromaSections.forEach(sec => {
         let totalCount = 0;
         sec.subgroups.forEach(sub => { const cur = w.aroma[sub.key]; totalCount += sub.multi ? (cur || []).length : (cur ? 1 : 0); });
         const details = document.createElement("details");
-        details.dataset.secId = sec.id;
-        details.className = "bg-white rounded-xl shadow-sm border border-stone-200 overflow-hidden";
+        details.dataset.secId = sec.id; details.className = "bg-white rounded-xl shadow-sm border border-stone-200 overflow-hidden";
         details.open = openStates[sec.id] !== undefined ? openStates[sec.id] : (sec.openDefault || totalCount > 0);
         const summary = document.createElement("summary");
         summary.className = "px-4 py-3 font-bold text-sm text-stone-800 cursor-pointer flex justify-between items-center bg-stone-50/80";
@@ -1254,8 +1170,7 @@
           const chipList = document.createElement("div"); chipList.className = "flex flex-wrap gap-1.5 pt-0.5";
           sub.options.forEach(opt => {
             const isSelected = sub.multi ? (current || []).includes(opt) : current === opt;
-            const btn = document.createElement("button");
-            btn.type = "button"; btn.className = `chip ${isSelected ? "selected" : ""}`; btn.textContent = opt;
+            const btn = document.createElement("button"); btn.type = "button"; btn.className = `chip ${isSelected ? "selected" : ""}`; btn.textContent = opt;
             btn.onclick = () => {
               if (sub.multi) { const arr = w.aroma[sub.key] || []; w.aroma[sub.key] = isSelected ? arr.filter(x => x !== opt) : [...arr, opt]; }
               else { w.aroma[sub.key] = isSelected ? "" : opt; }
@@ -1270,8 +1185,7 @@
     }
 
     function renderPalate() {
-      const w = currentWine(), wrap = document.getElementById("palateContainer");
-      wrap.innerHTML = "";
+      const w = currentWine(), wrap = document.getElementById("palateContainer"); wrap.innerHTML = "";
       MASTER.palate.forEach(item => {
         const cur = w.palate[item.key], card = document.createElement("div");
         card.className = "bg-white p-4 rounded-xl shadow-sm border border-stone-200 space-y-2.5";
@@ -1279,8 +1193,7 @@
         const list = document.createElement("div"); list.className = "flex flex-wrap gap-2";
         item.options.forEach(opt => {
           const isSelected = item.multi ? (cur || []).includes(opt) : cur === opt;
-          const btn = document.createElement("button");
-          btn.type = "button"; btn.className = `chip ${isSelected ? "selected" : ""}`; btn.textContent = opt;
+          const btn = document.createElement("button"); btn.type = "button"; btn.className = `chip ${isSelected ? "selected" : ""}`; btn.textContent = opt;
           btn.onclick = () => {
             if (item.multi) { const arr = w.palate[item.key] || []; w.palate[item.key] = isSelected ? arr.filter(x => x !== opt) : [...arr, opt]; }
             else { w.palate[item.key] = isSelected ? "" : opt; }
@@ -1291,18 +1204,14 @@
         card.appendChild(list); wrap.appendChild(card);
 
         if (item.key === "flavourIntensity") {
-          const fCard = document.createElement("div");
-          fCard.className = "bg-white p-4 rounded-xl shadow-sm border border-stone-200 space-y-2.5";
+          const fCard = document.createElement("div"); fCard.className = "bg-white p-4 rounded-xl shadow-sm border border-stone-200 space-y-2.5";
           fCard.innerHTML = `<h3 class="font-bold text-sm text-[#722f37]">Flavour characteristics（風味の特徴）</h3>`;
-          const toggleWrap = document.createElement("label");
-          toggleWrap.className = "inline-flex items-center gap-2 text-xs font-semibold text-stone-700 cursor-pointer";
-          const chk = document.createElement("input");
-          chk.type = "checkbox"; chk.checked = !!w.palate.sameAsNose; chk.className = "accent-[#722f37] w-4 h-4";
+          const toggleWrap = document.createElement("label"); toggleWrap.className = "inline-flex items-center gap-2 text-xs font-semibold text-stone-700 cursor-pointer";
+          const chk = document.createElement("input"); chk.type = "checkbox"; chk.checked = !!w.palate.sameAsNose; chk.className = "accent-[#722f37] w-4 h-4";
           chk.onchange = () => { w.palate.sameAsNose = chk.checked; saveDraft(); };
           toggleWrap.appendChild(chk); toggleWrap.appendChild(document.createTextNode("Same as Nose（香りと同様のフレーバー）"));
           fCard.appendChild(toggleWrap);
-          const fInp = document.createElement("input");
-          fInp.type = "text"; fInp.placeholder = "味わい特有の風味・追加コメント..."; fInp.value = w.palate.flavourNotes || "";
+          const fInp = document.createElement("input"); fInp.type = "text"; fInp.placeholder = "味わい特有の風味・追加コメント..."; fInp.value = w.palate.flavourNotes || "";
           fInp.className = "w-full border border-stone-300 rounded-lg px-3 py-2 text-sm focus:outline-none focus:border-[#722f37]";
           fInp.addEventListener("input", () => { w.palate.flavourNotes = fInp.value; saveDraft(); });
           fCard.appendChild(fInp); wrap.appendChild(fCard);
@@ -1310,16 +1219,15 @@
       });
     }
 
-    // Conclusions：初期折りたたみ（<details>）
+    // Conclusions：初期状態は閉じて必要なときに開く
     function renderConclusions() {
       const w = currentWine(), wrap = document.getElementById("conclusionsContainer");
       const prevOpen = wrap.querySelector("details") ? wrap.querySelector("details").open : false;
       wrap.innerHTML = "";
-      const hasVal = !!(w.conclusions.quality || w.conclusions.ageing || (w.conclusions.reason && w.conclusions.reason.trim()));
+      const hasVal = !!(w.conclusions.quality || w.conclusions.ageing || w.conclusions.reason);
       const details = document.createElement("details");
       details.className = "bg-white rounded-xl shadow-sm border border-stone-200 overflow-hidden";
       details.open = prevOpen;
-
       const summary = document.createElement("summary");
       summary.className = "px-4 py-3 font-bold text-sm text-[#722f37] cursor-pointer flex justify-between items-center bg-stone-50/80";
       summary.innerHTML = `<span>Conclusions（WSET Diploma 品質・熟成評価）</span><span class="text-xs ${hasVal ? "bg-[#722f37] text-white px-2 py-0.5 rounded-full" : "text-stone-400"}">${hasVal ? "入力済" : "開く"}</span>`;
@@ -1331,8 +1239,7 @@
         const list = document.createElement("div"); list.className = "flex flex-wrap gap-2";
         item.options.forEach(opt => {
           const isSelected = w.conclusions[item.key] === opt;
-          const btn = document.createElement("button");
-          btn.type = "button"; btn.className = `chip ${isSelected ? "selected" : ""}`; btn.textContent = opt;
+          const btn = document.createElement("button"); btn.type = "button"; btn.className = `chip ${isSelected ? "selected" : ""}`; btn.textContent = opt;
           btn.onclick = () => { w.conclusions[item.key] = isSelected ? "" : opt; saveDraft(); renderConclusions(); };
           list.appendChild(btn);
         });
@@ -1340,12 +1247,10 @@
       });
       const reasonDiv = document.createElement("div"); reasonDiv.className = "space-y-1";
       reasonDiv.innerHTML = `<label class="block text-xs font-bold text-stone-600">BLIC / 熟成根拠メモ</label>`;
-      const ta = document.createElement("textarea");
-      ta.rows = 2; ta.placeholder = "Balance, Length, Intensity, Complexity..."; ta.value = w.conclusions.reason || "";
+      const ta = document.createElement("textarea"); ta.rows = 2; ta.placeholder = "Balance, Length, Intensity, Complexity..."; ta.value = w.conclusions.reason || "";
       ta.className = "w-full border border-stone-300 rounded-lg px-3 py-2 text-sm focus:outline-none focus:border-[#722f37]";
       ta.addEventListener("input", () => { w.conclusions.reason = ta.value; saveDraft(); });
       reasonDiv.appendChild(ta); box.appendChild(reasonDiv);
-
       details.appendChild(summary); details.appendChild(box); wrap.appendChild(details);
     }
 
@@ -1366,28 +1271,97 @@
       });
     });
 
-    // 4.予想：1・2・3選択済み用語確認ポップアップ
+    // ==========================================
+    // 7. 1〜3選択用語確認ポップアップ
+    // ==========================================
     document.getElementById("btnShowSelectedTerms").addEventListener("click", () => {
       const w = currentWine(), body = document.getElementById("termsModalBody");
-      const secHtml = (title, rows) => {
-        const valid = rows.filter(r => r[1] && (Array.isArray(r[1]) ? r[1].length > 0 : String(r[1]).trim()));
-        if (valid.length === 0) return "";
-        return `<div class="bg-stone-50 rounded-xl p-3 border border-stone-200 space-y-1.5"><div class="font-bold text-xs text-[#722f37]">${title}</div>` +
-          valid.map(r => `<div class="text-sm"><span class="font-bold text-stone-600">${r[0]}：</span>${Array.isArray(r[1]) ? r[1].join(" / ") : r[1]}</div>`).join("") + `</div>`;
+      const rows = [];
+      const add = (title, val) => {
+        if (!val || (Array.isArray(val) && val.length === 0)) return;
+        const txt = Array.isArray(val) ? val.join(" / ") : String(val);
+        rows.push(`<div class="border-b border-stone-100 pb-2"><div class="text-xs font-bold text-[#722f37]">${title}</div><div class="text-sm text-stone-800 mt-0.5">${txt}</div></div>`);
       };
-      const ar = w.aroma || {}, pl = w.palate || {};
-      const aromaRows = MASTER.aromaSections.map(s => {
-        const vals = [];
-        s.subgroups.forEach(sub => { const v = ar[sub.key]; if (Array.isArray(v)) vals.push(...v); else if (v) vals.push(v); });
-        return [s.title.split("（")[0], vals];
-      });
-      if (w.aromaNotes) aromaRows.push(["Notes", w.aromaNotes]);
+      add("タイプ", w.wineType);
+      add("外観：濃淡", w.appearance.intensity);
+      add("外観：色調", w.colors);
+      add("外観：その他", w.appearance.other);
+      add("香り：強さ", w.aroma.intensity);
+      const ar = w.aroma;
+      add("香り：Primary", [].concat(ar.p_floral||[],ar.p_green||[],ar.p_citrus||[],ar.p_stone||[],ar.p_tropical||[],ar.p_red||[],ar.p_black||[],ar.p_dried||[],ar.p_herbaceous||[],ar.p_spice_other||[]));
+      add("香り：Secondary", [].concat(ar.s_yeast_mlf||[],ar.s_oak||[]));
+      add("香り：Tertiary", [].concat(ar.t_oxidation||[],ar.t_white_age||[],ar.t_red_age||[]));
+      add("香り：Fault", ar.faults);
+      add("香り：メモ", w.aromaNotes);
+      const pl = w.palate;
+      add("味わい：甘味", pl.sweetness);
+      add("味わい：酸味", pl.acidity);
+      add("味わい：タンニン", [pl.tanninLevel, ...(pl.tanninNature||[])].filter(Boolean));
+      add("味わい：アルコール", pl.alcohol);
+      add("味わい：ボディ", pl.body);
+      add("味わい：風味の強さ", pl.flavourIntensity);
+      add("味わい：風味メモ", pl.flavourNotes);
+      add("味わい：その他", pl.otherObservations);
+      add("味わい：余韻", pl.finish);
+      add("評価：Quality", w.conclusions.quality);
+      add("評価：熟成", w.conclusions.ageing);
+      body.innerHTML = rows.length > 0 ? rows.join("") : `<div class="text-center text-stone-400 py-8 text-sm">まだ選択された用語がありません</div>`;
+      document.getElementById("termsModal").classList.remove("hidden");
+    });
+    document.getElementById("btnCloseTerms").addEventListener("click", () => document.getElementById("termsModal").classList.add("hidden"));
 
-      const html = [
-        secHtml("1. Appearance（外観）", [["タイプ", w.wineType], ["Intensity", w.appearance.intensity], ["Colour", w.colors], ["Other", w.appearance.other]]),
-        secHtml("2. Nose（香り）", aromaRows),
-        secHtml("3. Palate（味わい）", [
-          ["Sweetness", pl.sweetness], ["Acidity", pl.acidity],
-          ["Tannin", [pl.tanninLevel, ...(pl.tanninNature || [])].filter(Boolean)],
-          ["Alcohol", pl.alcohol], ["Body", pl.body], ["Flavour intensity", pl.flavourIntensity],
-          ["Flavour
+    // ==========================================
+    // 8. 写真管理（全ボタン削除対応・切り出し対応・タップ拡大）
+    // ==========================================
+    function resizeImageToJpeg(file, maxSide = 1200) {
+      return new Promise((resolve, reject) => {
+        const reader = new FileReader(); reader.onerror = reject;
+        reader.onload = (ev) => {
+          const img = new Image(); img.onerror = reject;
+          img.onload = () => {
+            let { width, height } = img;
+            if (width > maxSide || height > maxSide) {
+              if (width > height) { height = Math.round(height * maxSide / width); width = maxSide; }
+              else { width = Math.round(width * maxSide / height); height = maxSide; }
+            }
+            const canvas = document.createElement("canvas"); canvas.width = width; canvas.height = height;
+            canvas.getContext("2d").drawImage(img, 0, 0, width, height);
+            const dataUrl = canvas.toDataURL("image/jpeg", 0.78);
+            resolve({ base64: dataUrl.split(",")[1], previewUrl: dataUrl });
+          };
+          img.src = ev.target.result;
+        };
+        reader.readAsDataURL(file);
+      });
+    }
+
+    /** 集合写真から box_2d [ymin, xmin, ymax, xmax] (0〜1000) でボトル1本を切り出し */
+    function cropBottleFromDataUrl(previewUrl, box2d) {
+      return new Promise((resolve) => {
+        if (!previewUrl || !Array.isArray(box2d) || box2d.length !== 4) return resolve(null);
+        const [ymin, xmin, ymax, xmax] = box2d.map(Number);
+        if ([ymin, xmin, ymax, xmax].some(isNaN) || ymax <= ymin + 30 || xmax <= xmin + 20) return resolve(null);
+        const img = new Image();
+        img.onerror = () => resolve(null);
+        img.onload = () => {
+          const padY = 15, padX = 12;
+          const sy = Math.max(0, Math.floor((Math.max(0, ymin - padY) / 1000) * img.height));
+          const sx = Math.max(0, Math.floor((Math.max(0, xmin - padX) / 1000) * img.width));
+          const ey = Math.min(img.height, Math.ceil((Math.min(1000, ymax + padY) / 1000) * img.height));
+          const ex = Math.min(img.width, Math.ceil((Math.min(1000, xmax + padX) / 1000) * img.width));
+          const cw = ex - sx, ch = ey - sy;
+          if (cw < 30 || ch < 30) return resolve(null);
+          const canvas = document.createElement("canvas"); canvas.width = cw; canvas.height = ch;
+          canvas.getContext("2d").drawImage(img, sx, sy, cw, ch, 0, 0, cw, ch);
+          const dataUrl = canvas.toDataURL("image/jpeg", 0.85);
+          resolve({ base64: dataUrl.split(",")[1], previewUrl: dataUrl });
+        };
+        img.src = previewUrl;
+      });
+    }
+
+    function renderMultiSlot(previewEl, countEl, addLbl, arr, captionPrefix, onDelete) {
+      countEl.textContent = arr.length;
+      addLbl.classList.toggle("hidden", arr.length >= MAX_PHOTOS_PER_SIDE);
+      previewEl.innerHTML = "";
+      if (arr.length === 0) { previewEl.innerHTML = `<div class="w-full h-16 rounded-lg border border-dashed border-stone-300 flex items-center
