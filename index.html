@@ -3,14 +3,15 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="robots" content="noindex, nofollow" />
   <title>Blind Wine Tasting Note (WSET Diploma SAT)</title>
   <script src="https://cdn.tailwindcss.com"></script>
   <style>
-    html { scroll-behavior: smooth; }
+    html { font-size: 17.33px; scroll-behavior: smooth; }
     body { -webkit-tap-highlight-color: transparent; background-color: #faf8f6; color: #2d2424; }
     .chip {
       display: inline-flex; align-items: center; padding: 0.34rem 0.68rem;
-      border-radius: 9999px; font-size: 0.8rem; border: 1px solid #d6ccc2;
+      border-radius: 9999px; font-size: 0.82rem; border: 1px solid #d6ccc2;
       background-color: #ffffff; color: #4a3f3f; cursor: pointer;
       transition: all 0.15s ease; user-select: none;
     }
@@ -32,8 +33,8 @@
     .nav-btn { border-bottom: 3px solid transparent; transition: all 0.15s; }
     .nav-btn.active { border-bottom-color: #722f37; color: #722f37; font-weight: 700; }
     .bottle-tab {
-      display: inline-flex; align-items: center; gap: 0.3rem;
-      padding: 0.32rem 0.58rem; border-radius: 0.5rem; font-size: 0.76rem;
+      display: inline-flex; align-items: center; gap: 0.28rem;
+      padding: 0.3rem 0.55rem; border-radius: 0.5rem; font-size: 0.78rem;
       background: rgba(255,255,255,0.14); color: rgba(255,255,255,0.92);
       border: 1px solid transparent; white-space: nowrap; transition: all 0.15s;
       cursor: pointer;
@@ -48,454 +49,576 @@
 </head>
 <body class="pb-16">
 
-  <!-- 固定ヘッダー -->
-  <header id="appHeader" class="sticky top-0 z-30 bg-[#722f37] text-white shadow-md">
-    <div class="max-w-3xl mx-auto px-3 sm:px-4 py-2 flex flex-wrap items-center justify-between gap-x-2 gap-y-1.5">
-      <h1 class="text-sm sm:text-base font-bold tracking-wide whitespace-nowrap shrink-0">🍷 Blind Tasting</h1>
-      <div class="flex items-center gap-1.5 flex-wrap">
-        <button type="button" id="btnHistory" class="text-[11px] sm:text-xs bg-amber-500 hover:bg-amber-600 text-white font-bold px-2.5 py-1.5 rounded-lg whitespace-nowrap shrink-0">📂 履歴・編集</button>
-        <button type="button" id="btnSettings" class="text-[11px] sm:text-xs bg-white/15 hover:bg-white/25 px-2.5 py-1.5 rounded-lg whitespace-nowrap shrink-0">⚙ 設定</button>
-        <button type="button" id="btnResetCurrent" class="text-[11px] sm:text-xs bg-white/15 hover:bg-white/25 px-2.5 py-1.5 rounded-lg whitespace-nowrap shrink-0">1本クリア</button>
-        <button type="button" id="btnResetAll" class="text-[11px] sm:text-xs bg-red-950/50 hover:bg-red-950/70 px-2.5 py-1.5 rounded-lg whitespace-nowrap shrink-0">全クリア</button>
-      </div>
+  <!-- 簡易アクセス保護（合言葉を知らない訪問者向けダミー画面） -->
+  <div id="accessBlockedScreen" class="hidden min-h-screen flex items-center justify-center p-6 bg-[#faf8f6]">
+    <div class="max-w-sm w-full bg-white rounded-2xl shadow-sm border border-stone-200 p-6 text-center space-y-3">
+      <div class="text-3xl">🔒</div>
+      <h1 class="text-base font-bold text-stone-800">404 Not Found</h1>
+      <p class="text-xs text-stone-500 leading-relaxed">お探しのページは見つからないか、アクセス権限がありません。</p>
     </div>
+  </div>
 
-    <!-- #1〜#12 ボトル切替バー ＋ 共通テイスティング日 -->
-    <div class="bg-[#5a232a] border-t border-white/10">
-      <div class="max-w-3xl mx-auto px-3 sm:px-4 py-1.5 flex flex-wrap items-center justify-between gap-2">
-        <div class="flex items-center gap-1.5 overflow-x-auto no-scrollbar py-0.5 flex-1 min-w-0">
-          <div id="bottleTabs" class="flex items-center gap-1.5"></div>
-          <button type="button" id="btnAddBottle" class="bottle-tab border-dashed border-white/40 hover:bg-white/20 shrink-0">
-            ＋ 追加
-          </button>
+  <!-- アプリ本体（合言葉認証通過後のみ表示） -->
+  <div id="appRoot" class="hidden">
+
+    <!-- 固定ヘッダー -->
+    <header id="appHeader" class="sticky top-0 z-30 bg-[#722f37] text-white shadow-md">
+      <div class="max-w-3xl mx-auto px-3 sm:px-4 py-2 flex flex-wrap items-center justify-between gap-x-2 gap-y-1.5">
+        <h1 class="text-sm sm:text-base font-bold tracking-wide whitespace-nowrap shrink-0">🍷 Blind Tasting</h1>
+        <div class="flex items-center gap-1.5 flex-wrap">
+          <button type="button" id="btnHistory" class="text-xs bg-amber-500 hover:bg-amber-600 text-white font-bold px-2.5 py-1.5 rounded-lg whitespace-nowrap shrink-0">🔍 検索</button>
+          <button type="button" id="btnSettings" class="text-xs bg-white/15 hover:bg-white/25 px-2.5 py-1.5 rounded-lg whitespace-nowrap shrink-0">⚙ 設定</button>
+          <button type="button" id="btnResetCurrent" class="text-xs bg-white/15 hover:bg-white/25 px-2.5 py-1.5 rounded-lg whitespace-nowrap shrink-0">1本クリア</button>
+          <button type="button" id="btnResetAll" class="text-xs bg-red-950/50 hover:bg-red-950/70 px-2.5 py-1.5 rounded-lg whitespace-nowrap shrink-0">全クリア</button>
         </div>
-        <div class="flex items-center gap-1.5 bg-white/10 px-2 py-1 rounded-lg shrink-0">
-          <span class="text-[11px] text-white/80">📅</span>
-          <input type="date" id="commonDateInput" class="bg-transparent text-white text-xs font-semibold focus:outline-none [color-scheme:dark]" />
-        </div>
-      </div>
-    </div>
-
-    <!-- セクション移動ナビゲーション -->
-    <nav class="bg-white text-gray-500 border-b border-gray-200 overflow-x-auto no-scrollbar">
-      <div class="max-w-3xl mx-auto flex text-xs sm:text-sm whitespace-nowrap">
-        <button type="button" class="nav-btn active flex-1 py-2.5 px-2 text-center" data-target="sec-appearance">1.外観</button>
-        <button type="button" class="nav-btn flex-1 py-2.5 px-2 text-center" data-target="sec-aroma">2.香り</button>
-        <button type="button" class="nav-btn flex-1 py-2.5 px-2 text-center" data-target="sec-palate">3.味わい</button>
-        <button type="button" class="nav-btn flex-1 py-2.5 px-2 text-center" data-target="sec-guess">4.予想</button>
-        <button type="button" class="nav-btn flex-1 py-2.5 px-2 text-center" data-target="sec-reveal">5.答え合わせ</button>
-      </div>
-    </nav>
-  </header>
-
-  <main class="max-w-3xl mx-auto px-3 sm:px-4 py-4 space-y-6">
-
-    <!-- 全ボトル共通エリア -->
-    <div class="bg-stone-100/90 p-3.5 rounded-xl border border-stone-300 space-y-2">
-      <div class="flex items-center justify-between">
-        <span class="text-[11px] font-bold text-stone-600 tracking-wide">🌐 全ボトル共通（場所・地図）※ボトルごとの入力不要</span>
-      </div>
-      <div class="flex flex-col sm:flex-row sm:items-center gap-2">
-        <div class="flex items-center gap-1.5 flex-1">
-          <span class="text-xs font-bold text-stone-700 whitespace-nowrap">📍</span>
-          <input type="text" id="commonLocationInput" placeholder="現在地（町名まで）を取得中...（店名等も入力可）" class="flex-1 min-w-0 bg-white border border-stone-300 rounded-lg px-2.5 py-1.5 text-xs sm:text-sm focus:outline-none focus:border-[#722f37]" />
-        </div>
-        <div class="flex items-center gap-1.5 shrink-0">
-          <button type="button" id="btnGetLocation" class="text-xs bg-white hover:bg-stone-50 text-stone-700 px-2.5 py-1.5 rounded-lg font-semibold border border-stone-300">
-            🔄 現在地取得
-          </button>
-          <a id="mapLink" href="#" target="_blank" rel="noopener noreferrer" class="hidden text-xs bg-blue-600 hover:bg-blue-700 text-white px-2.5 py-1.5 rounded-lg font-semibold shadow-sm">
-            🗺 Googleマップ
-          </a>
-        </div>
-      </div>
-      <div id="geoStatus" class="text-[11px] text-stone-500 hidden"></div>
-    </div>
-
-    <!-- 現在選択中ボトルの表示バー -->
-    <div class="flex flex-wrap items-center justify-between gap-2 bg-[#722f37]/10 border border-[#722f37]/20 px-3.5 py-2 rounded-xl text-xs">
-      <div class="flex flex-wrap items-center gap-2 font-bold text-[#722f37]">
-        <span id="currentBottleBadge">現在入力中：ボトル #1</span>
-        <span id="editModeBadge" class="hidden bg-amber-600 text-white px-2 py-0.5 rounded-full text-[10px]">✏️ 編集モード（上書き更新）</span>
-        <span id="savedBadge" class="hidden bg-emerald-600 text-white px-2 py-0.5 rounded-full text-[10px]">Notion保存済</span>
-      </div>
-      <div class="flex items-center gap-3">
-        <a id="currentNotionLink" href="#" target="_blank" class="hidden text-blue-700 underline font-semibold">Notionを開く</a>
-        <button type="button" id="btnDeleteBottle" class="hidden text-red-700 hover:underline font-semibold">🗑 このボトルを削除</button>
-      </div>
-    </div>
-
-    <!-- SECTION 1: APPEARANCE -->
-    <section id="sec-appearance" class="tasting-section space-y-4">
-      <div class="flex items-center gap-2 border-l-4 border-[#722f37] pl-3">
-        <h2 class="text-base font-bold text-[#722f37]">1. Appearance（外観）</h2>
-      </div>
-      <div class="bg-white p-4 rounded-xl shadow-sm border border-stone-200 space-y-2.5">
-        <div class="flex flex-wrap justify-between items-center gap-1">
-          <h3 class="font-bold text-sm text-stone-700">ワインのタイプ</h3>
-          <span class="text-[11px] text-stone-500">※色・品種・国名の選択肢が自動で絞られます</span>
-        </div>
-        <div id="wineTypeChips" class="flex flex-wrap gap-2"></div>
-      </div>
-      <div id="appearanceContainer" class="space-y-3.5"></div>
-      <div id="colorContainer" class="bg-white p-4 rounded-xl shadow-sm border border-stone-200 space-y-4"></div>
-    </section>
-
-    <!-- SECTION 2: NOSE -->
-    <section id="sec-aroma" class="tasting-section space-y-3">
-      <div class="flex items-center gap-2 border-l-4 border-[#722f37] pl-3">
-        <h2 class="text-base font-bold text-[#722f37]">2. Nose（香り - WSET Level 4 Lexicon）</h2>
-      </div>
-      <div id="aromaContainer" class="space-y-2.5"></div>
-      <div class="bg-white p-4 rounded-xl shadow-sm border border-stone-200 space-y-1.5">
-        <label class="block text-xs font-bold text-stone-700">Aroma notes（自由記述・その他の香り）</label>
-        <input type="text" data-field="aromaNotes" placeholder="例: crushed gravel, white pepper, ripe dark cherry..." class="w-full border border-stone-300 rounded-lg px-3 py-2 text-sm focus:outline-none focus:border-[#722f37]" />
-      </div>
-    </section>
-
-    <!-- SECTION 3: PALATE & CONCLUSIONS -->
-    <section id="sec-palate" class="tasting-section space-y-3.5">
-      <div class="flex items-center gap-2 border-l-4 border-[#722f37] pl-3">
-        <h2 class="text-base font-bold text-[#722f37]">3. Palate & Conclusions（味わい・品質評価）</h2>
-      </div>
-      <div id="palateContainer" class="space-y-3.5"></div>
-      <div id="conclusionsContainer" class="space-y-3.5"></div>
-    </section>
-
-    <!-- SECTION 4: BLIND GUESS -->
-    <section id="sec-guess" class="tasting-section space-y-3.5">
-      <div class="flex items-center justify-between border-l-4 border-[#722f37] pl-3">
-        <h2 class="text-base font-bold text-[#722f37]">4. ブラインド予想（Identification）</h2>
-        <span id="guessTypeHint" class="text-xs bg-stone-200/80 text-stone-700 px-2.5 py-0.5 rounded-full font-semibold"></span>
-      </div>
-      <div class="bg-white p-4 sm:p-5 rounded-xl shadow-sm border border-stone-200 space-y-4">
-        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
-          <div>
-            <label class="block text-xs font-bold text-gray-600 mb-1">予想：品種</label>
-            <select id="guessVarietySelect" class="w-full border border-stone-300 rounded-lg px-3 py-2 text-sm bg-white focus:outline-none focus:border-[#722f37]"></select>
-            <input type="text" id="guessVarietyCustom" placeholder="品種名を入力" class="hidden mt-1.5 w-full border border-stone-300 rounded-lg px-3 py-2 text-sm focus:outline-none focus:border-[#722f37]" />
-          </div>
-          <div>
-            <label class="block text-xs font-bold text-gray-600 mb-1">予想：国名</label>
-            <select id="guessCountrySelect" class="w-full border border-stone-300 rounded-lg px-3 py-2 text-sm bg-white focus:outline-none focus:border-[#722f37]"></select>
-            <input type="text" id="guessCountryCustom" placeholder="国名を入力" class="hidden mt-1.5 w-full border border-stone-300 rounded-lg px-3 py-2 text-sm focus:outline-none focus:border-[#722f37]" />
-          </div>
-          <div>
-            <label class="block text-xs font-bold text-gray-600 mb-1">予想：地域（産地）</label>
-            <select id="guessRegionSelect" class="w-full border border-stone-300 rounded-lg px-3 py-2 text-sm bg-white focus:outline-none focus:border-[#722f37]"></select>
-            <input type="text" id="guessRegionCustom" placeholder="地域・アペラシオンを入力" class="hidden mt-1.5 w-full border border-stone-300 rounded-lg px-3 py-2 text-sm focus:outline-none focus:border-[#722f37]" />
-          </div>
-          <div>
-            <label class="block text-xs font-bold text-gray-600 mb-1">予想：アルコール度数（%）</label>
-            <select id="guessAbvSelect" class="w-full border border-stone-300 rounded-lg px-3 py-2 text-sm bg-white focus:outline-none focus:border-[#722f37]"></select>
-          </div>
-          <div>
-            <label class="block text-xs font-bold text-gray-600 mb-1">予想：ヴィンテージ（年）</label>
-            <select id="guessVintageSelect" class="w-full border border-stone-300 rounded-lg px-3 py-2 text-sm bg-white focus:outline-none focus:border-[#722f37]"></select>
-            <input type="number" min="0" inputmode="numeric" data-nonneg="true" id="guessVintageCustom" placeholder="西暦を入力（例: 1995）" class="hidden mt-1.5 w-full border border-stone-300 rounded-lg px-3 py-2 text-sm focus:outline-none focus:border-[#722f37]" />
-          </div>
-          <div>
-            <label class="block text-xs font-bold text-gray-600 mb-1">予想：価格帯（円）</label>
-            <input type="number" min="0" inputmode="numeric" data-nonneg="true" data-field="guess.price" placeholder="例: 4000" class="w-full border border-stone-300 rounded-lg px-3 py-2 text-sm focus:outline-none focus:border-[#722f37]" />
-          </div>
-        </div>
-        <div>
-          <label class="block text-xs font-bold text-gray-600 mb-1">予想の根拠・醸造法推測（Method of production / Reasons）</label>
-          <textarea rows="3" data-field="guess.memo" placeholder="例: High acidity, med+ fine-grained tannin, sour cherry + dried herbs + oak..." class="w-full border border-stone-300 rounded-lg px-3 py-2 text-sm focus:outline-none focus:border-[#722f37]"></textarea>
-        </div>
-      </div>
-    </section>
-
-    <!-- SECTION 5: REVEAL & SAVE -->
-    <section id="sec-reveal" class="tasting-section space-y-4">
-      <div class="flex items-center justify-between border-l-4 border-[#722f37] pl-3">
-        <h2 class="text-base font-bold text-[#722f37]">5. 答え合わせ ＆ 保存</h2>
-        <span id="infoTypeHint" class="text-xs bg-stone-200/80 text-stone-700 px-2.5 py-0.5 rounded-full font-semibold"></span>
       </div>
 
-      <!-- ① 全ボトル集合写真 -->
-      <div class="bg-indigo-50/80 p-4 rounded-xl shadow-sm border border-indigo-200 space-y-3">
-        <div>
-          <h3 class="font-bold text-sm text-indigo-950">📸 全ボトル集合写真（表・裏 各最大3枚／ズーム撮影も追加可）</h3>
-          <p class="text-[11px] text-indigo-900/80 mt-0.5">
-            同じボトルのズーム写真や裏ラベルはAIが自動統合し、テクニカルデータから分かった度数・輸入元等も答え欄に自動入力します（AI設定：<span id="aiConfigBadge" class="font-bold"></span>）。
-          </p>
-        </div>
-        <div class="flex flex-wrap items-center gap-2 text-xs">
-          <span class="font-bold text-indigo-950">並び順：</span>
-          <label class="inline-flex items-center gap-1 bg-white px-2.5 py-1 rounded-lg border border-indigo-200 cursor-pointer">
-            <input type="radio" name="lineupOrder" value="left_to_right" checked />
-            <span>左 → 右</span>
-          </label>
-          <label class="inline-flex items-center gap-1 bg-white px-2.5 py-1 rounded-lg border border-indigo-200 cursor-pointer">
-            <input type="radio" name="lineupOrder" value="right_to_left" />
-            <span>右 → 左</span>
-          </label>
-        </div>
-        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
-          <div class="bg-white rounded-xl border border-indigo-200 p-3 space-y-2">
-            <div class="flex items-center justify-between">
-              <span class="text-xs font-bold text-indigo-900">表ラベル（<span id="groupFrontCount">0</span>/3枚）</span>
-              <label id="groupFrontAddLbl" class="cursor-pointer bg-indigo-50 hover:bg-indigo-100 text-indigo-900 border border-indigo-300 px-2.5 py-1 rounded-lg text-xs font-bold">
-                ＋ 追加
-                <input type="file" id="groupFrontInput" accept="image/*" multiple class="hidden" />
-              </label>
-            </div>
-            <div id="groupFrontPreview" class="flex flex-wrap gap-2"></div>
-          </div>
-          <div class="bg-white rounded-xl border border-indigo-200 p-3 space-y-2">
-            <div class="flex items-center justify-between">
-              <span class="text-xs font-bold text-indigo-900">裏ラベル・輸入元（<span id="groupBackCount">0</span>/3枚）</span>
-              <label id="groupBackAddLbl" class="cursor-pointer bg-indigo-50 hover:bg-indigo-100 text-indigo-900 border border-indigo-300 px-2.5 py-1 rounded-lg text-xs font-bold">
-                ＋ 追加
-                <input type="file" id="groupBackInput" accept="image/*" multiple class="hidden" />
-              </label>
-            </div>
-            <div id="groupBackPreview" class="flex flex-wrap gap-2"></div>
-          </div>
-        </div>
-        <button type="button" id="btnAnalyzeGroupPhoto" class="hidden w-full bg-indigo-600 hover:bg-indigo-700 text-white px-3 py-2.5 rounded-lg text-xs font-bold shadow-sm transition">
-          ✨ 集合写真から全ボトル一括AI読取 ＆ 定量テクニカルデータ取得
-        </button>
-        <div id="groupAnalyzeStatus" class="hidden text-xs font-medium text-indigo-950 bg-white/85 p-3 rounded-lg border border-indigo-200 space-y-1"></div>
-      </div>
-
-      <!-- ② 個別ボトルのラベル写真 -->
-      <div class="bg-amber-50/70 p-4 rounded-xl shadow-sm border border-amber-200 space-y-3">
-        <div>
-          <h3 class="font-bold text-sm text-[#722f37]">📷 このボトル単体のラベル写真（表・裏 各最大3枚）</h3>
-          <p class="text-[11px] text-stone-600 mt-0.5">
-            ズーム写真や裏面のインポーターシールもそれぞれ3枚まで追加できます（写真はタップで拡大）。
-          </p>
-        </div>
-        <div id="existingPhotosWrap" class="hidden bg-white p-2.5 rounded-lg border border-stone-200 space-y-1.5">
-          <div class="text-[11px] font-bold text-stone-600">📎 保存済みの写真（タップで拡大／新しく撮り直さなければそのまま維持されます）</div>
-          <div id="existingPhotosList" class="flex flex-wrap gap-2"></div>
-        </div>
-        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
-          <div class="bg-white rounded-xl border border-amber-200 p-3 space-y-2">
-            <div class="flex items-center justify-between">
-              <span class="text-xs font-bold text-[#722f37]">表ラベル（<span id="singleFrontCount">0</span>/3枚）</span>
-              <label id="singleFrontAddLbl" class="cursor-pointer bg-amber-50 hover:bg-amber-100 text-[#722f37] border border-amber-300 px-2.5 py-1 rounded-lg text-xs font-bold">
-                ＋ 追加
-                <input type="file" id="singleFrontInput" accept="image/*" multiple class="hidden" />
-              </label>
-            </div>
-            <div id="singleFrontPreview" class="flex flex-wrap gap-2"></div>
-          </div>
-          <div class="bg-white rounded-xl border border-amber-200 p-3 space-y-2">
-            <div class="flex items-center justify-between">
-              <span class="text-xs font-bold text-[#722f37]">裏ラベル・輸入元（<span id="singleBackCount">0</span>/3枚）</span>
-              <label id="singleBackAddLbl" class="cursor-pointer bg-amber-50 hover:bg-amber-100 text-[#722f37] border border-amber-300 px-2.5 py-1 rounded-lg text-xs font-bold">
-                ＋ 追加
-                <input type="file" id="singleBackInput" accept="image/*" multiple class="hidden" />
-              </label>
-            </div>
-            <div id="singleBackPreview" class="flex flex-wrap gap-2"></div>
-          </div>
-        </div>
-        <button type="button" id="btnAnalyzePhoto" class="hidden w-full bg-amber-600 hover:bg-amber-700 text-white px-3 py-2.5 rounded-lg text-xs font-bold shadow-sm transition">
-          ✨ このボトルの写真からAI自動入力 ＆ 定量テクニカルデータ取得
-        </button>
-        <div id="aiAnalyzeStatus" class="hidden text-xs font-semibold text-amber-900"></div>
-      </div>
-
-      <!-- ③ 答え合わせフォーム -->
-      <div class="bg-white p-4 sm:p-5 rounded-xl shadow-sm border border-stone-200 space-y-4">
-        <div>
-          <label class="block text-xs font-bold text-gray-600 mb-1">ワイン名（写真のみの場合は空欄のままでAI自動入力）</label>
-          <input type="text" data-field="info.wineName" placeholder="ボトルの銘柄（写真がある場合は空欄でOK）" class="w-full border border-stone-300 rounded-lg px-3 py-2 text-sm focus:outline-none focus:border-[#722f37]" />
-        </div>
-        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
-          <div>
-            <label class="block text-xs font-bold text-gray-600 mb-1">品種</label>
-            <select id="infoVarietySelect" class="w-full border border-stone-300 rounded-lg px-3 py-2 text-sm bg-white focus:outline-none focus:border-[#722f37]"></select>
-            <input type="text" id="infoVarietyCustom" placeholder="品種名・ブレンド比率を入力" class="hidden mt-1.5 w-full border border-stone-300 rounded-lg px-3 py-2 text-sm focus:outline-none focus:border-[#722f37]" />
-          </div>
-          <div>
-            <label class="block text-xs font-bold text-gray-600 mb-1">国名</label>
-            <select id="infoCountrySelect" class="w-full border border-stone-300 rounded-lg px-3 py-2 text-sm bg-white focus:outline-none focus:border-[#722f37]"></select>
-            <input type="text" id="infoCountryCustom" placeholder="国名を入力" class="hidden mt-1.5 w-full border border-stone-300 rounded-lg px-3 py-2 text-sm focus:outline-none focus:border-[#722f37]" />
-          </div>
-          <div>
-            <label class="block text-xs font-bold text-gray-600 mb-1">地域（産地）</label>
-            <select id="infoRegionSelect" class="w-full border border-stone-300 rounded-lg px-3 py-2 text-sm bg-white focus:outline-none focus:border-[#722f37]"></select>
-            <input type="text" id="infoRegionCustom" placeholder="地域・アペラシオンを入力" class="hidden mt-1.5 w-full border border-stone-300 rounded-lg px-3 py-2 text-sm focus:outline-none focus:border-[#722f37]" />
-          </div>
-          <div>
-            <label class="block text-xs font-bold text-gray-600 mb-1">アルコール度数（%）</label>
-            <select id="infoAbvSelect" class="w-full border border-stone-300 rounded-lg px-3 py-2 text-sm bg-white focus:outline-none focus:border-[#722f37]"></select>
-          </div>
-        </div>
-        <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
-          <div>
-            <label class="block text-xs font-bold text-gray-600 mb-1">年（ヴィンテージ）</label>
-            <select id="infoVintageSelect" class="w-full border border-stone-300 rounded-lg px-3 py-2 text-sm bg-white focus:outline-none focus:border-[#722f37]"></select>
-            <input type="number" min="0" inputmode="numeric" data-nonneg="true" id="infoVintageCustom" placeholder="西暦を入力（例: 1995）" class="hidden mt-1.5 w-full border border-stone-300 rounded-lg px-3 py-2 text-sm focus:outline-none focus:border-[#722f37]" />
-          </div>
-          <div>
-            <label class="block text-xs font-bold text-gray-600 mb-1">価格（円）</label>
-            <input type="number" min="0" inputmode="numeric" data-nonneg="true" data-field="info.price" placeholder="5500" class="w-full border border-stone-300 rounded-lg px-3 py-2 text-sm" />
-          </div>
-          <div>
-            <label class="block text-xs font-bold text-gray-600 mb-1">輸入元（インポーター）</label>
-            <input type="text" data-field="info.importer" placeholder="裏ラベル・テクニカルから自動入力可" class="w-full border border-stone-300 rounded-lg px-3 py-2 text-sm" />
-          </div>
-        </div>
-        <div class="space-y-1.5">
-          <div class="flex items-center justify-between gap-2">
-            <label class="block text-xs font-bold text-[#722f37]">🔬 テクニカルデータ（定量情報まとめ → Notion格納）</label>
-            <button type="button" id="btnFetchTechOne" class="text-[11px] bg-stone-100 hover:bg-stone-200 text-stone-700 border border-stone-300 px-2.5 py-1 rounded-lg font-bold">
-              🔍 この1本だけAI調査
+      <!-- #1〜#20 ボトル切替バー ＋ 共通テイスティング日 -->
+      <div class="bg-[#5a232a] border-t border-white/10">
+        <div class="max-w-3xl mx-auto px-3 sm:px-4 py-1.5 flex flex-wrap items-center justify-between gap-2">
+          <div class="flex items-center gap-1.5 overflow-x-auto no-scrollbar py-0.5 flex-1 min-w-0">
+            <div id="bottleTabs" class="flex items-center gap-1.5"></div>
+            <button type="button" id="btnAddBottle" class="bottle-tab border-dashed border-white/40 hover:bg-white/20 shrink-0">
+              ＋ 追加
             </button>
           </div>
-          <textarea rows="7" data-field="info.technicalData" placeholder="ブレンド比率・発酵容器（樽/ステンレス・比率）・樽材/新樽比率/樽熟成期間・瓶熟成期間・酸度/残糖/pH・畑/土壌などをAIが自動調査してまとめます" class="w-full border border-stone-300 rounded-lg px-3 py-2 text-xs sm:text-sm leading-relaxed focus:outline-none focus:border-[#722f37]"></textarea>
+          <div class="flex items-center gap-1.5 bg-white/10 px-2 py-1 rounded-lg shrink-0">
+            <span class="text-xs text-white/80">📅</span>
+            <input type="date" id="commonDateInput" class="bg-transparent text-white text-xs font-semibold focus:outline-none [color-scheme:dark]" />
+          </div>
         </div>
-        <div>
-          <label class="block text-xs font-bold text-gray-600 mb-1">コメント・答え合わせ振り返り</label>
-          <textarea rows="3" data-field="info.comment" placeholder="答え合わせの感想、時間経過、料理との相性など" class="w-full border border-stone-300 rounded-lg px-3 py-2 text-sm"></textarea>
+      </div>
+
+      <!-- セクション移動ナビゲーション -->
+      <nav class="bg-white text-gray-500 border-b border-gray-200 overflow-x-auto no-scrollbar">
+        <div class="max-w-3xl mx-auto flex text-xs sm:text-sm whitespace-nowrap">
+          <button type="button" class="nav-btn active flex-1 py-2.5 px-1.5 text-center" data-target="sec-appearance">1.外観</button>
+          <button type="button" class="nav-btn flex-1 py-2.5 px-1.5 text-center" data-target="sec-aroma">2.香り</button>
+          <button type="button" class="nav-btn flex-1 py-2.5 px-1.5 text-center" data-target="sec-palate">3.味わい</button>
+          <button type="button" class="nav-btn flex-1 py-2.5 px-1.5 text-center" data-target="sec-guess">4.予想</button>
+          <button type="button" class="nav-btn flex-1 py-2.5 px-1.5 text-center" data-target="sec-reveal">5.答え合わせ</button>
+        </div>
+      </nav>
+    </header>
+
+    <main class="max-w-3xl mx-auto px-3 sm:px-4 py-4 space-y-6">
+
+      <!-- 全ボトル共通エリア -->
+      <div class="bg-stone-100/90 p-3.5 rounded-xl border border-stone-300 space-y-2">
+        <div class="flex items-center justify-between">
+          <span class="text-xs font-bold text-stone-600 tracking-wide">🌐 全ボトル共通（場所・地図）</span>
+        </div>
+        <div class="flex flex-col sm:flex-row sm:items-center gap-2">
+          <div class="flex items-center gap-1.5 flex-1">
+            <span class="text-xs font-bold text-stone-700 whitespace-nowrap">📍</span>
+            <input type="text" id="commonLocationInput" autocomplete="off" placeholder="現在地（町名まで）を取得中...（店名等も入力可）" class="flex-1 min-w-0 bg-white border border-stone-300 rounded-lg px-2.5 py-1.5 text-sm focus:outline-none focus:border-[#722f37]" />
+          </div>
+          <div class="flex items-center gap-1.5 shrink-0">
+            <button type="button" id="btnGetLocation" class="text-xs bg-white hover:bg-stone-50 text-stone-700 px-2.5 py-1.5 rounded-lg font-semibold border border-stone-300">
+              🔄 現在地取得
+            </button>
+            <a id="mapLink" href="#" target="_blank" rel="noopener noreferrer" class="hidden text-xs bg-blue-600 hover:bg-blue-700 text-white px-2.5 py-1.5 rounded-lg font-semibold shadow-sm">
+              🗺 Googleマップ
+            </a>
+          </div>
+        </div>
+        <div id="geoStatus" class="text-xs text-stone-500 hidden"></div>
+      </div>
+
+      <!-- 現在選択中ボトルの表示バー -->
+      <div class="flex flex-wrap items-center justify-between gap-2 bg-[#722f37]/10 border border-[#722f37]/20 px-3.5 py-2 rounded-xl text-xs">
+        <div class="flex flex-wrap items-center gap-2 font-bold text-[#722f37]">
+          <span id="currentBottleBadge">現在入力中：ボトル #1</span>
+          <span id="editModeBadge" class="hidden bg-amber-600 text-white px-2 py-0.5 rounded-full text-[11px]">✏️ 編集モード（上書き更新）</span>
+          <span id="savedBadge" class="hidden bg-emerald-600 text-white px-2 py-0.5 rounded-full text-[11px]">Notion保存済</span>
+        </div>
+        <div class="flex items-center gap-3">
+          <a id="currentNotionLink" href="#" target="_blank" class="hidden text-blue-700 underline font-semibold">Notionを開く</a>
+          <button type="button" id="btnDeleteBottle" class="hidden text-red-700 hover:underline font-semibold">🗑 このボトルを削除</button>
         </div>
       </div>
 
-      <!-- 送信 ＆ 配布ページ作成ボタン -->
-      <div class="space-y-2.5 pt-1">
-        <button type="button" id="btnSubmitOne" class="w-full bg-[#722f37] hover:bg-[#5c252c] text-white font-bold py-3.5 rounded-xl shadow-md transition">
-          ☁️ ボトル #1 を保存（Drive & Notion）
-        </button>
-        <button type="button" id="btnSubmitAll" class="w-full bg-stone-800 hover:bg-stone-900 text-white font-bold py-3.5 rounded-xl shadow-md transition text-sm">
-          ☁️ 未保存の全ボトルを一括保存（AI解析・テクニカル調査・Drive・Notion）
-        </button>
-        <button type="button" id="btnPublishShare" class="w-full bg-emerald-700 hover:bg-emerald-800 text-white font-bold py-3 rounded-xl shadow-md transition text-sm">
-          📤 参加者配布用の参照ページを作成・上書き更新（GitHub Pages）
-        </button>
-        <div id="shareResultBox" class="hidden p-4 rounded-xl bg-emerald-50 border border-emerald-200 text-xs sm:text-sm space-y-2"></div>
-        <button type="button" id="btnDownloadJson" class="w-full bg-white hover:bg-stone-100 text-stone-700 border border-stone-300 font-semibold py-2.5 rounded-xl text-sm">
-          💾 全ボトルのJSONをダウンロード（ローカルバックアップ）
-        </button>
-      </div>
-      <div id="statusMsg" class="hidden p-4 rounded-xl text-sm font-medium space-y-2"></div>
-    </section>
-
-    <!-- 一番下：グラス写真 -->
-    <section id="sec-glasses" class="bg-white p-4 rounded-xl shadow-sm border border-stone-200 space-y-3">
-      <div class="flex flex-wrap items-center justify-between gap-2">
-        <div>
-          <h2 class="font-bold text-sm text-stone-700">🥂 グラス写真（おまけ・最大12枚／日別フォルダ保存）</h2>
-          <p class="text-[11px] text-stone-500">記録用として Googleドライブの日別フォルダ（YYYY-MM-DD_glasses）に保存します（タップで拡大／配布ページには載りません）。</p>
+      <!-- SECTION 1: APPEARANCE -->
+      <section id="sec-appearance" class="tasting-section space-y-4">
+        <div class="flex items-center gap-2 border-l-4 border-[#722f37] pl-3">
+          <h2 class="text-base font-bold text-[#722f37]">1. Appearance（外観）</h2>
         </div>
-        <span class="text-xs font-bold text-stone-600"><span id="glassCount">0</span> / 12 枚</span>
-      </div>
-      <div class="flex flex-wrap items-center gap-2">
-        <label id="glassAddLbl" class="cursor-pointer inline-flex items-center gap-1.5 bg-stone-100 hover:bg-stone-200 text-stone-800 border border-stone-300 px-3 py-2 rounded-lg text-xs font-bold">
-          <span>📷 グラス写真を追加（複数選択可）</span>
-          <input type="file" id="glassPhotoInput" accept="image/*" multiple class="hidden" />
-        </label>
-        <button type="button" id="btnSaveGlassPhotos" class="hidden inline-flex items-center gap-1.5 bg-stone-700 hover:bg-stone-800 text-white px-3 py-2 rounded-lg text-xs font-bold">
-          <span>☁️ グラス写真をDriveへ保存</span>
-        </button>
-      </div>
-      <div id="glassPhotoPreview" class="flex flex-wrap gap-2"></div>
-      <div id="glassStatusMsg" class="hidden text-xs font-semibold text-stone-700"></div>
-    </section>
+        <div class="bg-white p-4 rounded-xl shadow-sm border border-stone-200 space-y-2.5">
+          <div class="flex flex-wrap justify-between items-center gap-1">
+            <h3 class="font-bold text-sm text-stone-700">ワインのタイプ</h3>
+            <span class="text-xs text-stone-500">※色・品種・国名の選択肢が自動で絞られます</span>
+          </div>
+          <div id="wineTypeChips" class="flex flex-wrap gap-2"></div>
+        </div>
+        <div id="appearanceContainer" class="space-y-3.5"></div>
+        <div id="colorContainer" class="bg-white p-4 rounded-xl shadow-sm border border-stone-200 space-y-4"></div>
+      </section>
 
-  </main>
+      <!-- SECTION 2: NOSE -->
+      <section id="sec-aroma" class="tasting-section space-y-3">
+        <div class="flex items-center gap-2 border-l-4 border-[#722f37] pl-3">
+          <h2 class="text-base font-bold text-[#722f37]">2. Nose（香り - WSET Level 4 Lexicon）</h2>
+        </div>
+        <div id="aromaContainer" class="space-y-2.5"></div>
+        <div class="bg-white p-4 rounded-xl shadow-sm border border-stone-200 space-y-1.5">
+          <label class="block text-xs font-bold text-stone-700">Aroma notes（自由記述・その他の香り）</label>
+          <input type="text" data-field="aromaNotes" placeholder="例: crushed gravel, white pepper, ripe dark cherry..." class="w-full border border-stone-300 rounded-lg px-3 py-2 text-sm focus:outline-none focus:border-[#722f37]" />
+        </div>
+      </section>
 
-  <!-- 画像拡大モーダル（ライトボックス） -->
-  <div id="imageLightbox" class="hidden fixed inset-0 z-[60] bg-black/90 flex flex-col items-center justify-center p-3">
-    <div class="w-full max-w-4xl flex items-center justify-between text-white pb-2 px-1">
-      <span id="lightboxCaption" class="text-xs sm:text-sm font-semibold truncate"></span>
-      <button type="button" id="btnCloseLightbox" class="bg-white/20 hover:bg-white/35 text-white rounded-full w-9 h-9 text-lg font-bold flex items-center justify-center shrink-0">×</button>
+      <!-- SECTION 3: PALATE & CONCLUSIONS -->
+      <section id="sec-palate" class="tasting-section space-y-3.5">
+        <div class="flex items-center gap-2 border-l-4 border-[#722f37] pl-3">
+          <h2 class="text-base font-bold text-[#722f37]">3. Palate & Conclusions（味わい・品質評価）</h2>
+        </div>
+        <div id="palateContainer" class="space-y-3.5"></div>
+        <div id="conclusionsContainer" class="space-y-3.5"></div>
+      </section>
+
+      <!-- SECTION 4: BLIND GUESS -->
+      <section id="sec-guess" class="tasting-section space-y-3.5">
+        <div class="flex flex-wrap items-center justify-between gap-2 border-l-4 border-[#722f37] pl-3">
+          <h2 class="text-base font-bold text-[#722f37]">4. ブラインド予想（Identification）</h2>
+          <div class="flex items-center gap-1.5">
+            <button type="button" id="btnShowSelectedTerms" class="text-xs bg-[#722f37] hover:bg-[#5c252c] text-white font-bold px-2.5 py-1 rounded-lg shadow-sm">
+              📋 1〜3選択用語
+            </button>
+            <span id="guessTypeHint" class="text-xs bg-stone-200/80 text-stone-700 px-2.5 py-0.5 rounded-full font-semibold"></span>
+          </div>
+        </div>
+
+        <!-- メモ写真からブラインド予想一括取り込み（最大3枚・最大20本） -->
+        <details class="bg-purple-50/70 rounded-xl shadow-sm border border-purple-200 overflow-hidden">
+          <summary class="px-4 py-3 font-bold text-sm text-purple-950 cursor-pointer flex items-center justify-between">
+            <span>📷 写真のテキストから予想を一括取り込み（最大20本）</span>
+            <span class="text-xs text-purple-700">開く</span>
+          </summary>
+          <div class="p-4 pt-1 space-y-3 border-t border-purple-200/70">
+            <p class="text-xs text-purple-900/80">手書きメモや紙のリストの写真（最大3枚）から、複数本の予想（品種・国・地域・ヴィンテージ・度数・価格帯・根拠メモ）を一括読み取りして反映します。</p>
+            <div class="bg-white rounded-xl border border-purple-200 p-3 space-y-2">
+              <div class="flex items-center justify-between">
+                <span class="text-xs font-bold text-purple-900">メモ写真（<span id="guessPhotoCount">0</span>/3枚）</span>
+                <label id="guessPhotoAddLbl" class="cursor-pointer bg-purple-50 hover:bg-purple-100 text-purple-900 border border-purple-300 px-2.5 py-1 rounded-lg text-xs font-bold">
+                  ＋ 追加
+                  <input type="file" id="guessPhotoInput" accept="image/*" multiple class="hidden" />
+                </label>
+              </div>
+              <div id="guessPhotoPreview" class="flex flex-wrap gap-2"></div>
+            </div>
+            <button type="button" id="btnAnalyzeGuessPhotos" class="hidden w-full bg-purple-700 hover:bg-purple-800 text-white px-3 py-2.5 rounded-lg text-xs font-bold shadow-sm transition">
+              ✨ 写真からブラインド予想を一括読み取り
+            </button>
+            <div id="guessAnalyzeStatus" class="hidden text-xs font-medium text-purple-950 bg-white/85 p-3 rounded-lg border border-purple-200 space-y-1"></div>
+          </div>
+        </details>
+
+        <div class="bg-white p-4 sm:p-5 rounded-xl shadow-sm border border-stone-200 space-y-4">
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+            <div>
+              <label class="block text-xs font-bold text-gray-600 mb-1">予想：品種</label>
+              <select id="guessVarietySelect" class="w-full border border-stone-300 rounded-lg px-3 py-2 text-sm bg-white focus:outline-none focus:border-[#722f37]"></select>
+              <input type="text" id="guessVarietyCustom" placeholder="品種名を入力" class="hidden mt-1.5 w-full border border-stone-300 rounded-lg px-3 py-2 text-sm focus:outline-none focus:border-[#722f37]" />
+            </div>
+            <div>
+              <label class="block text-xs font-bold text-gray-600 mb-1">予想：国名</label>
+              <select id="guessCountrySelect" class="w-full border border-stone-300 rounded-lg px-3 py-2 text-sm bg-white focus:outline-none focus:border-[#722f37]"></select>
+              <input type="text" id="guessCountryCustom" placeholder="国名を入力" class="hidden mt-1.5 w-full border border-stone-300 rounded-lg px-3 py-2 text-sm focus:outline-none focus:border-[#722f37]" />
+            </div>
+            <div>
+              <label class="block text-xs font-bold text-gray-600 mb-1">予想：地域（産地）</label>
+              <select id="guessRegionSelect" class="w-full border border-stone-300 rounded-lg px-3 py-2 text-sm bg-white focus:outline-none focus:border-[#722f37]"></select>
+              <input type="text" id="guessRegionCustom" placeholder="地域・アペラシオンを入力" class="hidden mt-1.5 w-full border border-stone-300 rounded-lg px-3 py-2 text-sm focus:outline-none focus:border-[#722f37]" />
+            </div>
+            <div>
+              <label class="block text-xs font-bold text-gray-600 mb-1">予想：アルコール度数（%）</label>
+              <select id="guessAbvSelect" class="w-full border border-stone-300 rounded-lg px-3 py-2 text-sm bg-white focus:outline-none focus:border-[#722f37]"></select>
+            </div>
+            <div>
+              <label class="block text-xs font-bold text-gray-600 mb-1">予想：ヴィンテージ（年）</label>
+              <select id="guessVintageSelect" class="w-full border border-stone-300 rounded-lg px-3 py-2 text-sm bg-white focus:outline-none focus:border-[#722f37]"></select>
+              <input type="number" min="0" inputmode="numeric" data-nonneg="true" id="guessVintageCustom" placeholder="西暦を入力（例: 1995）" class="hidden mt-1.5 w-full border border-stone-300 rounded-lg px-3 py-2 text-sm focus:outline-none focus:border-[#722f37]" />
+            </div>
+            <div>
+              <label class="block text-xs font-bold text-gray-600 mb-1">予想：価格帯（円）</label>
+              <input type="number" min="0" inputmode="numeric" data-nonneg="true" data-field="guess.price" placeholder="例: 4000" class="w-full border border-stone-300 rounded-lg px-3 py-2 text-sm focus:outline-none focus:border-[#722f37]" />
+            </div>
+          </div>
+          <div>
+            <label class="block text-xs font-bold text-gray-600 mb-1">予想の根拠・醸造法推測（Method of production / Reasons）</label>
+            <textarea rows="3" data-field="guess.memo" placeholder="例: High acidity, med+ fine-grained tannin, sour cherry + dried herbs + oak..." class="w-full border border-stone-300 rounded-lg px-3 py-2 text-sm focus:outline-none focus:border-[#722f37]"></textarea>
+          </div>
+        </div>
+      </section>
+
+      <!-- SECTION 5: REVEAL & SAVE -->
+      <section id="sec-reveal" class="tasting-section space-y-4">
+        <div class="flex items-center justify-between border-l-4 border-[#722f37] pl-3">
+          <h2 class="text-base font-bold text-[#722f37]">5. 答え合わせ ＆ 保存</h2>
+          <span id="infoTypeHint" class="text-xs bg-stone-200/80 text-stone-700 px-2.5 py-0.5 rounded-full font-semibold"></span>
+        </div>
+
+        <!-- ① 全ボトル写真 -->
+        <div class="bg-indigo-50/80 p-4 rounded-xl shadow-sm border border-indigo-200 space-y-3">
+          <div>
+            <h3 class="font-bold text-sm text-indigo-950">📸 全ボトル写真（表・裏 各最大3枚／ズーム撮影も追加可）</h3>
+            <p class="text-xs text-indigo-900/80 mt-0.5">
+              1本ずつ切り出して単体ラベル写真にも自動表示し、テクニカルデータ・出典も取得します（AI設定：<span id="aiConfigBadge" class="font-bold"></span>）。
+            </p>
+          </div>
+
+          <div id="existingGroupPhotosWrap" class="hidden bg-white p-2.5 rounded-lg border border-indigo-200 space-y-1.5">
+            <div class="text-xs font-bold text-indigo-900">📎 保存済みの全ボトル写真（タップで拡大／×で削除）</div>
+            <div id="existingGroupPhotosList" class="flex flex-wrap gap-2"></div>
+          </div>
+
+          <div class="flex flex-wrap items-center gap-2 text-xs">
+            <span class="font-bold text-indigo-950">並び順：</span>
+            <label class="inline-flex items-center gap-1 bg-white px-2.5 py-1 rounded-lg border border-indigo-200 cursor-pointer">
+              <input type="radio" name="lineupOrder" value="left_to_right" checked />
+              <span>左 → 右</span>
+            </label>
+            <label class="inline-flex items-center gap-1 bg-white px-2.5 py-1 rounded-lg border border-indigo-200 cursor-pointer">
+              <input type="radio" name="lineupOrder" value="right_to_left" />
+              <span>右 → 左</span>
+            </label>
+          </div>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <div class="bg-white rounded-xl border border-indigo-200 p-3 space-y-2">
+              <div class="flex items-center justify-between">
+                <span class="text-xs font-bold text-indigo-900">表ラベル（<span id="groupFrontCount">0</span>/3枚）</span>
+                <label id="groupFrontAddLbl" class="cursor-pointer bg-indigo-50 hover:bg-indigo-100 text-indigo-900 border border-indigo-300 px-2.5 py-1 rounded-lg text-xs font-bold">
+                  ＋ 追加
+                  <input type="file" id="groupFrontInput" accept="image/*" multiple class="hidden" />
+                </label>
+              </div>
+              <div id="groupFrontPreview" class="flex flex-wrap gap-2"></div>
+            </div>
+            <div class="bg-white rounded-xl border border-indigo-200 p-3 space-y-2">
+              <div class="flex items-center justify-between">
+                <span class="text-xs font-bold text-indigo-900">裏ラベル・輸入元（<span id="groupBackCount">0</span>/3枚）</span>
+                <label id="groupBackAddLbl" class="cursor-pointer bg-indigo-50 hover:bg-indigo-100 text-indigo-900 border border-indigo-300 px-2.5 py-1 rounded-lg text-xs font-bold">
+                  ＋ 追加
+                  <input type="file" id="groupBackInput" accept="image/*" multiple class="hidden" />
+                </label>
+              </div>
+              <div id="groupBackPreview" class="flex flex-wrap gap-2"></div>
+            </div>
+          </div>
+          <button type="button" id="btnAnalyzeGroupPhoto" class="hidden w-full bg-indigo-600 hover:bg-indigo-700 text-white px-3 py-2.5 rounded-lg text-xs font-bold shadow-sm transition">
+            ✨ 全ボトル一括読み取り
+          </button>
+          <div id="groupAnalyzeStatus" class="hidden text-xs font-medium text-indigo-950 bg-white/85 p-3 rounded-lg border border-indigo-200 space-y-1"></div>
+        </div>
+
+        <!-- ② 個別ボトルのラベル写真 -->
+        <div class="bg-amber-50/70 p-4 rounded-xl shadow-sm border border-amber-200 space-y-3">
+          <div>
+            <h3 class="font-bold text-sm text-[#722f37]">📷 このボトル単体のラベル写真（表・裏 各最大3枚）</h3>
+            <p class="text-xs text-stone-600 mt-0.5">
+              タップで拡大・×ボタンで削除できます。全ボトル一括読み取り時は自動で1本ずつ切り出されます。
+            </p>
+          </div>
+          <div id="existingPhotosWrap" class="hidden bg-white p-2.5 rounded-lg border border-stone-200 space-y-1.5">
+            <div class="text-xs font-bold text-stone-600">📎 保存済みの写真（タップで拡大／×で削除）</div>
+            <div id="existingPhotosList" class="flex flex-wrap gap-2"></div>
+          </div>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <div class="bg-white rounded-xl border border-amber-200 p-3 space-y-2">
+              <div class="flex items-center justify-between">
+                <span class="text-xs font-bold text-[#722f37]">表ラベル（<span id="singleFrontCount">0</span>/3枚）</span>
+                <label id="singleFrontAddLbl" class="cursor-pointer bg-amber-50 hover:bg-amber-100 text-[#722f37] border border-amber-300 px-2.5 py-1 rounded-lg text-xs font-bold">
+                  ＋ 追加
+                  <input type="file" id="singleFrontInput" accept="image/*" multiple class="hidden" />
+                </label>
+              </div>
+              <div id="singleFrontPreview" class="flex flex-wrap gap-2"></div>
+            </div>
+            <div class="bg-white rounded-xl border border-amber-200 p-3 space-y-2">
+              <div class="flex items-center justify-between">
+                <span class="text-xs font-bold text-[#722f37]">裏ラベル・輸入元（<span id="singleBackCount">0</span>/3枚）</span>
+                <label id="singleBackAddLbl" class="cursor-pointer bg-amber-50 hover:bg-amber-100 text-[#722f37] border border-amber-300 px-2.5 py-1 rounded-lg text-xs font-bold">
+                  ＋ 追加
+                  <input type="file" id="singleBackInput" accept="image/*" multiple class="hidden" />
+                </label>
+              </div>
+              <div id="singleBackPreview" class="flex flex-wrap gap-2"></div>
+            </div>
+          </div>
+          <button type="button" id="btnAnalyzePhoto" class="hidden w-full bg-amber-600 hover:bg-amber-700 text-white px-3 py-2.5 rounded-lg text-xs font-bold shadow-sm transition">
+            ✨ このボトルの写真からAI自動入力 ＆ テクニカルデータ取得
+          </button>
+          <div id="aiAnalyzeStatus" class="hidden text-xs font-semibold text-amber-900"></div>
+        </div>
+
+        <!-- ③ 答え合わせフォーム -->
+        <div class="bg-white p-4 sm:p-5 rounded-xl shadow-sm border border-stone-200 space-y-4">
+          <div>
+            <label class="block text-xs font-bold text-gray-600 mb-1">ワイン名（写真のみの場合は空欄のままでAI自動入力）</label>
+            <input type="text" data-field="info.wineName" placeholder="ボトルの銘柄（写真がある場合は空欄でOK）" class="w-full border border-stone-300 rounded-lg px-3 py-2 text-sm focus:outline-none focus:border-[#722f37]" />
+          </div>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+            <div>
+              <label class="block text-xs font-bold text-gray-600 mb-1">品種</label>
+              <select id="infoVarietySelect" class="w-full border border-stone-300 rounded-lg px-3 py-2 text-sm bg-white focus:outline-none focus:border-[#722f37]"></select>
+              <input type="text" id="infoVarietyCustom" placeholder="品種名・ブレンド比率を入力" class="hidden mt-1.5 w-full border border-stone-300 rounded-lg px-3 py-2 text-sm focus:outline-none focus:border-[#722f37]" />
+            </div>
+            <div>
+              <label class="block text-xs font-bold text-gray-600 mb-1">国名</label>
+              <select id="infoCountrySelect" class="w-full border border-stone-300 rounded-lg px-3 py-2 text-sm bg-white focus:outline-none focus:border-[#722f37]"></select>
+              <input type="text" id="infoCountryCustom" placeholder="国名を入力" class="hidden mt-1.5 w-full border border-stone-300 rounded-lg px-3 py-2 text-sm focus:outline-none focus:border-[#722f37]" />
+            </div>
+            <div>
+              <label class="block text-xs font-bold text-gray-600 mb-1">地域（産地）</label>
+              <select id="infoRegionSelect" class="w-full border border-stone-300 rounded-lg px-3 py-2 text-sm bg-white focus:outline-none focus:border-[#722f37]"></select>
+              <input type="text" id="infoRegionCustom" placeholder="地域・アペラシオンを入力" class="hidden mt-1.5 w-full border border-stone-300 rounded-lg px-3 py-2 text-sm focus:outline-none focus:border-[#722f37]" />
+            </div>
+            <div>
+              <label class="block text-xs font-bold text-gray-600 mb-1">アルコール度数（%）</label>
+              <select id="infoAbvSelect" class="w-full border border-stone-300 rounded-lg px-3 py-2 text-sm bg-white focus:outline-none focus:border-[#722f37]"></select>
+            </div>
+          </div>
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+            <div>
+              <label class="block text-xs font-bold text-gray-600 mb-1">年（ヴィンテージ）</label>
+              <select id="infoVintageSelect" class="w-full border border-stone-300 rounded-lg px-3 py-2 text-sm bg-white focus:outline-none focus:border-[#722f37]"></select>
+              <input type="number" min="0" inputmode="numeric" data-nonneg="true" id="infoVintageCustom" placeholder="西暦を入力（例: 1995）" class="hidden mt-1.5 w-full border border-stone-300 rounded-lg px-3 py-2 text-sm focus:outline-none focus:border-[#722f37]" />
+            </div>
+            <div>
+              <label class="block text-xs font-bold text-gray-600 mb-1">価格（円）</label>
+              <input type="number" min="0" inputmode="numeric" data-nonneg="true" data-field="info.price" placeholder="5500" class="w-full border border-stone-300 rounded-lg px-3 py-2 text-sm" />
+            </div>
+            <div>
+              <label class="block text-xs font-bold text-gray-600 mb-1">輸入元（インポーター）</label>
+              <input type="text" data-field="info.importer" autocomplete="off" placeholder="裏ラベル・テクニカルから自動入力可" class="w-full border border-stone-300 rounded-lg px-3 py-2 text-sm" />
+            </div>
+          </div>
+          <div class="space-y-1.5">
+            <div class="flex items-center justify-between gap-2">
+              <label class="block text-xs font-bold text-[#722f37]">テクニカルデータ</label>
+              <button type="button" id="btnFetchTechOne" class="text-xs bg-stone-100 hover:bg-stone-200 text-stone-700 border border-stone-300 px-2.5 py-1 rounded-lg font-bold">
+                🔍 この1本だけAI調査
+              </button>
+            </div>
+            <textarea rows="10" data-field="info.technicalData" placeholder="ブレンド比率・発酵容器・樽材/新樽比率/樽熟成期間・瓶熟成期間・酸度/残糖/pH・畑/土壌などをAIが自動調査してまとめます（確認不可項目は省略）" class="w-full border border-stone-300 rounded-lg px-3 py-2 text-sm leading-relaxed focus:outline-none focus:border-[#722f37]"></textarea>
+            <div class="pt-1">
+              <label class="block text-xs font-bold text-stone-500 mb-1">🔗 出典リンク（参照ページに1件表示・空欄なら非表示）</label>
+              <input type="url" data-field="info.technicalSourceUrl" placeholder="https://..." class="w-full border border-stone-300 rounded-lg px-3 py-1.5 text-xs focus:outline-none focus:border-[#722f37]" />
+            </div>
+          </div>
+          <div>
+            <label class="block text-xs font-bold text-gray-600 mb-1">コメント・答え合わせ振り返り</label>
+            <textarea rows="3" data-field="info.comment" placeholder="答え合わせの感想、時間経過、料理との相性など" class="w-full border border-stone-300 rounded-lg px-3 py-2 text-sm"></textarea>
+          </div>
+        </div>
+
+        <!-- 送信 ＆ 配布ページ作成ボタン -->
+        <div class="space-y-2.5 pt-1">
+          <button type="button" id="btnSubmitOne" class="w-full bg-[#722f37] hover:bg-[#5c252c] text-white font-bold py-3.5 rounded-xl shadow-md transition">
+            ☁️ ボトル #1 を保存（Drive & Notion）
+          </button>
+          <button type="button" id="btnSubmitAll" class="w-full bg-stone-800 hover:bg-stone-900 text-white font-bold py-3.5 rounded-xl shadow-md transition text-sm">
+            ☁️ 未保存の全ボトルを一括保存（AI解析・テクニカル調査・Drive・Notion）
+          </button>
+          <button type="button" id="btnPublishShare" class="w-full bg-emerald-700 hover:bg-emerald-800 text-white font-bold py-3 rounded-xl shadow-md transition text-sm">
+            📤 参加者用参照ページ作成
+          </button>
+          <div id="shareResultBox" class="hidden p-4 rounded-xl bg-emerald-50 border border-emerald-200 text-xs sm:text-sm space-y-2"></div>
+          <button type="button" id="btnDownloadJson" class="w-full bg-white hover:bg-stone-100 text-stone-700 border border-stone-300 font-semibold py-2.5 rounded-xl text-sm">
+            💾 全ボトルのJSONをダウンロード
+          </button>
+        </div>
+        <div id="statusMsg" class="hidden p-4 rounded-xl text-sm font-medium space-y-2"></div>
+      </section>
+
+      <!-- 一番下：グラス写真 -->
+      <section id="sec-glasses" class="bg-white p-4 rounded-xl shadow-sm border border-stone-200 space-y-3">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <div>
+            <h2 class="font-bold text-sm text-stone-700">🥂 グラス写真（最大12枚）</h2>
+            <p class="text-xs text-stone-500">タップで拡大・×で削除できます（配布ページには載りません）。</p>
+          </div>
+          <span class="text-xs font-bold text-stone-600"><span id="glassCount">0</span> / 12 枚</span>
+        </div>
+        <div class="flex flex-wrap items-center gap-2">
+          <label id="glassAddLbl" class="cursor-pointer inline-flex items-center gap-1.5 bg-stone-100 hover:bg-stone-200 text-stone-800 border border-stone-300 px-3 py-2 rounded-lg text-xs font-bold">
+            <span>📷 グラス写真を追加（複数選択可）</span>
+            <input type="file" id="glassPhotoInput" accept="image/*" multiple class="hidden" />
+          </label>
+          <button type="button" id="btnSaveGlassPhotos" class="hidden inline-flex items-center gap-1.5 bg-stone-700 hover:bg-stone-800 text-white px-3 py-2 rounded-lg text-xs font-bold">
+            <span>☁️ グラス写真をDriveへ保存</span>
+          </button>
+        </div>
+        <div id="glassPhotoPreview" class="flex flex-wrap gap-2"></div>
+        <div id="glassStatusMsg" class="hidden text-xs font-semibold text-stone-700"></div>
+      </section>
+
+    </main>
+
+    <!-- 1〜3選択用語確認モーダル -->
+    <div id="termsModal" class="hidden fixed inset-0 z-50 bg-black/55 flex items-center justify-center p-3" style="padding-top:max(12px,env(safe-area-inset-top));padding-bottom:max(12px,env(safe-area-inset-bottom));">
+      <div class="bg-white rounded-2xl max-w-lg w-full max-h-[85dvh] flex flex-col shadow-xl overflow-hidden">
+        <div class="bg-[#722f37] text-white px-4 py-3 flex items-center justify-between shrink-0">
+          <h3 id="termsModalTitle" class="font-bold text-sm sm:text-base">📋 1〜3 選択済み用語まとめ</h3>
+          <button type="button" id="btnCloseTerms" class="text-white/90 hover:text-white text-xl font-bold px-2 leading-none">×</button>
+        </div>
+        <div id="termsModalBody" class="flex-1 min-h-0 overflow-y-auto overscroll-contain p-4 space-y-3 text-sm"></div>
+        <div class="px-4 py-2.5 bg-stone-50 border-t border-stone-200 flex justify-end shrink-0">
+          <button type="button" id="btnCloseTermsFooter" class="px-4 py-1.5 text-sm rounded-lg bg-[#722f37] text-white font-bold">閉じる</button>
+        </div>
+      </div>
     </div>
-    <img id="lightboxImg" src="" alt="拡大画像" class="max-w-[96vw] max-h-[84vh] object-contain rounded-lg shadow-2xl" />
-  </div>
 
-  <!-- 履歴モーダル -->
-  <div id="historyModal" class="hidden fixed inset-0 z-50 bg-black/55 flex items-center justify-center p-3 sm:p-4">
-    <div class="bg-white rounded-2xl max-w-lg w-full max-h-[85vh] flex flex-col shadow-xl overflow-hidden">
-      <div class="bg-[#722f37] text-white px-4 py-3 flex items-center justify-between">
-        <h3 class="font-bold text-sm sm:text-base">📂 登録済み履歴（同日一括読込・個別編集）</h3>
-        <button type="button" id="btnCloseHistory" class="text-white/80 hover:text-white text-lg font-bold px-2">×</button>
+    <!-- 画像拡大モーダル（ライトボックス） -->
+    <div id="imageLightbox" class="hidden fixed inset-0 z-[60] bg-black/90 flex flex-col items-center justify-center p-3">
+      <div class="w-full max-w-4xl flex items-center justify-between text-white pb-2 px-1">
+        <span id="lightboxCaption" class="text-xs sm:text-sm font-semibold truncate"></span>
+        <button type="button" id="btnCloseLightbox" class="bg-white/20 hover:bg-white/35 text-white rounded-full w-9 h-9 text-lg font-bold flex items-center justify-center shrink-0">×</button>
       </div>
-      <div class="p-3 border-b border-stone-200 flex gap-2 bg-stone-50">
-        <input type="text" id="historySearchInput" placeholder="日付（例: 2026-12-18）・ワイン名・国名・品種で検索..." class="flex-1 border border-stone-300 rounded-lg px-3 py-1.5 text-xs sm:text-sm bg-white focus:outline-none focus:border-[#722f37]" />
-        <button type="button" id="btnReloadHistory" class="text-xs bg-white hover:bg-stone-100 border border-stone-300 px-3 py-1.5 rounded-lg font-semibold">🔄 更新</button>
-      </div>
-      <div id="historyList" class="flex-1 overflow-y-auto p-3 space-y-3 text-sm">
-        <div class="text-center text-stone-500 py-8 text-xs">読み込み中...</div>
-      </div>
-      <div class="px-4 py-2.5 bg-stone-50 border-t border-stone-200 text-[11px] text-stone-500">
-        ※ 「この日の全N本を一括読込」を押すと、同じ日のワインが #1〜#N にまとめて読み込まれ、答え合わせを一括更新できます。
+      <img id="lightboxImg" src="" alt="拡大画像" class="max-w-[96vw] max-h-[84vh] object-contain rounded-lg shadow-2xl" />
+    </div>
+
+    <!-- 検索モーダル（iPhoneでも×ボタンが隠れない構造） -->
+    <div id="historyModal" class="hidden fixed inset-0 z-50 bg-black/55 flex items-center justify-center p-2.5 sm:p-4" style="padding-top:max(12px,env(safe-area-inset-top));padding-bottom:max(12px,env(safe-area-inset-bottom));">
+      <div class="bg-white rounded-2xl max-w-lg w-full h-[86dvh] max-h-[86dvh] flex flex-col shadow-xl overflow-hidden">
+        <div class="bg-[#722f37] text-white px-4 py-3 flex items-center justify-between shrink-0">
+          <h3 class="font-bold text-sm sm:text-base">🔍 検索</h3>
+          <button type="button" id="btnCloseHistory" class="bg-white/20 hover:bg-white/30 text-white rounded-full w-8 h-8 flex items-center justify-center text-lg font-bold shrink-0">×</button>
+        </div>
+        <div class="p-3 border-b border-stone-200 flex gap-2 bg-stone-50 shrink-0">
+          <div class="relative flex-1 min-w-0">
+            <input type="text" id="historySearchInput" name="wine_history_filter_no_autofill" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" placeholder="日付・ワイン名・国名・品種で検索..." class="w-full border border-stone-300 rounded-lg pl-3 pr-8 py-1.5 text-sm bg-white focus:outline-none focus:border-[#722f37]" />
+            <button type="button" id="btnClearHistorySearch" title="検索文字をクリア" class="hidden absolute right-2 top-1/2 -translate-y-1/2 w-6 h-6 rounded-full bg-stone-200 hover:bg-stone-300 text-stone-700 text-xs font-bold flex items-center justify-center">×</button>
+          </div>
+          <button type="button" id="btnReloadHistory" class="text-xs bg-white hover:bg-stone-100 border border-stone-300 px-2.5 py-1.5 rounded-lg font-semibold shrink-0">🔄 更新</button>
+        </div>
+        <div id="historyList" class="flex-1 min-h-0 overflow-y-auto overscroll-contain p-3 space-y-3 text-sm">
+          <div class="text-center text-stone-500 py-8 text-xs">読み込み中...</div>
+        </div>
+        <div class="px-4 py-2.5 bg-stone-50 border-t border-stone-200 flex justify-end shrink-0">
+          <button type="button" id="btnCloseHistoryFooter" class="px-4 py-1.5 text-sm rounded-lg bg-stone-200 hover:bg-stone-300 text-stone-800 font-bold">閉じる</button>
+        </div>
       </div>
     </div>
-  </div>
 
-  <!-- 設定モーダル -->
-  <div id="settingsModal" class="hidden fixed inset-0 z-50 bg-black/50 flex items-center justify-center p-4">
-    <div class="bg-white rounded-2xl max-w-md w-full p-5 space-y-4 shadow-xl">
-      <h3 class="font-bold text-base text-[#722f37]">⚙ 連携設定</h3>
-      <div class="space-y-1">
-        <label class="block text-xs font-bold text-stone-700">1. GAS WebアプリURL（Drive / Notion / 配布ページ用）</label>
-        <input type="url" id="gasUrlInput" placeholder="https://script.google.com/macros/s/xxxxx/exec" class="w-full border border-stone-300 rounded-lg px-3 py-2 text-sm" />
-      </div>
-      <div class="space-y-1">
-        <label class="block text-xs font-bold text-stone-700">2. Gemini APIキー（写真AI解析・テクニカル調査用）</label>
-        <input type="password" id="geminiKeyInput" placeholder="Google AI Studio の APIキー" class="w-full border border-stone-300 rounded-lg px-3 py-2 text-sm" />
-        <p class="text-[11px] text-stone-500">※ブラウザ内のみに保存され、直接ストリーミング解析します。</p>
-      </div>
-      <div class="space-y-1">
-        <label class="block text-xs font-bold text-stone-700">3. Geminiモデル名</label>
-        <select id="geminiModelSelect" class="w-full border border-stone-300 rounded-lg px-3 py-2 text-sm bg-white focus:outline-none focus:border-[#722f37]">
-          <option value="gemini-4-hydrogen">gemini-4-hydrogen（最上位・高精度）</option>
-          <option value="gemini-3.8-flash">gemini-3.8-flash（高速・混雑しにくい）</option>
-          <option value="gemini-flash-latest">gemini-flash-latest（最新Flash自動追従）</option>
-          <option value="__OTHER__">その他（自由入力）</option>
-        </select>
-        <input type="text" id="geminiModelCustom" placeholder="モデル名を入力（例: gemini-4-hydrogen）" class="hidden mt-1.5 w-full border border-stone-300 rounded-lg px-3 py-2 text-sm" />
-      </div>
-      <div class="space-y-1">
-        <label class="block text-xs font-bold text-stone-700">4. 思考レベル（Thinking Level）</label>
-        <select id="geminiThinkingSelect" class="w-full border border-stone-300 rounded-lg px-3 py-2 text-sm bg-white focus:outline-none focus:border-[#722f37]">
-          <option value="LOW">LOW（最速・タイムアウトしにくい・おすすめ）</option>
-          <option value="MEDIUM">MEDIUM（バランス・標準）</option>
-          <option value="HIGH">HIGH（最深思考・時間がかかる）</option>
-        </select>
-        <p class="text-[11px] text-stone-500">※LOWがいちばん速く、HIGHほど深く考えるため時間がかかります。</p>
-      </div>
-      <div class="flex justify-end gap-2">
-        <button type="button" id="btnCloseSettings" class="px-4 py-2 text-sm rounded-lg bg-stone-100 text-stone-700">キャンセル</button>
-        <button type="button" id="btnSaveSettings" class="px-4 py-2 text-sm rounded-lg bg-[#722f37] text-white font-bold">保存</button>
+    <!-- 設定モーダル -->
+    <div id="settingsModal" class="hidden fixed inset-0 z-50 bg-black/50 flex items-center justify-center p-4">
+      <div class="bg-white rounded-2xl max-w-md w-full max-h-[88dvh] overflow-y-auto p-5 space-y-4 shadow-xl">
+        <h3 class="font-bold text-base text-[#722f37]">⚙ 連携設定</h3>
+        <div class="space-y-1">
+          <label class="block text-xs font-bold text-stone-700">1. GAS WebアプリURL（Drive / Notion / 配布ページ用）</label>
+          <input type="url" id="gasUrlInput" placeholder="https://script.google.com/macros/s/xxxxx/exec" class="w-full border border-stone-300 rounded-lg px-3 py-2 text-sm" />
+        </div>
+        <div class="space-y-1">
+          <label class="block text-xs font-bold text-stone-700">2. Gemini APIキー（写真AI解析・テクニカル調査用）</label>
+          <input type="password" id="geminiKeyInput" placeholder="Google AI Studio の APIキー" class="w-full border border-stone-300 rounded-lg px-3 py-2 text-sm" />
+          <p class="text-xs text-stone-500">※ブラウザ内のみに保存され、直接ストリーミング解析します。</p>
+        </div>
+        <div class="space-y-1">
+          <label class="block text-xs font-bold text-stone-700">3. Geminiモデル名</label>
+          <select id="geminiModelSelect" class="w-full border border-stone-300 rounded-lg px-3 py-2 text-sm bg-white focus:outline-none focus:border-[#722f37]">
+            <option value="gemini-4-hydrogen">gemini-4-hydrogen（最上位・高精度）</option>
+            <option value="gemini-3.8-flash">gemini-3.8-flash（高速・混雑しにくい）</option>
+            <option value="gemini-flash-latest">gemini-flash-latest（最新Flash自動追従）</option>
+            <option value="__OTHER__">その他（自由入力）</option>
+          </select>
+          <input type="text" id="geminiModelCustom" placeholder="モデル名を入力（例: gemini-4-hydrogen）" class="hidden mt-1.5 w-full border border-stone-300 rounded-lg px-3 py-2 text-sm" />
+        </div>
+        <div class="space-y-1">
+          <label class="block text-xs font-bold text-stone-700">4. 思考レベル（Thinking Level）</label>
+          <select id="geminiThinkingSelect" class="w-full border border-stone-300 rounded-lg px-3 py-2 text-sm bg-white focus:outline-none focus:border-[#722f37]">
+            <option value="LOW">LOW（最速・タイムアウトしにくい・おすすめ）</option>
+            <option value="MEDIUM">MEDIUM（バランス・標準）</option>
+            <option value="HIGH">HIGH（最深思考・時間がかかる）</option>
+          </select>
+        </div>
+        <div class="bg-stone-50 border border-stone-200 rounded-xl p-3 space-y-1.5">
+          <div class="text-xs font-bold text-stone-700">🔒 本人専用アクセスURL（スマホのブックマーク用）</div>
+          <p class="text-xs text-stone-500">合言葉付きURLを1度開くとこの端末に記憶され、以降はログイン不要で開けます。合言葉を知らない訪問者には入力画面を見せません。</p>
+          <button type="button" id="btnCopyAccessUrl" class="text-xs bg-white hover:bg-stone-100 border border-stone-300 text-stone-800 font-bold px-3 py-1.5 rounded-lg">📋 本人専用URLをコピー</button>
+        </div>
+        <div class="flex justify-end gap-2">
+          <button type="button" id="btnCloseSettings" class="px-4 py-2 text-sm rounded-lg bg-stone-100 text-stone-700">キャンセル</button>
+          <button type="button" id="btnSaveSettings" class="px-4 py-2 text-sm rounded-lg bg-[#722f37] text-white font-bold">保存</button>
+        </div>
       </div>
     </div>
-  </div>
 
-  <!-- 確認ダイアログ -->
-  <div id="confirmModal" class="hidden fixed inset-0 z-50 bg-black/50 flex items-center justify-center p-4">
-    <div class="bg-white rounded-2xl max-w-sm w-full p-5 space-y-4 shadow-xl">
-      <h3 id="confirmTitle" class="font-bold text-base text-[#722f37]">確認</h3>
-      <p id="confirmMessage" class="text-sm text-stone-700 leading-relaxed"></p>
-      <div class="flex justify-end gap-2">
-        <button type="button" id="btnConfirmCancel" class="px-4 py-2 text-sm rounded-lg bg-stone-100 hover:bg-stone-200 text-stone-700 font-semibold">キャンセル</button>
-        <button type="button" id="btnConfirmOk" class="px-4 py-2 text-sm rounded-lg bg-red-700 hover:bg-red-800 text-white font-bold">実行する</button>
+    <!-- 確認ダイアログ -->
+    <div id="confirmModal" class="hidden fixed inset-0 z-50 bg-black/50 flex items-center justify-center p-4">
+      <div class="bg-white rounded-2xl max-w-sm w-full p-5 space-y-4 shadow-xl">
+        <h3 id="confirmTitle" class="font-bold text-base text-[#722f37]">確認</h3>
+        <p id="confirmMessage" class="text-sm text-stone-700 leading-relaxed whitespace-pre-line"></p>
+        <div class="flex justify-end gap-2">
+          <button type="button" id="btnConfirmCancel" class="px-4 py-2 text-sm rounded-lg bg-stone-100 hover:bg-stone-200 text-stone-700 font-semibold">キャンセル</button>
+          <button type="button" id="btnConfirmOk" class="px-4 py-2 text-sm rounded-lg bg-red-700 hover:bg-red-800 text-white font-bold">実行する</button>
+        </div>
       </div>
     </div>
-  </div>
 
-  <div id="toast" class="hidden fixed bottom-5 left-1/2 -translate-x-1/2 z-50 bg-stone-900 text-white text-xs sm:text-sm font-semibold px-4 py-2.5 rounded-full shadow-lg"></div>
+    <div id="toast" class="hidden fixed bottom-5 left-1/2 -translate-x-1/2 z-50 bg-stone-900 text-white text-xs sm:text-sm font-semibold px-4 py-2.5 rounded-full shadow-lg"></div>
+  </div>
 
   <script>
     // ==========================================
-    // 1. 定数 ＆ マスタデータ
+    // 0. 簡易アクセス保護（案B：URL合言葉＋端末記憶）
+    // ※ 下の ACCESS_PASSKEY を好きな英数字に変更し、
+    //    https://あなたのURL/index.html?k=合言葉 を1回開いてブックマークしてください。
     // ==========================================
-    const MAX_BOTTLES = 12;
+    const ACCESS_PASSKEY = "winelist";
+    const ACCESS_STORAGE_KEY = "wine_blind_tasting_pass_v1";
+
+    function checkAccessGate() {
+      if (!ACCESS_PASSKEY) {
+        document.getElementById("appRoot").classList.remove("hidden");
+        return true;
+      }
+      const params = new URLSearchParams(window.location.search);
+      const urlKey = params.get("k");
+      if (urlKey === ACCESS_PASSKEY) {
+        try { localStorage.setItem(ACCESS_STORAGE_KEY, ACCESS_PASSKEY); } catch (e) {}
+        if (window.history && window.history.replaceState) {
+          params.delete("k");
+          const qs = params.toString();
+          window.history.replaceState({}, "", window.location.pathname + (qs ? "?" + qs : "") + window.location.hash);
+        }
+        document.getElementById("appRoot").classList.remove("hidden");
+        return true;
+      }
+      let savedKey = "";
+      try { savedKey = localStorage.getItem(ACCESS_STORAGE_KEY) || ""; } catch (e) {}
+      if (savedKey === ACCESS_PASSKEY) {
+        document.getElementById("appRoot").classList.remove("hidden");
+        return true;
+      }
+      document.getElementById("accessBlockedScreen").classList.remove("hidden");
+      return false;
+    }
+
+    const ACCESS_GRANTED = checkAccessGate();
+
+    // ==========================================
+    // 1. 定数 ＆ マスタデータ（全84品種・頻度順・国絞り込み・括弧なし地域）
+    // ==========================================
+    const MAX_BOTTLES = 20;
     const MAX_PHOTOS_PER_SIDE = 3;
+    const MAX_GUESS_PHOTOS = 3;
     const MAX_GLASS_PHOTOS = 12;
-    const TECH_BATCH_SIZE = 4; // 定量項目充実のため4本ずつ丁寧に取得（12本＝3回）
+    const TECH_BATCH_SIZE = 4;
     const OTHER_VAL = "__OTHER__";
     const GEMINI_PRESET_MODELS = ["gemini-4-hydrogen", "gemini-3.8-flash", "gemini-flash-latest"];
 
     const TYPE_DOT_COLORS = {
-      "赤": "#9f1239", "白": "#ffffff", "ロゼ": "#f472b6", "オレンジ": "#ea580c", "スパークリング": "#38bdf8"
+      "赤": "#9f1239",
+      "白": "#ffffff",
+      "ロゼ": "#f472b6",
+      "オレンジ": "#ea580c",
+      "スパークリング": "#38bdf8",
+      "酒精強化": "#78350f"
     };
+
+    function escapeHtml(s) {
+      return String(s || "").replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;").replace(/'/g, "&#39;");
+    }
 
     function renderTypeDotHtml(type, extraStyle = "") {
       const bg = TYPE_DOT_COLORS[type] || "#999";
@@ -525,45 +648,176 @@
       "chile": "チリ", "argentina": "アルゼンチン", "australia": "オーストラリア", "new zealand": "ニュージーランド",
       "south africa": "南アフリカ", "portugal": "ポルトガル", "japan": "日本", "greece": "ギリシャ",
       "georgia": "ジョージア", "グルジア": "ジョージア", "slovenia": "スロヴェニア", "スロベニア": "スロヴェニア",
-      "croatia": "クロアチア", "hungary": "ハンガリー"
+      "croatia": "クロアチア", "hungary": "ハンガリー", "switzerland": "スイス", "uruguay": "ウルグアイ"
+    };
+
+    // 品種ごとの実在確認できる主要生産国マッピング
+    const VARIETY_COUNTRIES = {
+      "シャルドネ": ["フランス", "アメリカ", "オーストラリア", "チリ", "ニュージーランド", "イタリア", "アルゼンチン", "南アフリカ", "スペイン", "ドイツ", "オーストリア", "日本", "イギリス"],
+      "ピノ・ノワール": ["フランス", "アメリカ", "ニュージーランド", "ドイツ", "オーストラリア", "チリ", "イタリア", "南アフリカ", "オーストリア", "アルゼンチン", "日本", "スイス", "イギリス"],
+      "カベルネ・ソーヴィニヨン": ["フランス", "アメリカ", "チリ", "オーストラリア", "イタリア", "南アフリカ", "アルゼンチン", "スペイン", "ニュージーランド", "日本"],
+      "ソーヴィニヨン・ブラン": ["フランス", "ニュージーランド", "チリ", "南アフリカ", "アメリカ", "オーストラリア", "イタリア", "オーストリア", "スペイン", "日本"],
+      "リースリング": ["ドイツ", "フランス", "オーストリア", "オーストラリア", "アメリカ", "ニュージーランド", "イタリア", "チリ", "南アフリカ", "日本"],
+      "シラー/シラーズ": ["フランス", "オーストラリア", "アメリカ", "南アフリカ", "チリ", "ニュージーランド", "イタリア", "スペイン", "アルゼンチン", "日本"],
+      "メルロー": ["フランス", "イタリア", "アメリカ", "チリ", "オーストラリア", "南アフリカ", "ニュージーランド", "アルゼンチン", "スペイン", "日本", "スイス"],
+      "グルナッシュ": ["フランス", "スペイン", "オーストラリア", "アメリカ", "イタリア", "南アフリカ"],
+      "サンジョヴェーゼ": ["イタリア", "アメリカ", "オーストラリア", "アルゼンチン"],
+      "テンプラニーリョ": ["スペイン", "ポルトガル", "アルゼンチン", "アメリカ", "オーストラリア"],
+      "シュナン・ブラン": ["フランス", "南アフリカ", "アメリカ", "オーストラリア", "アルゼンチン"],
+      "ジンファンデル": ["アメリカ", "イタリア", "オーストラリア", "南アフリカ"],
+      "甲州": ["日本"],
+      "カベルネ・フラン": ["フランス", "イタリア", "アメリカ", "アルゼンチン", "チリ", "南アフリカ", "ハンガリー", "日本"],
+      "マルベック": ["アルゼンチン", "フランス", "チリ", "アメリカ", "オーストラリア", "南アフリカ"],
+      "ガメイ": ["フランス", "スイス", "アメリカ", "ニュージーランド", "オーストラリア", "日本"],
+      "ネッビオーロ": ["イタリア", "アメリカ", "オーストラリア"],
+      "アルバリーニョ": ["スペイン", "ポルトガル", "ウルグアイ", "アメリカ", "ニュージーランド", "日本"],
+      "ヴィオニエ": ["フランス", "アメリカ", "オーストラリア", "南アフリカ", "チリ", "アルゼンチン", "イタリア", "ニュージーランド"],
+      "ピノ・グリ": ["フランス", "イタリア", "ドイツ", "アメリカ", "ニュージーランド", "オーストラリア", "オーストリア", "日本"],
+      "カルメネール": ["チリ", "イタリア", "フランス"],
+      "ミュスカデ": ["フランス"],
+      "セミヨン": ["フランス", "オーストラリア", "南アフリカ", "チリ", "アメリカ", "アルゼンチン", "日本"],
+      "ゲヴュルツトラミネール": ["フランス", "ドイツ", "イタリア", "アメリカ", "ニュージーランド", "オーストラリア", "チリ", "オーストリア", "日本"],
+      "アリアニコ": ["イタリア", "オーストラリア"],
+      "アリゴテ": ["フランス"],
+      "トロンテス": ["アルゼンチン", "チリ", "スペイン"],
+      "ガルガーネガ": ["イタリア"],
+      "マスカット・ベーリーA": ["日本"],
+      "グリューナー・フェルトリーナー": ["オーストリア", "ドイツ", "ハンガリー", "アメリカ", "ニュージーランド", "オーストラリア"],
+      "ピノタージュ": ["南アフリカ"],
+      "アシルティコ": ["ギリシャ", "オーストラリア"],
+      "ミュスカ": ["フランス", "イタリア", "スペイン", "オーストラリア", "ギリシャ", "オーストリア", "ドイツ", "ポルトガル", "南アフリカ"],
+      "コルヴィーナ": ["イタリア"],
+      "コルテーゼ": ["イタリア"],
+      "サヴァニャン": ["フランス", "スイス"],
+      "ツヴァイゲルト": ["オーストリア", "ドイツ", "日本"],
+      "バルベーラ": ["イタリア", "アメリカ", "オーストラリア", "アルゼンチン"],
+      "タナ": ["フランス", "ウルグアイ", "アルゼンチン", "アメリカ"],
+      "シルヴァーナー": ["ドイツ", "フランス", "イタリア", "スイス", "オーストリア"],
+      "メンシア": ["スペイン", "ポルトガル"],
+      "シャスラ": ["スイス", "フランス", "ドイツ"],
+      "ケルナー": ["ドイツ", "イタリア", "日本"],
+      "アルネイス": ["イタリア", "アメリカ", "オーストラリア"],
+      "クシノマヴロ": ["ギリシャ"],
+      "ムールヴェードル": ["フランス", "スペイン", "オーストラリア", "アメリカ", "南アフリカ"],
+      "チャレッロ": ["スペイン"],
+      "ヴェルデホ": ["スペイン", "オーストラリア"],
+      "マルサンヌ": ["フランス", "オーストラリア", "アメリカ", "スイス"],
+      "ルカツィテリ": ["ジョージア"],
+      "グレーラ": ["イタリア"],
+      "ネレッロ・マスカレーゼ": ["イタリア"],
+      "モンテプルチアーノ": ["イタリア", "オーストラリア"],
+      "トゥーリガ・フランカ": ["ポルトガル"],
+      "ヴェルメンティーノ": ["イタリア", "フランス", "オーストラリア", "アメリカ"],
+      "ピノ・ブラン": ["フランス", "ドイツ", "イタリア", "オーストリア", "アメリカ", "日本"],
+      "ムツヴァネ": ["ジョージア"],
+      "ピノ・ムニエ": ["フランス", "イギリス", "ドイツ", "アメリカ", "オーストラリア"],
+      "ネロ・ダーヴォラ": ["イタリア", "オーストラリア"],
+      "フルミント": ["ハンガリー", "オーストリア", "スロヴェニア"],
+      "サンソー": ["フランス", "南アフリカ", "チリ", "イタリア", "スペイン"],
+      "クレレット": ["フランス", "南アフリカ"],
+      "セルシアル": ["ポルトガル"],
+      "ロウレイロ": ["ポルトガル", "スペイン"],
+      "ペドロ・ヒメネス": ["スペイン", "オーストラリア", "チリ", "アルゼンチン"],
+      "ブラウフレンキッシュ": ["オーストリア", "ドイツ", "ハンガリー"],
+      "ボアル": ["ポルトガル"],
+      "ショイレーベ": ["ドイツ", "オーストリア"],
+      "山幸": ["日本"],
+      "デラウェア": ["日本", "アメリカ"],
+      "マカベオ": ["スペイン", "フランス"],
+      "ドルチェット": ["イタリア", "アメリカ", "オーストラリア"],
+      "プティ・マンサン": ["フランス", "アメリカ", "ウルグアイ"],
+      "オンダラビ・スリ": ["スペイン"],
+      "マラグジア": ["ギリシャ"],
+      "ブラッククイーン": ["日本"],
+      "マルヴォワジー": ["ポルトガル", "イタリア", "フランス", "スペイン", "ギリシャ", "スロヴェニア", "クロアチア"],
+      "信濃リースリング": ["日本"],
+      "バガ": ["ポルトガル"],
+      "カリニャン": ["フランス", "スペイン", "イタリア", "チリ", "アメリカ", "南アフリカ"],
+      "トゥーリガ・ナショナル": ["ポルトガル", "アメリカ", "オーストラリア", "南アフリカ"],
+      "ブラウアー・ヴィルトバッハー": ["オーストリア"],
+      "ホワイト・ポート": ["ポルトガル"],
+      "フラッパート": ["イタリア"],
+      "ヤマ・ソーヴィニヨン": ["日本"],
+      "パロミノ": ["スペイン", "南アフリカ"]
     };
 
     const MASTER = {
-      wineTypes: ["赤", "白", "ロゼ", "オレンジ", "スパークリング"],
+      wineTypes: ["赤", "白", "ロゼ", "オレンジ", "スパークリング", "酒精強化"],
       varietiesByType: {
-        "赤": ["カベルネ・ソーヴィニヨン", "メルロー", "ピノ・ノワール", "シラー / シラーズ", "グルナッシュ / ガルナッチャ", "サンジョヴェーゼ", "ネッビオーロ", "テンプラニーリョ", "マルベック", "ジンファンデル / プリミティーヴォ", "カベルネ・フラン", "ガメイ", "カルメネール", "ピノタージュ", "ムールヴェードル", "バルベーラ", "アリアニコ", "ネロ・ダーヴォラ", "モンテプルチアーノ", "ブラウフレンキッシュ", "ツヴァイゲルト", "トゥーリガ・ナショナル", "マスカット・ベーリーA", "ヤマ・ソーヴィニヨン", "ブレンド（ボルドー系）", "ブレンド（ローヌ系）"],
-        "白": ["シャルドネ", "ソーヴィニヨン・ブラン", "リースリング", "ピノ・グリ / ピノ・グリージョ", "シュナン・ブラン", "セミヨン", "ヴィオニエ", "ゲヴュルツトラミネール", "アルバリーニョ", "グリューナー・ヴェルトリーナー", "ミュスカデ（ムロン・ド・ブルゴーニュ）", "ピノ・ブラン", "アリゴテ", "トロンテス", "ヴェルメンティーノ", "コルテーゼ", "ガルガーネガ", "ヴェルディッキオ", "ヴェルデホ", "シルヴァーナー", "ミュラー・トゥルガウ", "アシルティコ", "フルミント", "甲州", "ケルナー", "デラウェア", "ナイアガラ"],
-        "ロゼ": ["グルナッシュ", "サンソー", "シラー", "ムールヴェードル", "ピノ・ノワール", "カベルネ・フラン", "カベルネ・ソーヴィニヨン", "メルロー", "ガメイ", "サンジョヴェーゼ", "テンプラニーリョ", "ジンファンデル", "ツヴァイゲルト", "マスカット・ベーリーA", "デラウェア", "ブレンド（プロヴァンス系）"],
-        "オレンジ": ["ルカツィテリ", "キシ", "ムツヴァネ", "リボッラ・ジャッラ", "ピノ・グリ / ピノ・グリージョ", "マルヴァジア", "フリウラーノ", "ゲヴュルツトラミネール", "ミュスカ / マスカット", "シャルドネ", "ソーヴィニヨン・ブラン", "リースリング", "シュナン・ブラン", "ヴィオニエ", "ヴェルメンティーノ", "グリューナー・ヴェルトリーナー", "甲州", "デラウェア", "ケルナー", "ナイアガラ"],
-        "スパークリング": ["シャルドネ（ブラン・ド・ブラン）", "ピノ・ノワール（ブラン・ド・ノワール）", "ムニエ", "シャンパーニュ・ブレンド（CH/PN/PM）", "グレーラ（プロセッコ）", "マカベオ / チャレッロ / パレリャーダ（カヴァ）", "シュナン・ブラン", "ピノ・ブラン", "リースリング", "ランブルスコ", "モスカート", "甲州", "デラウェア", "ケルナー", "ナイアガラ"]
+        "赤": [
+          "ピノ・ノワール", "カベルネ・ソーヴィニヨン", "シラー/シラーズ", "メルロー", "グルナッシュ",
+          "サンジョヴェーゼ", "テンプラニーリョ", "ジンファンデル", "カベルネ・フラン", "マルベック",
+          "ガメイ", "ネッビオーロ", "カルメネール", "アリアニコ", "マスカット・ベーリーA",
+          "ピノタージュ", "コルヴィーナ", "ツヴァイゲルト", "バルベーラ", "タナ",
+          "メンシア", "クシノマヴロ", "ムールヴェードル", "ネレッロ・マスカレーゼ", "モンテプルチアーノ",
+          "トゥーリガ・フランカ", "ピノ・ムニエ", "ネロ・ダーヴォラ", "サンソー", "ブラウフレンキッシュ",
+          "山幸", "ドルチェット", "ブラッククイーン", "バガ", "カリニャン",
+          "トゥーリガ・ナショナル", "ブラウアー・ヴィルトバッハー", "フラッパート", "ヤマ・ソーヴィニヨン"
+        ],
+        "白": [
+          "シャルドネ", "ソーヴィニヨン・ブラン", "リースリング", "シュナン・ブラン", "甲州",
+          "アルバリーニョ", "ヴィオニエ", "ピノ・グリ", "ミュスカデ", "セミヨン",
+          "ゲヴュルツトラミネール", "アリゴテ", "トロンテス", "ガルガーネガ", "グリューナー・フェルトリーナー",
+          "アシルティコ", "ミュスカ", "コルテーゼ", "サヴァニャン", "シルヴァーナー",
+          "シャスラ", "ケルナー", "アルネイス", "チャレッロ", "ヴェルデホ",
+          "マルサンヌ", "ルカツィテリ", "グレーラ", "ヴェルメンティーノ", "ピノ・ブラン",
+          "ムツヴァネ", "フルミント", "クレレット", "セルシアル", "ロウレイロ",
+          "ペドロ・ヒメネス", "ボアル", "ショイレーベ", "デラウェア", "マカベオ",
+          "プティ・マンサン", "オンダラビ・スリ", "マラグジア", "マルヴォワジー", "信濃リースリング",
+          "パロミノ"
+        ],
+        "ロゼ": [
+          "ピノ・ノワール", "カベルネ・ソーヴィニヨン", "シラー/シラーズ", "メルロー", "グルナッシュ",
+          "サンジョヴェーゼ", "テンプラニーリョ", "ジンファンデル", "カベルネ・フラン", "マルベック",
+          "ガメイ", "ピノ・グリ", "マスカット・ベーリーA", "ツヴァイゲルト", "ムールヴェードル",
+          "ネレッロ・マスカレーゼ", "モンテプルチアーノ", "サンソー", "デラウェア", "ブラウアー・ヴィルトバッハー"
+        ],
+        "オレンジ": [
+          "シャルドネ", "ソーヴィニヨン・ブラン", "リースリング", "シュナン・ブラン", "甲州",
+          "ヴィオニエ", "ピノ・グリ", "セミヨン", "ゲヴュルツトラミネール", "グリューナー・フェルトリーナー",
+          "ミュスカ", "ケルナー", "ルカツィテリ", "ヴェルメンティーノ", "ムツヴァネ",
+          "デラウェア", "マルヴォワジー"
+        ],
+        "スパークリング": [
+          "シャルドネ", "ピノ・ノワール", "リースリング", "シュナン・ブラン", "甲州",
+          "ミュスカ", "ケルナー", "チャレッロ", "グレーラ", "ピノ・ブラン",
+          "ピノ・ムニエ", "クレレット", "デラウェア", "マカベオ", "バガ"
+        ],
+        "酒精強化": [
+          "グルナッシュ", "ミュスカ", "トゥーリガ・フランカ", "セルシアル", "ペドロ・ヒメネス",
+          "ボアル", "マルヴォワジー", "トゥーリガ・ナショナル", "ホワイト・ポート", "パロミノ"
+        ]
       },
       countriesByType: {
-        "赤": ["フランス", "イタリア", "スペイン", "アメリカ", "チリ", "アルゼンチン", "オーストラリア", "ニュージーランド", "南アフリカ", "ドイツ", "オーストリア", "ポルトガル", "日本", "ギリシャ", "ジョージア"],
-        "白": ["フランス", "イタリア", "ドイツ", "オーストリア", "スペイン", "アメリカ", "ニュージーランド", "オーストラリア", "チリ", "南アフリカ", "アルゼンチン", "ポルトガル", "日本", "ギリシャ", "ハンガリー"],
+        "赤": ["フランス", "イタリア", "スペイン", "アメリカ", "チリ", "アルゼンチン", "オーストラリア", "ニュージーランド", "南アフリカ", "ドイツ", "オーストリア", "ポルトガル", "日本", "ギリシャ", "ジョージア", "ウルグアイ", "スイス", "ハンガリー"],
+        "白": ["フランス", "イタリア", "ドイツ", "オーストリア", "スペイン", "アメリカ", "ニュージーランド", "オーストラリア", "チリ", "南アフリカ", "アルゼンチン", "ポルトガル", "日本", "ギリシャ", "ハンガリー", "スイス", "ジョージア", "スロヴェニア", "ウルグアイ"],
         "ロゼ": ["フランス", "イタリア", "スペイン", "アメリカ", "オーストラリア", "チリ", "南アフリカ", "ドイツ", "オーストリア", "ポルトガル", "日本", "ギリシャ"],
         "オレンジ": ["ジョージア", "イタリア", "スロヴェニア", "フランス", "オーストリア", "日本", "クロアチア", "オーストラリア", "アメリカ", "スペイン", "ドイツ", "ギリシャ"],
-        "スパークリング": ["フランス", "イタリア", "スペイン", "イギリス", "ドイツ", "オーストリア", "アメリカ", "オーストラリア", "ニュージーランド", "南アフリカ", "チリ", "アルゼンチン", "日本"]
+        "スパークリング": ["フランス", "イタリア", "スペイン", "イギリス", "ドイツ", "オーストリア", "アメリカ", "オーストラリア", "ニュージーランド", "南アフリカ", "チリ", "アルゼンチン", "ポルトガル", "日本"],
+        "酒精強化": ["スペイン", "ポルトガル", "フランス", "イタリア", "オーストラリア", "ギリシャ", "南アフリカ"]
       },
       regionsByCountry: {
-        "フランス": ["ボルドー", "ブルゴーニュ", "シャンパーニュ", "ロワール", "ローヌ（北部）", "ローヌ（南部）", "アルザス", "プロヴァンス", "ラングドック・ルーション", "ボージョレ", "ジュラ", "サヴォワ", "南西地方", "コルシカ"],
-        "イタリア": ["ピエモンテ", "トスカーナ", "ヴェネト", "フリウリ＝ヴェネツィア・ジュリア", "トレンティーノ＝アルト・アディジェ", "ロンバルディア（フランチャコルタ等）", "エミリア＝ロマーニャ", "シチリア", "プーリア", "カンパーニア", "サルデーニャ", "マルケ", "ウンブリア", "アブルッツォ", "ラツィオ"],
-        "スペイン": ["リオハ", "リベラ・デル・ドゥエロ", "プリオラート", "リアス・バイシャス", "ルエダ", "ペネデス（カヴァ）", "ヘレス", "ラ・マンチャ", "ナヴァーラ", "フミーリャ", "トロ", "ビエルソ"],
+        "フランス": ["ボルドー", "ブルゴーニュ", "シャンパーニュ", "ロワール", "ローヌ北部", "ローヌ南部", "アルザス", "プロヴァンス", "ラングドック・ルーション", "ボージョレ", "ジュラ", "サヴォワ", "南西地方", "コルシカ"],
+        "イタリア": ["ピエモンテ", "トスカーナ", "ヴェネト", "フリウリ＝ヴェネツィア・ジュリア", "トレンティーノ＝アルト・アディジェ", "ロンバルディア", "エミリア＝ロマーニャ", "シチリア", "プーリア", "カンパーニア", "サルデーニャ", "マルケ", "ウンブリア", "アブルッツォ", "ラツィオ"],
+        "スペイン": ["リオハ", "リベラ・デル・ドゥエロ", "プリオラート", "リアス・バイシャス", "ルエダ", "ペネデス", "ヘレス", "ラ・マンチャ", "ナヴァーラ", "フミーリャ", "トロ", "ビエルソ", "バスク"],
         "ドイツ": ["モーゼル", "ラインガウ", "ファルツ", "ラインヘッセン", "バーデン", "フランケン", "アール", "ナーエ", "ヴュルテンベルク"],
         "オーストリア": ["ヴァッハウ", "カンプタール", "クレムスタール", "ヴァインフィアテル", "ブルゲンラント", "シュタイアーマルク", "ウィーン"],
-        "アメリカ": ["ナパ・ヴァレー（CA）", "ソノマ（CA）", "セントラル・コースト（CA）", "サンタ・バーバラ（CA）", "メンドシーノ（CA）", "ローダイ（CA）", "オレゴン（ウィラメット・ヴァレー等）", "ワシントン（コロンビア・ヴァレー等）", "ニューヨーク（フィンガー・レイクス等）"],
+        "アメリカ": ["ナパ・ヴァレー", "ソノマ", "セントラル・コースト", "サンタ・バーバラ", "メンドシーノ", "ローダイ", "オレゴン", "ワシントン", "ニューヨーク"],
         "チリ": ["マイポ・ヴァレー", "カサブランカ・ヴァレー", "コルチャグア・ヴァレー", "アコンカグア・ヴァレー", "レイダ・ヴァレー", "カチャポアル・ヴァレー", "マウレ・ヴァレー", "リマリ・ヴァレー", "セントラル・ヴァレー"],
-        "アルゼンチン": ["メンドーサ（ルハン・デ・クージョ等）", "ウコ・ヴァレー（メンドーサ）", "サルタ（カファジャテ）", "サン・ファン", "パタゴニア"],
-        "オーストラリア": ["バロッサ・ヴァレー", "エデン・ヴァレー", "マクラーレン・ヴェール", "クナワラ", "クレア・ヴァレー", "アデレード・ヒルズ", "マーガレット・リヴァー", "ヤラ・ヴァレー", "ハンター・ヴァレー", "モーニントン・ペニンシュラ", "タスマニア"],
-        "ニュージーランド": ["マールボロ", "セントラル・オタゴ", "ホークス・ベイ", "マーティンボロー（ワイララパ）", "ギズボーン", "ネルソン", "カンタベリー / ワイパラ", "オークランド"],
-        "南アフリカ": ["ステレンボッシュ", "パール", "スワートランド", "ウォーカー・ベイ（ヘメル・アン・アード）", "コンスタンシア", "エルギン", "フランシュック", "ロバートソン"],
+        "アルゼンチン": ["メンドーサ", "ウコ・ヴァレー", "サルタ", "サン・ファン", "パタゴニア"],
+        "オーストラリア": ["バロッサ・ヴァレー", "エデン・ヴァレー", "マクラーレン・ヴェール", "クナワラ", "クレア・ヴァレー", "アデレード・ヒルズ", "マーガレット・リヴァー", "ヤラ・ヴァレー", "ハンター・ヴァレー", "モーニントン・ペニンシュラ", "タスマニア", "ラザグレン"],
+        "ニュージーランド": ["マールボロ", "セントラル・オタゴ", "ホークス・ベイ", "マーティンボロー", "ギズボーン", "ネルソン", "カンタベリー / ワイパラ", "オークランド"],
+        "南アフリカ": ["ステレンボッシュ", "パール", "スワートランド", "ウォーカー・ベイ", "コンスタンシア", "エルギン", "フランシュック", "ロバートソン"],
         "ポルトガル": ["ドウロ", "ヴィーニョ・ヴェルデ", "ダン", "バイラーダ", "アレンテージョ", "リスボア", "マデイラ"],
-        "日本": ["山梨（勝沼等）", "長野（塩尻・千曲川等）", "北海道（余市・空知等）", "山形", "新潟", "岩手", "栃木", "大阪", "島根", "広島", "宮崎"],
+        "日本": ["山梨", "長野", "北海道", "山形", "新潟", "岩手", "栃木", "大阪", "島根", "広島", "宮崎"],
         "ジョージア": ["カヘティ", "カルトリ", "イメレティ", "ラチャ＝レチフミ"],
-        "スロヴェニア": ["プリモルスカ（ゴリシュカ・ブルダ / ヴィパヴァ / クラス）", "ポドラヴイェ", "ポサヴイェ"],
+        "スロヴェニア": ["プリモルスカ", "ポドラヴイェ", "ポサヴイェ"],
         "クロアチア": ["イストラ", "ダルマチア", "スラヴォニア"],
         "イギリス": ["サセックス", "ケント", "ハンプシャー", "サリー", "コーンウォール"],
         "ギリシャ": ["サントリーニ", "ナウサ", "ネメア", "マンティニア", "クレタ", "マケドニア"],
-        "ハンガリー": ["トカイ", "エゲル", "ヴィラーニ", "ソムロー"]
+        "ハンガリー": ["トカイ", "エゲル", "ヴィラーニ", "ソムロー"],
+        "スイス": ["ヴァレー", "ヴォー", "ジュネーヴ", "ティチーノ"],
+        "ウルグアイ": ["カネロネス", "マルドナド", "モンテビデオ"]
       },
       appearance: [
         { key: "intensity", label: "Intensity（濃淡）", multi: false, options: ["pale（淡い）", "medium（中程度）", "deep（濃い）"] },
@@ -604,8 +858,8 @@
         { key: "sweetness", label: "Sweetness（甘味）", multi: false, options: ["dry（辛口）", "off-dry（オフドライ）", "medium-dry（やや辛口）", "medium-sweet（やや甘口）", "sweet（甘口）", "luscious（極甘口）"] },
         { key: "acidity", label: "Acidity（酸味）", multi: false, options: ["low（低い）", "medium(-)（やや低い）", "medium（中程度）", "medium(+)（やや高い）", "high（高い）"] },
         { key: "tanninLevel", label: "Tannin - level（タンニン量）", multi: false, options: ["low（低い）", "medium(-)（やや低い）", "medium（中程度）", "medium(+)（やや高い）", "high（高い）"] },
-        { key: "tanninNature", label: "Tannin - nature（タンニン性状・複数可）", multi: true, options: ["ripe（熟した）", "soft（柔らかい）", "smooth（滑らか）", "velvety（ベルベット状）", "silky（シルキー）", "fine-grained（きめ細かい）", "chalky（チョーキー）", "grippy（グリップ感）", "firm（引き締まった）", "unripe（未熟な）", "green（青い）", "coarse（粗い）", "stalky（茎っぽい）"] },
-        { key: "alcohol", label: "Alcohol（アルコール）", multi: false, hasAbvSelect: true, options: ["low（低い）", "medium（中程度）", "high（高い）"] },
+        { key: "tanninNature", label: "Tannin - nature（タンニン質・複数可）", multi: true, options: ["ripe（熟した）", "soft（柔らかい）", "smooth（滑らか）", "velvety（ベルベット状）", "silky（シルキー）", "fine-grained（きめ細かい）", "chalky（チョーキー）", "grippy（グリップ感）", "firm（引き締まった）", "unripe（未熟な）", "green（青い）", "coarse（粗い）", "stalky（茎っぽい）"] },
+        { key: "alcohol", label: "Alcohol（アルコール）", multi: false, options: ["low（低い）", "medium（中程度）", "high（高い）"] },
         { key: "body", label: "Body（ボディ）", multi: false, options: ["light（ライト）", "medium(-)（やや軽い）", "medium（ミディアム）", "medium(+)（やや重い）", "full（フル）"] },
         { key: "flavourIntensity", label: "Flavour intensity（風味の強さ）", multi: false, options: ["light（弱い）", "medium(-)（やや弱い）", "medium（中程度）", "medium(+)（やや強い）", "pronounced（強い）"] },
         { key: "otherObservations", label: "Other observations（テクスチャー・泡など・複数可）", multi: true, options: ["oily（オイリー）", "creamy（クリーミー）", "austere（厳格・タイト）", "luscious（芳醇）", "crisp（キリッとした）", "fleshy（肉厚）", "pétillance（微発泡）", "mousse: delicate（繊細な泡）", "mousse: creamy（クリーミーな泡）", "mousse: aggressive（強い泡）"] },
@@ -616,6 +870,52 @@
         { key: "ageing", label: "Bottle ageing（熟成可能性）", multi: false, options: ["suitable for bottle ageing（瓶熟に適する）", "not suitable for bottle ageing（瓶熟に適さない）"] }
       ]
     };
+
+    function getAllowedColorLabels(wineType) {
+      if (wineType === "スパークリング") return ["白", "ロゼ"];
+      if (wineType === "酒精強化") return ["白", "赤"];
+      return [wineType];
+    }
+
+    function getCountryOptionsFor(wineType, variety) {
+      if (variety && VARIETY_COUNTRIES[variety]) return VARIETY_COUNTRIES[variety];
+      return MASTER.countriesByType[wineType] || [];
+    }
+
+    function cleanTechnicalDataText(text) {
+      if (!text) return "";
+      const lines = String(text).split(/\r?\n/);
+      return lines.filter(line => {
+        const t = line.trim();
+        if (!t) return false;
+        if (/[:：]\s*(確認不可|非公開|不明|情報なし|記載なし|該当なし|データなし|N\/A|null|-|ー|なし)\s*[。.]?$/i.test(t)) return false;
+        return true;
+      }).join("\n").trim();
+    }
+
+    function isValidHttpUrl(u) {
+      return typeof u === "string" && /^https?:\/\/\S+$/i.test(u.trim());
+    }
+
+    function extractDriveFileIdFromUrl(url) {
+      if (!url) return "";
+      const m = String(url).match(/\/d\/([a-zA-Z0-9_-]+)/) || String(url).match(/[?&]id=([a-zA-Z0-9_-]+)/);
+      return m ? m[1] : "";
+    }
+
+    function dedupePhotoMetaList(list) {
+      const seen = new Set();
+      const out = [];
+      (list || []).forEach(p => {
+        if (!p || !p.directImageUrl) return;
+        const fid = p.fileId || extractDriveFileIdFromUrl(p.driveUrl || p.directImageUrl);
+        const key = fid ? `id:${fid}` : p.directImageUrl;
+        if (seen.has(key)) return;
+        seen.add(key);
+        out.push({ ...p, fileId: fid });
+      });
+      return out;
+    }
 
     // ==========================================
     // 2. モーダル & トースト & ライトボックス & Wake Lock
@@ -664,8 +964,9 @@
     });
     document.getElementById("btnConfirmOk").addEventListener("click", () => {
       document.getElementById("confirmModal").classList.add("hidden");
-      if (typeof confirmCallback === "function") confirmCallback();
+      const cb = confirmCallback;
       confirmCallback = null;
+      if (typeof cb === "function") cb();
     });
 
     document.querySelectorAll('[data-nonneg="true"]').forEach(el => {
@@ -687,7 +988,12 @@
             headers: { "Content-Type": "text/plain;charset=utf-8" },
             body: JSON.stringify(payloadObj)
           });
-          return await res.json();
+          const rawText = await res.text();
+          try {
+            return JSON.parse(rawText);
+          } catch {
+            throw new Error("GASからJSON以外の応答が返りました（デプロイURL・アクセス権限「全員」設定を確認してください）");
+          }
         } catch (err) {
           if (attempt < retries) { await new Promise(r => setTimeout(r, 1500)); continue; }
           throw err;
@@ -698,7 +1004,7 @@
     // ==========================================
     // 3. 状態管理 ＆ ヘルパー
     // ==========================================
-    const STORAGE_KEY = "wine_blind_tasting_diploma_v8";
+    const STORAGE_KEY = "wine_blind_tasting_diploma_v9";
     const GAS_URL_KEY = "wine_blind_tasting_gas_url";
     const GEMINI_KEY_STORAGE = "wine_blind_tasting_gemini_key";
     const GEMINI_MODEL_STORAGE = "wine_blind_tasting_gemini_model";
@@ -749,9 +1055,10 @@
         },
         conclusions: { quality: "", ageing: "", reason: "" },
         guess: { variety: "", country: "", region: "", abv: "13.0", vintage: "", price: "", memo: "" },
-        info: { wineName: "", variety: "", country: "", region: "", abv: "", vintage: "", importer: "", price: "", technicalData: "", comment: "" },
+        info: { wineName: "", variety: "", country: "", region: "", abv: "", vintage: "", importer: "", price: "", technicalData: "", technicalSourceUrl: "", technicalSourceTitle: "", comment: "" },
         photos: { front: [], back: [] },
         existingSavedPhotos: [],
+        trashedPhotoFileIds: [],
         notionPageId: "",
         driveJsonFileId: "",
         saved: false,
@@ -764,8 +1071,9 @@
         activeIdx: 0,
         common: { date: getTodayString(), locationName: "", lat: null, lng: null, mapUrl: "", lineupOrder: "left_to_right" },
         groupPhotos: { front: [], back: [] },
-        groupPhotosUploaded: null,
+        existingGroupPhotos: [],
         groupAnalyzedDone: false,
+        guessPhotos: [],
         glassPhotos: [],
         wines: [createWineEntry()]
       };
@@ -782,6 +1090,7 @@
               ...base,
               activeIdx: Math.min(parsed.activeIdx || 0, parsed.wines.length - 1),
               common: { ...base.common, ...(parsed.common || {}) },
+              existingGroupPhotos: dedupePhotoMetaList(parsed.existingGroupPhotos || []),
               wines: parsed.wines.slice(0, MAX_BOTTLES).map(w => {
                 const def = createWineEntry();
                 return {
@@ -792,7 +1101,9 @@
                   conclusions: { ...def.conclusions, ...(w.conclusions || {}) },
                   guess: { ...def.guess, ...(w.guess || {}) },
                   info: { ...def.info, ...(w.info || {}) },
-                  photos: { front: [], back: [] }
+                  photos: { front: [], back: [] },
+                  existingSavedPhotos: dedupePhotoMetaList((w.existingSavedPhotos || []).filter(p => p && !p.isGroup)),
+                  trashedPhotoFileIds: Array.isArray(w.trashedPhotoFileIds) ? w.trashedPhotoFileIds : []
                 };
               })
             };
@@ -804,13 +1115,17 @@
 
     const currentWine = () => flight.wines[flight.activeIdx];
 
+    function markWineDirty(w) {
+      if (w && w.saved) w.saved = false;
+    }
+
     function getPhotoArray(photoObj) {
       const list = [];
       ((photoObj && photoObj.front) || []).forEach((p, idx) => {
-        if (p && p.base64) list.push({ label: `front_${idx + 1}`, side: "front", base64: p.base64 });
+        if (p && p.base64) list.push({ label: `front_${idx + 1}`, side: "front", base64: p.base64, previewUrl: p.previewUrl });
       });
       ((photoObj && photoObj.back) || []).forEach((p, idx) => {
-        if (p && p.base64) list.push({ label: `back_${idx + 1}`, side: "back", base64: p.base64 });
+        if (p && p.base64) list.push({ label: `back_${idx + 1}`, side: "back", base64: p.base64, previewUrl: p.previewUrl });
       });
       return list;
     }
@@ -820,6 +1135,7 @@
         const stripped = {
           activeIdx: flight.activeIdx,
           common: flight.common,
+          existingGroupPhotos: flight.existingGroupPhotos,
           wines: flight.wines.map(w => ({ ...w, photos: { front: [], back: [] } }))
         };
         localStorage.setItem(STORAGE_KEY, JSON.stringify(stripped));
@@ -921,9 +1237,9 @@
     });
 
     // ==========================================
-    // 5. 連動プルダウン
+    // 5. 連動プルダウン（品種→国絞り込み＆「その他」入力欄バグ修正済）
     // ==========================================
-    function populateSelect(selectEl, customEl, options, currentValue, placeholder) {
+    function populateSelect(selectEl, customEl, options, currentValue, placeholder, forceOther = false) {
       selectEl.innerHTML = "";
       const defOpt = document.createElement("option");
       defOpt.value = ""; defOpt.textContent = placeholder;
@@ -938,9 +1254,23 @@
       selectEl.appendChild(otherOpt);
 
       const curStr = currentValue !== null && currentValue !== undefined ? String(currentValue) : "";
-      if (!curStr) { selectEl.value = ""; customEl.classList.add("hidden"); customEl.value = ""; }
-      else if (options.includes(curStr)) { selectEl.value = curStr; customEl.classList.add("hidden"); customEl.value = ""; }
-      else { selectEl.value = OTHER_VAL; customEl.classList.remove("hidden"); customEl.value = curStr; }
+      if (forceOther) {
+        selectEl.value = OTHER_VAL;
+        customEl.classList.remove("hidden");
+        customEl.value = curStr;
+      } else if (!curStr) {
+        selectEl.value = "";
+        customEl.classList.add("hidden");
+        customEl.value = "";
+      } else if (options.includes(curStr)) {
+        selectEl.value = curStr;
+        customEl.classList.add("hidden");
+        customEl.value = "";
+      } else {
+        selectEl.value = OTHER_VAL;
+        customEl.classList.remove("hidden");
+        customEl.value = curStr;
+      }
     }
 
     function populateAbvSelect(selectEl, currentValue, allowEmpty) {
@@ -959,12 +1289,55 @@
       selectEl.value = norm || (allowEmpty ? "" : "13.0");
     }
 
+    function renderRegionDropdownOnly(sectionKey) {
+      const w = currentWine(), target = w[sectionKey];
+      const regSel = document.getElementById(`${sectionKey}RegionSelect`);
+      const regCustom = document.getElementById(`${sectionKey}RegionCustom`);
+      const keepOther = regSel.value === OTHER_VAL && !target.region;
+      populateSelect(
+        regSel, regCustom,
+        MASTER.regionsByCountry[target.country] || [],
+        target.region,
+        target.country ? `-- ${target.country}の地域を選択 --` : "-- 先に国名を選択（または自由入力）--",
+        keepOther
+      );
+    }
+
+    function renderCountryAndRegionDropdowns(sectionKey) {
+      const w = currentWine(), target = w[sectionKey];
+      const countryOpts = getCountryOptionsFor(w.wineType, target.variety);
+      const cSel = document.getElementById(`${sectionKey}CountrySelect`);
+      const cCustom = document.getElementById(`${sectionKey}CountryCustom`);
+      const keepOther = cSel.value === OTHER_VAL && !target.country;
+      populateSelect(
+        cSel, cCustom,
+        countryOpts,
+        target.country,
+        target.variety && VARIETY_COUNTRIES[target.variety]
+          ? `-- ${target.variety}の主要生産国 --`
+          : `-- ${w.wineType}の主要国を選択 --`,
+        keepOther
+      );
+      renderRegionDropdownOnly(sectionKey);
+    }
+
     function renderLinkedDropdowns(sectionKey) {
       const w = currentWine(), target = w[sectionKey];
-      populateSelect(document.getElementById(`${sectionKey}VarietySelect`), document.getElementById(`${sectionKey}VarietyCustom`), MASTER.varietiesByType[w.wineType] || [], target.variety, `-- ${w.wineType}の品種を選択 --`);
-      populateSelect(document.getElementById(`${sectionKey}CountrySelect`), document.getElementById(`${sectionKey}CountryCustom`), MASTER.countriesByType[w.wineType] || [], target.country, `-- ${w.wineType}の主要国を選択 --`);
-      populateSelect(document.getElementById(`${sectionKey}RegionSelect`), document.getElementById(`${sectionKey}RegionCustom`), MASTER.regionsByCountry[target.country] || [], target.region, target.country ? `-- ${target.country}の地域を選択 --` : "-- 先に国名を選択（または自由入力）--");
-      populateSelect(document.getElementById(`${sectionKey}VintageSelect`), document.getElementById(`${sectionKey}VintageCustom`), VINTAGE_OPTIONS, target.vintage, "-- ヴィンテージを選択 --");
+      populateSelect(
+        document.getElementById(`${sectionKey}VarietySelect`),
+        document.getElementById(`${sectionKey}VarietyCustom`),
+        MASTER.varietiesByType[w.wineType] || [],
+        target.variety,
+        `-- ${w.wineType}の品種を選択 --`
+      );
+      renderCountryAndRegionDropdowns(sectionKey);
+      populateSelect(
+        document.getElementById(`${sectionKey}VintageSelect`),
+        document.getElementById(`${sectionKey}VintageCustom`),
+        VINTAGE_OPTIONS,
+        target.vintage,
+        "-- ヴィンテージを選択 --"
+      );
       populateAbvSelect(document.getElementById(`${sectionKey}AbvSelect`), target.abv, sectionKey === "info");
     }
 
@@ -973,35 +1346,73 @@
         const prop = field.toLowerCase();
         const selectEl = document.getElementById(`${sectionKey}${field}Select`);
         const customEl = document.getElementById(`${sectionKey}${field}Custom`);
+
         selectEl.addEventListener("change", () => {
           const w = currentWine();
-          if (selectEl.value === OTHER_VAL) { customEl.classList.remove("hidden"); customEl.focus(); w[sectionKey][prop] = customEl.value.trim(); }
-          else { customEl.classList.add("hidden"); customEl.value = ""; w[sectionKey][prop] = selectEl.value; }
-          if (prop === "country") {
-            const newRegions = MASTER.regionsByCountry[w[sectionKey].country] || [];
-            if (w[sectionKey].region && !newRegions.includes(w[sectionKey].region)) w[sectionKey].region = "";
-            renderLinkedDropdowns(sectionKey);
+          markWineDirty(w);
+          if (selectEl.value === OTHER_VAL) {
+            customEl.classList.remove("hidden");
+            customEl.value = "";
+            w[sectionKey][prop] = "";
+            if (prop === "country") {
+              w[sectionKey].region = "";
+              renderRegionDropdownOnly(sectionKey);
+            } else if (prop === "variety") {
+              renderCountryAndRegionDropdowns(sectionKey);
+            }
+            customEl.focus();
+          } else {
+            customEl.classList.add("hidden");
+            customEl.value = "";
+            w[sectionKey][prop] = selectEl.value;
+            if (prop === "variety") {
+              const allowedCountries = getCountryOptionsFor(w.wineType, w[sectionKey].variety);
+              if (w[sectionKey].country && !allowedCountries.includes(w[sectionKey].country)) {
+                w[sectionKey].country = "";
+                w[sectionKey].region = "";
+              }
+              renderCountryAndRegionDropdowns(sectionKey);
+            } else if (prop === "country") {
+              const newRegions = MASTER.regionsByCountry[w[sectionKey].country] || [];
+              if (w[sectionKey].region && !newRegions.includes(w[sectionKey].region)) {
+                w[sectionKey].region = "";
+              }
+              renderRegionDropdownOnly(sectionKey);
+            }
           }
           saveDraft();
+          renderBottleBar();
         });
-        customEl.addEventListener("input", () => { currentWine()[sectionKey][prop] = customEl.value; saveDraft(); });
+
+        customEl.addEventListener("input", () => {
+          const w = currentWine();
+          markWineDirty(w);
+          w[sectionKey][prop] = customEl.value;
+          saveDraft();
+        });
       });
+
       const abvSel = document.getElementById(`${sectionKey}AbvSelect`);
       abvSel.addEventListener("change", () => {
-        currentWine()[sectionKey].abv = abvSel.value;
+        const w = currentWine();
+        markWineDirty(w);
+        w[sectionKey].abv = abvSel.value;
         saveDraft();
-        if (sectionKey === "guess") renderPalate();
+        renderBottleBar();
       });
     }
 
     // ==========================================
     // 6. UIレンダリング
     // ==========================================
+    let conclusionsOpenState = false;
+
     function renderAll() {
       renderCommonBar(); renderBottleBar(); renderWineType(); renderAppearance();
       renderColors(); renderAroma(); renderPalate(); renderConclusions();
       renderLinkedDropdowns("guess"); renderLinkedDropdowns("info");
-      syncInputsFromState(); renderGroupPhotoSlots(); renderSinglePhotoSlots(); renderGlassPhotos();
+      syncInputsFromState(); renderGuessPhotoSlots(); renderGroupPhotoSlots();
+      renderSinglePhotoSlots(); renderGlassPhotos();
     }
 
     function renderBottleBar() {
@@ -1011,11 +1422,11 @@
         const btn = document.createElement("button");
         btn.type = "button";
         btn.className = `bottle-tab ${idx === flight.activeIdx ? "active" : ""}`;
-        const shortName = !isPlaceholderWineName(w.info.wineName) ? w.info.wineName.slice(0, 6) : `#${idx + 1}`;
-        const photoCnt = getPhotoArray(w.photos).length;
+        const shortName = !isPlaceholderWineName(w.info.wineName) ? escapeHtml(w.info.wineName.slice(0, 6)) : `#${idx + 1}`;
+        const photoCnt = getPhotoArray(w.photos).length + (w.existingSavedPhotos || []).length;
         const editIcon = w.notionPageId ? "✏️" : "";
         const check = w.saved ? "✓" : "";
-        btn.innerHTML = `${renderTypeDotHtml(w.wineType)}<span>${shortName}</span>${editIcon ? `<span class="text-[10px]">${editIcon}</span>` : ""}${photoCnt ? `<span class="text-[10px]">📷${photoCnt}</span>` : ""}${check ? `<span class="text-emerald-500 font-bold">${check}</span>` : ""}`;
+        btn.innerHTML = `${renderTypeDotHtml(w.wineType)}<span>${shortName}</span>${editIcon ? `<span class="text-[10px]">${editIcon}</span>` : ""}${photoCnt ? `<span class="text-[10px]">📷${photoCnt}</span>` : ""}${check ? `<span class="text-emerald-400 font-bold">${check}</span>` : ""}`;
         btn.onclick = () => { flight.activeIdx = idx; saveDraft(); renderAll(); };
         wrap.appendChild(btn);
       });
@@ -1028,7 +1439,7 @@
       document.getElementById("currentBottleBadge").textContent = `現在入力中：ボトル #${flight.activeIdx + 1}（${w.wineType}）` + (w.info.wineName ? ` : ${w.info.wineName}` : "");
       document.getElementById("editModeBadge").classList.toggle("hidden", !isEdit);
       document.getElementById("savedBadge").classList.toggle("hidden", !w.saved);
-      document.getElementById("btnDeleteBottle").classList.toggle("hidden", flight.wines.length <= 1);
+      document.getElementById("btnDeleteBottle").classList.toggle("hidden", flight.wines.length <= 1 && !isEdit);
       const nLink = document.getElementById("currentNotionLink");
       if (w.notionUrl) { nLink.href = w.notionUrl; nLink.classList.remove("hidden"); } else { nLink.classList.add("hidden"); }
 
@@ -1052,7 +1463,9 @@
         btn.onclick = () => {
           w.wineType = type;
           w.wineTypeTouched = true;
-          if (type !== "スパークリング") w.colors = w.colors.filter(c => c.startsWith(`${type}:`));
+          markWineDirty(w);
+          const allowed = getAllowedColorLabels(type);
+          w.colors = w.colors.filter(c => allowed.some(lbl => c.startsWith(`${lbl}:`)));
           saveDraft(); renderBottleBar(); renderWineType(); renderAppearance(); renderColors(); renderLinkedDropdowns("guess"); renderLinkedDropdowns("info");
         };
         wrap.appendChild(btn);
@@ -1073,9 +1486,10 @@
           const btn = document.createElement("button");
           btn.type = "button"; btn.className = `chip ${isSelected ? "selected" : ""}`; btn.textContent = opt;
           btn.onclick = () => {
+            markWineDirty(w);
             if (item.multi) { const arr = w.appearance[item.key] || []; w.appearance[item.key] = arr.includes(opt) ? arr.filter(x => x !== opt) : [...arr, opt]; }
             else { w.appearance[item.key] = w.appearance[item.key] === opt ? "" : opt; }
-            saveDraft(); renderAppearance();
+            saveDraft(); renderAppearance(); renderBottleBar();
           };
           list.appendChild(btn);
         });
@@ -1085,9 +1499,10 @@
 
     function renderColors() {
       const w = currentWine(), wrap = document.getElementById("colorContainer");
+      const allowedLabels = getAllowedColorLabels(w.wineType);
       wrap.innerHTML = `<h3 class="font-bold text-sm text-[#722f37]">Colour（色調 - WSET SAT）</h3>`;
       MASTER.colors.forEach(group => {
-        const isMain = w.wineType === group.label || w.wineType === "スパークリング";
+        const isMain = allowedLabels.includes(group.label);
         const sec = document.createElement("div");
         sec.className = `space-y-2 ${isMain ? "" : "opacity-55"}`;
         sec.innerHTML = `<div class="text-xs font-bold text-stone-500">${group.label}${isMain ? "" : "（選択不可）"}</div>`;
@@ -1096,7 +1511,11 @@
           const val = `${group.label}:${opt}`, isSelected = isMain && w.colors.includes(val);
           const btn = document.createElement("button");
           btn.type = "button"; btn.disabled = !isMain; btn.className = `chip ${isSelected ? "selected" : ""}`; btn.textContent = opt;
-          if (isMain) btn.onclick = () => { w.colors = isSelected ? w.colors.filter(x => x !== val) : [...w.colors, val]; saveDraft(); renderColors(); };
+          if (isMain) btn.onclick = () => {
+            markWineDirty(w);
+            w.colors = isSelected ? w.colors.filter(x => x !== val) : [...w.colors, val];
+            saveDraft(); renderColors(); renderBottleBar();
+          };
           list.appendChild(btn);
         });
         sec.appendChild(list); wrap.appendChild(sec);
@@ -1132,9 +1551,10 @@
             const btn = document.createElement("button");
             btn.type = "button"; btn.className = `chip ${isSelected ? "selected" : ""}`; btn.textContent = opt;
             btn.onclick = () => {
+              markWineDirty(w);
               if (sub.multi) { const arr = w.aroma[sub.key] || []; w.aroma[sub.key] = isSelected ? arr.filter(x => x !== opt) : [...arr, opt]; }
               else { w.aroma[sub.key] = isSelected ? "" : opt; }
-              saveDraft(); renderAroma();
+              saveDraft(); renderAroma(); renderBottleBar();
             };
             chipList.appendChild(btn);
           });
@@ -1158,29 +1578,14 @@
           const btn = document.createElement("button");
           btn.type = "button"; btn.className = `chip ${isSelected ? "selected" : ""}`; btn.textContent = opt;
           btn.onclick = () => {
+            markWineDirty(w);
             if (item.multi) { const arr = w.palate[item.key] || []; w.palate[item.key] = isSelected ? arr.filter(x => x !== opt) : [...arr, opt]; }
             else { w.palate[item.key] = isSelected ? "" : opt; }
-            saveDraft(); renderPalate();
+            saveDraft(); renderPalate(); renderBottleBar();
           };
           list.appendChild(btn);
         });
         card.appendChild(list);
-
-        if (item.hasAbvSelect) {
-          const abvRow = document.createElement("div");
-          abvRow.className = "pt-2 border-t border-stone-100 flex items-center gap-2";
-          abvRow.innerHTML = `<label class="text-xs font-bold text-stone-600 whitespace-nowrap">予想アルコール度数（%）：</label>`;
-          const sel = document.createElement("select");
-          sel.className = "border border-stone-300 rounded-lg px-2.5 py-1.5 text-sm bg-white focus:outline-none focus:border-[#722f37]";
-          populateAbvSelect(sel, w.guess.abv || "13.0", false);
-          sel.addEventListener("change", () => {
-            w.guess.abv = sel.value;
-            const guessSel = document.getElementById("guessAbvSelect");
-            if (guessSel) guessSel.value = sel.value;
-            saveDraft();
-          });
-          abvRow.appendChild(sel); card.appendChild(abvRow);
-        }
         wrap.appendChild(card);
 
         if (item.key === "flavourIntensity") {
@@ -1191,13 +1596,13 @@
           toggleWrap.className = "inline-flex items-center gap-2 text-xs font-semibold text-stone-700 cursor-pointer";
           const chk = document.createElement("input");
           chk.type = "checkbox"; chk.checked = !!w.palate.sameAsNose; chk.className = "accent-[#722f37] w-4 h-4";
-          chk.onchange = () => { w.palate.sameAsNose = chk.checked; saveDraft(); };
+          chk.onchange = () => { markWineDirty(w); w.palate.sameAsNose = chk.checked; saveDraft(); renderBottleBar(); };
           toggleWrap.appendChild(chk); toggleWrap.appendChild(document.createTextNode("Same as Nose（香りと同様のフレーバー）"));
           fCard.appendChild(toggleWrap);
           const fInp = document.createElement("input");
           fInp.type = "text"; fInp.placeholder = "味わい特有の風味・追加コメント..."; fInp.value = w.palate.flavourNotes || "";
           fInp.className = "w-full border border-stone-300 rounded-lg px-3 py-2 text-sm focus:outline-none focus:border-[#722f37]";
-          fInp.addEventListener("input", () => { w.palate.flavourNotes = fInp.value; saveDraft(); });
+          fInp.addEventListener("input", () => { markWineDirty(w); w.palate.flavourNotes = fInp.value; saveDraft(); });
           fCard.appendChild(fInp); wrap.appendChild(fCard);
         }
       });
@@ -1205,10 +1610,22 @@
 
     function renderConclusions() {
       const w = currentWine(), wrap = document.getElementById("conclusionsContainer");
+      const existingDet = wrap.querySelector("details");
+      if (existingDet) conclusionsOpenState = existingDet.open;
       wrap.innerHTML = "";
-      const box = document.createElement("div");
-      box.className = "bg-white p-4 rounded-xl shadow-sm border border-stone-200 space-y-4";
-      box.innerHTML = `<h3 class="font-bold text-sm text-[#722f37]">Conclusions（WSET Diploma 品質・熟成評価）</h3>`;
+
+      const selectedCount = (w.conclusions.quality ? 1 : 0) + (w.conclusions.ageing ? 1 : 0) + ((w.conclusions.reason || "").trim() ? 1 : 0);
+      const details = document.createElement("details");
+      details.className = "bg-white rounded-xl shadow-sm border border-stone-200 overflow-hidden";
+      details.open = conclusionsOpenState;
+      details.addEventListener("toggle", () => { conclusionsOpenState = details.open; });
+
+      const summary = document.createElement("summary");
+      summary.className = "px-4 py-3 font-bold text-sm text-[#722f37] cursor-pointer flex justify-between items-center bg-stone-50/80";
+      summary.innerHTML = `<span>Conclusions（WSET Diploma 品質・熟成評価）</span>` + (selectedCount > 0 ? `<span class="text-xs bg-[#722f37] text-white px-2.5 py-0.5 rounded-full">${selectedCount}</span>` : `<span class="text-xs text-stone-400">開く</span>`);
+
+      const body = document.createElement("div");
+      body.className = "p-4 space-y-4";
       MASTER.conclusions.forEach(item => {
         const sub = document.createElement("div"); sub.className = "space-y-2";
         sub.innerHTML = `<div class="text-xs font-bold text-stone-600">${item.label}</div>`;
@@ -1217,18 +1634,25 @@
           const isSelected = w.conclusions[item.key] === opt;
           const btn = document.createElement("button");
           btn.type = "button"; btn.className = `chip ${isSelected ? "selected" : ""}`; btn.textContent = opt;
-          btn.onclick = () => { w.conclusions[item.key] = isSelected ? "" : opt; saveDraft(); renderConclusions(); };
+          btn.onclick = () => {
+            markWineDirty(w);
+            w.conclusions[item.key] = isSelected ? "" : opt;
+            conclusionsOpenState = true;
+            saveDraft(); renderConclusions(); renderBottleBar();
+          };
           list.appendChild(btn);
         });
-        sub.appendChild(list); box.appendChild(sub);
+        sub.appendChild(list); body.appendChild(sub);
       });
       const reasonDiv = document.createElement("div"); reasonDiv.className = "space-y-1";
       reasonDiv.innerHTML = `<label class="block text-xs font-bold text-stone-600">BLIC / 熟成根拠メモ（Balance, Length, Intensity, Complexity）</label>`;
       const ta = document.createElement("textarea");
       ta.rows = 2; ta.placeholder = "例: Balanced high acidity and concentrated fruit..."; ta.value = w.conclusions.reason || "";
       ta.className = "w-full border border-stone-300 rounded-lg px-3 py-2 text-sm focus:outline-none focus:border-[#722f37]";
-      ta.addEventListener("input", () => { w.conclusions.reason = ta.value; saveDraft(); });
-      reasonDiv.appendChild(ta); box.appendChild(reasonDiv); wrap.appendChild(box);
+      ta.addEventListener("input", () => { markWineDirty(w); w.conclusions.reason = ta.value; saveDraft(); });
+      reasonDiv.appendChild(ta); body.appendChild(reasonDiv);
+
+      details.appendChild(summary); details.appendChild(body); wrap.appendChild(details);
     }
 
     function syncInputsFromState() {
@@ -1243,6 +1667,7 @@
     document.querySelectorAll("[data-field]").forEach(el => {
       el.addEventListener("input", () => {
         const w = currentWine(), parts = el.dataset.field.split(".");
+        markWineDirty(w);
         if (parts.length === 1) w[parts[0]] = el.value;
         else { w[parts[0]][parts[1]] = el.value; if (parts[0] === "info" && parts[1] === "wineName") renderBottleBar(); }
         saveDraft();
@@ -1250,9 +1675,87 @@
     });
 
     // ==========================================
-    // 7. 写真管理（タップで拡大表示）
+    // 6.5 1〜3選択用語確認ポップアップ
     // ==========================================
-    function resizeImageToJpeg(file, maxSide = 1200) {
+    const termsModal = document.getElementById("termsModal");
+    function openSelectedTermsModal() {
+      const w = currentWine();
+      document.getElementById("termsModalTitle").textContent = `📋 ボトル #${flight.activeIdx + 1}（${w.wineType}）選択用語`;
+      const body = document.getElementById("termsModalBody");
+      const sectionsHtml = [];
+
+      const renderRows = (title, items) => {
+        const valid = items.filter(it => it.val && (Array.isArray(it.val) ? it.val.length > 0 : String(it.val).trim() !== ""));
+        if (valid.length === 0) return "";
+        const rows = valid.map(it => {
+          const chips = Array.isArray(it.val)
+            ? it.val.map(v => `<span class="inline-block bg-[#722f37]/10 text-[#722f37] border border-[#722f37]/25 px-2 py-0.5 rounded-full text-xs font-semibold">${escapeHtml(v)}</span>`).join(" ")
+            : `<span class="text-stone-800">${escapeHtml(it.val)}</span>`;
+          return `<div class="space-y-1"><div class="text-xs font-bold text-stone-500">${escapeHtml(it.label)}</div><div class="flex flex-wrap gap-1.5">${chips}</div></div>`;
+        }).join("");
+        return `<div class="bg-stone-50 rounded-xl border border-stone-200 p-3 space-y-2.5"><div class="font-bold text-sm text-[#722f37] border-b border-stone-200 pb-1">${title}</div>${rows}</div>`;
+      };
+
+      const appHtml = renderRows("1. Appearance（外観）", [
+        { label: "タイプ", val: w.wineType },
+        { label: "Intensity", val: w.appearance.intensity },
+        { label: "Colour", val: w.colors },
+        { label: "Other", val: w.appearance.other }
+      ]);
+      if (appHtml) sectionsHtml.push(appHtml);
+
+      const ar = w.aroma || {};
+      const aromaItems = [{ label: "Intensity", val: ar.intensity }];
+      MASTER.aromaSections.forEach(sec => {
+        if (sec.id === "intensity") return;
+        const vals = [];
+        sec.subgroups.forEach(sub => {
+          const v = ar[sub.key];
+          if (Array.isArray(v) && v.length > 0) vals.push(...v);
+          else if (typeof v === "string" && v) vals.push(v);
+        });
+        if (vals.length > 0) aromaItems.push({ label: sec.title.split("（")[0], val: vals });
+      });
+      if (w.aromaNotes && w.aromaNotes.trim()) aromaItems.push({ label: "Aroma notes", val: w.aromaNotes.trim() });
+      const noseHtml = renderRows("2. Nose（香り）", aromaItems);
+      if (noseHtml) sectionsHtml.push(noseHtml);
+
+      const pl = w.palate || {};
+      const palateHtml = renderRows("3. Palate（味わい）", [
+        { label: "Sweetness", val: pl.sweetness },
+        { label: "Acidity", val: pl.acidity },
+        { label: "Tannin level", val: pl.tanninLevel },
+        { label: "Tannin質", val: pl.tanninNature },
+        { label: "Alcohol", val: pl.alcohol },
+        { label: "Body", val: pl.body },
+        { label: "Flavour intensity", val: pl.flavourIntensity },
+        { label: "Flavour notes", val: [pl.sameAsNose ? "Same as Nose" : "", pl.flavourNotes || ""].filter(Boolean).join(" / ") },
+        { label: "Other observations", val: pl.otherObservations },
+        { label: "Finish", val: pl.finish }
+      ]);
+      if (palateHtml) sectionsHtml.push(palateHtml);
+
+      const cn = w.conclusions || {};
+      const concHtml = renderRows("Conclusions（品質・熟成）", [
+        { label: "Quality", val: cn.quality },
+        { label: "Bottle ageing", val: cn.ageing },
+        { label: "BLIC / メモ", val: cn.reason }
+      ]);
+      if (concHtml) sectionsHtml.push(concHtml);
+
+      body.innerHTML = sectionsHtml.length > 0
+        ? sectionsHtml.join("")
+        : `<div class="text-center text-stone-400 py-8 text-sm">1〜3で選択された用語がまだありません</div>`;
+      termsModal.classList.remove("hidden");
+    }
+
+    document.getElementById("btnShowSelectedTerms").addEventListener("click", openSelectedTermsModal);
+    document.getElementById("btnCloseTerms").addEventListener("click", () => termsModal.classList.add("hidden"));
+    document.getElementById("btnCloseTermsFooter").addEventListener("click", () => termsModal.classList.add("hidden"));
+// ==========================================
+    // 7. 写真管理（タップで拡大・全箇所×削除対応・ボトル切り出し）
+    // ==========================================
+    function resizeImageToJpeg(file, maxSide = 1400) {
       return new Promise((resolve, reject) => {
         const reader = new FileReader();
         reader.onerror = reject;
@@ -1268,7 +1771,7 @@
             const canvas = document.createElement("canvas");
             canvas.width = width; canvas.height = height;
             canvas.getContext("2d").drawImage(img, 0, 0, width, height);
-            const dataUrl = canvas.toDataURL("image/jpeg", 0.78);
+            const dataUrl = canvas.toDataURL("image/jpeg", 0.8);
             resolve({ base64: dataUrl.split(",")[1], previewUrl: dataUrl });
           };
           img.src = ev.target.result;
@@ -1277,12 +1780,55 @@
       });
     }
 
-    function renderMultiSlot(previewEl, countEl, addLbl, arr, captionPrefix, onDelete) {
+    // 全ボトル写真から1本分をバウンディングボックス [ymin, xmin, ymax, xmax] (0-1000) で切り出す
+    function cropBottleFromPhoto(previewUrl, box2d) {
+      return new Promise((resolve) => {
+        if (!previewUrl || !Array.isArray(box2d) || box2d.length !== 4) { resolve(null); return; }
+        const nums = box2d.map(Number);
+        if (nums.some(isNaN)) { resolve(null); return; }
+        const [ymin, xmin, ymax, xmax] = nums;
+        if (ymax <= ymin || xmax <= xmin) { resolve(null); return; }
+
+        const img = new Image();
+        img.onerror = () => resolve(null);
+        img.onload = () => {
+          const iw = img.naturalWidth || img.width;
+          const ih = img.naturalHeight || img.height;
+          if (!iw || !ih) { resolve(null); return; }
+
+          const padX = Math.max(8, Math.round((xmax - xmin) / 1000 * iw * 0.08));
+          const padY = Math.max(8, Math.round((ymax - ymin) / 1000 * ih * 0.04));
+
+          const sx = Math.max(0, Math.floor(xmin / 1000 * iw) - padX);
+          const sy = Math.max(0, Math.floor(ymin / 1000 * ih) - padY);
+          const ex = Math.min(iw, Math.ceil(xmax / 1000 * iw) + padX);
+          const ey = Math.min(ih, Math.ceil(ymax / 1000 * ih) + padY);
+          const sw = ex - sx;
+          const sh = ey - sy;
+          if (sw < 20 || sh < 20) { resolve(null); return; }
+
+          const maxOut = 900;
+          let dw = sw, dh = sh;
+          if (dw > maxOut || dh > maxOut) {
+            if (dw > dh) { dh = Math.round(dh * maxOut / dw); dw = maxOut; }
+            else { dw = Math.round(dw * maxOut / dh); dh = maxOut; }
+          }
+          const canvas = document.createElement("canvas");
+          canvas.width = dw; canvas.height = dh;
+          canvas.getContext("2d").drawImage(img, sx, sy, sw, sh, 0, 0, dw, dh);
+          const dataUrl = canvas.toDataURL("image/jpeg", 0.82);
+          resolve({ base64: dataUrl.split(",")[1], previewUrl: dataUrl, isCropped: true });
+        };
+        img.src = previewUrl;
+      });
+    }
+
+    function renderMultiSlot(previewEl, countEl, addLbl, arr, maxCount, captionPrefix, onDelete) {
       countEl.textContent = arr.length;
-      addLbl.classList.toggle("hidden", arr.length >= MAX_PHOTOS_PER_SIDE);
+      addLbl.classList.toggle("hidden", arr.length >= maxCount);
       previewEl.innerHTML = "";
       if (arr.length === 0) {
-        previewEl.innerHTML = `<div class="w-full h-16 rounded-lg border border-dashed border-stone-300 flex items-center justify-center text-[11px] text-stone-400">未選択（最大3枚）</div>`;
+        previewEl.innerHTML = `<div class="w-full h-16 rounded-lg border border-dashed border-stone-300 flex items-center justify-center text-xs text-stone-400">未選択（最大${maxCount}枚）</div>`;
         return;
       }
       arr.forEach((p, idx) => {
@@ -1296,39 +1842,126 @@
 
         const del = document.createElement("button");
         del.type = "button"; del.textContent = "×";
-        del.className = "absolute -top-1.5 -right-1.5 bg-red-600 text-white rounded-full w-5 h-5 text-[11px] font-bold shadow";
+        del.className = "absolute -top-1.5 -right-1.5 bg-red-600 text-white rounded-full w-6 h-6 text-xs font-bold shadow flex items-center justify-center";
         del.onclick = (e) => { e.stopPropagation(); onDelete(idx); };
         box.appendChild(img); box.appendChild(del); previewEl.appendChild(box);
       });
     }
 
+    function renderGuessPhotoSlots() {
+      renderMultiSlot(
+        document.getElementById("guessPhotoPreview"),
+        document.getElementById("guessPhotoCount"),
+        document.getElementById("guessPhotoAddLbl"),
+        flight.guessPhotos,
+        MAX_GUESS_PHOTOS,
+        "予想メモ写真",
+        (idx) => { flight.guessPhotos.splice(idx, 1); renderGuessPhotoSlots(); }
+      );
+      document.getElementById("btnAnalyzeGuessPhotos").classList.toggle("hidden", flight.guessPhotos.length === 0);
+    }
+
+    document.getElementById("guessPhotoInput").addEventListener("change", async (e) => {
+      const files = Array.from(e.target.files || []); e.target.value = "";
+      for (const f of files) {
+        if (flight.guessPhotos.length >= MAX_GUESS_PHOTOS) { showToast(`最大${MAX_GUESS_PHOTOS}枚までです`); break; }
+        try { flight.guessPhotos.push(await resizeImageToJpeg(f, 1400)); } catch { showToast("画像の読み込みに失敗しました"); }
+      }
+      renderGuessPhotoSlots();
+    });
+
     function renderGroupPhotoSlots() {
-      renderMultiSlot(document.getElementById("groupFrontPreview"), document.getElementById("groupFrontCount"), document.getElementById("groupFrontAddLbl"), flight.groupPhotos.front, "集合写真（表）", (idx) => {
-        flight.groupPhotos.front.splice(idx, 1); flight.groupPhotosUploaded = null; flight.groupAnalyzedDone = false; renderGroupPhotoSlots();
+      renderMultiSlot(document.getElementById("groupFrontPreview"), document.getElementById("groupFrontCount"), document.getElementById("groupFrontAddLbl"), flight.groupPhotos.front, MAX_PHOTOS_PER_SIDE, "全ボトル写真（表）", (idx) => {
+        flight.groupPhotos.front.splice(idx, 1); flight.groupAnalyzedDone = false; renderGroupPhotoSlots();
       });
-      renderMultiSlot(document.getElementById("groupBackPreview"), document.getElementById("groupBackCount"), document.getElementById("groupBackAddLbl"), flight.groupPhotos.back, "集合写真（裏）", (idx) => {
-        flight.groupPhotos.back.splice(idx, 1); flight.groupPhotosUploaded = null; flight.groupAnalyzedDone = false; renderGroupPhotoSlots();
+      renderMultiSlot(document.getElementById("groupBackPreview"), document.getElementById("groupBackCount"), document.getElementById("groupBackAddLbl"), flight.groupPhotos.back, MAX_PHOTOS_PER_SIDE, "全ボトル写真（裏）", (idx) => {
+        flight.groupPhotos.back.splice(idx, 1); flight.groupAnalyzedDone = false; renderGroupPhotoSlots();
       });
       document.getElementById("btnAnalyzeGroupPhoto").classList.toggle("hidden", getPhotoArray(flight.groupPhotos).length === 0);
+
+      // 保存済みの全ボトル写真（タップ拡大＆×削除対応）
+      const exWrap = document.getElementById("existingGroupPhotosWrap");
+      const exList = document.getElementById("existingGroupPhotosList");
+      exList.innerHTML = "";
+      if (Array.isArray(flight.existingGroupPhotos) && flight.existingGroupPhotos.length > 0) {
+        exWrap.classList.remove("hidden");
+        flight.existingGroupPhotos.forEach((p, idx) => {
+          const box = document.createElement("div");
+          box.className = "relative inline-block";
+          const img = document.createElement("img");
+          img.src = p.directImageUrl;
+          img.alt = `保存済全ボトル${idx + 1}`;
+          img.className = "h-24 w-auto rounded-lg border border-indigo-200 shadow-sm cursor-zoom-in";
+          img.onclick = () => openImageLightbox(p.directImageUrl, `保存済み全ボトル写真 (${idx + 1}枚目)`);
+
+          const del = document.createElement("button");
+          del.type = "button"; del.textContent = "×";
+          del.className = "absolute -top-1.5 -right-1.5 bg-red-600 text-white rounded-full w-6 h-6 text-xs font-bold shadow flex items-center justify-center";
+          del.onclick = (e) => {
+            e.stopPropagation();
+            const removed = flight.existingGroupPhotos.splice(idx, 1)[0];
+            const fid = (removed && removed.fileId) || extractDriveFileIdFromUrl(removed && (removed.driveUrl || removed.directImageUrl));
+            const gasUrl = localStorage.getItem(GAS_URL_KEY);
+            if (fid && gasUrl) {
+              postToGasWithRetry(gasUrl, { action: "trash_drive_files", fileIds: [fid] }, 0).catch(() => {});
+            }
+            flight.wines.forEach(w => markWineDirty(w));
+            saveDraft();
+            renderGroupPhotoSlots();
+            renderBottleBar();
+            showToast("全ボトル写真を削除しました");
+          };
+          box.appendChild(img); box.appendChild(del); exList.appendChild(box);
+        });
+      } else {
+        exWrap.classList.add("hidden");
+      }
     }
 
     function renderSinglePhotoSlots() {
       const w = currentWine();
-      renderMultiSlot(document.getElementById("singleFrontPreview"), document.getElementById("singleFrontCount"), document.getElementById("singleFrontAddLbl"), w.photos.front, `ボトル#${flight.activeIdx + 1} 表ラベル`, (idx) => { w.photos.front.splice(idx, 1); renderSinglePhotoSlots(); renderBottleBar(); });
-      renderMultiSlot(document.getElementById("singleBackPreview"), document.getElementById("singleBackCount"), document.getElementById("singleBackAddLbl"), w.photos.back, `ボトル#${flight.activeIdx + 1} 裏ラベル`, (idx) => { w.photos.back.splice(idx, 1); renderSinglePhotoSlots(); renderBottleBar(); });
+      renderMultiSlot(document.getElementById("singleFrontPreview"), document.getElementById("singleFrontCount"), document.getElementById("singleFrontAddLbl"), w.photos.front, MAX_PHOTOS_PER_SIDE, `ボトル#${flight.activeIdx + 1} 表ラベル`, (idx) => {
+        w.photos.front.splice(idx, 1); markWineDirty(w); renderSinglePhotoSlots(); renderBottleBar();
+      });
+      renderMultiSlot(document.getElementById("singleBackPreview"), document.getElementById("singleBackCount"), document.getElementById("singleBackAddLbl"), w.photos.back, MAX_PHOTOS_PER_SIDE, `ボトル#${flight.activeIdx + 1} 裏ラベル`, (idx) => {
+        w.photos.back.splice(idx, 1); markWineDirty(w); renderSinglePhotoSlots(); renderBottleBar();
+      });
       document.getElementById("btnAnalyzePhoto").classList.toggle("hidden", getPhotoArray(w.photos).length === 0);
 
+      // 保存済みの単体ラベル写真（×削除対応）
       const exWrap = document.getElementById("existingPhotosWrap"), exList = document.getElementById("existingPhotosList");
       exList.innerHTML = "";
       if (Array.isArray(w.existingSavedPhotos) && w.existingSavedPhotos.length > 0) {
         exWrap.classList.remove("hidden");
         w.existingSavedPhotos.forEach((p, idx) => {
+          const box = document.createElement("div");
+          box.className = "relative inline-block";
           const img = document.createElement("img");
           img.src = p.directImageUrl;
           img.alt = `保存済${idx + 1}`;
-          img.className = "h-20 rounded-lg border border-stone-200 cursor-zoom-in";
-          img.onclick = () => openImageLightbox(p.directImageUrl, `保存済み写真 (${idx + 1}枚目)`);
-          exList.appendChild(img);
+          img.className = "h-24 w-auto rounded-lg border border-stone-200 shadow-sm cursor-zoom-in";
+          img.onclick = () => openImageLightbox(p.directImageUrl, `ボトル#${flight.activeIdx + 1} 保存済み写真 (${idx + 1}枚目)`);
+
+          const del = document.createElement("button");
+          del.type = "button"; del.textContent = "×";
+          del.className = "absolute -top-1.5 -right-1.5 bg-red-600 text-white rounded-full w-6 h-6 text-xs font-bold shadow flex items-center justify-center";
+          del.onclick = (e) => {
+            e.stopPropagation();
+            const removed = w.existingSavedPhotos.splice(idx, 1)[0];
+            const fid = (removed && removed.fileId) || extractDriveFileIdFromUrl(removed && (removed.driveUrl || removed.directImageUrl));
+            if (fid) {
+              if (!Array.isArray(w.trashedPhotoFileIds)) w.trashedPhotoFileIds = [];
+              w.trashedPhotoFileIds.push(fid);
+              const gasUrl = localStorage.getItem(GAS_URL_KEY);
+              if (gasUrl) postToGasWithRetry(gasUrl, { action: "trash_drive_files", fileIds: [fid] }, 0).catch(() => {});
+            }
+            markWineDirty(w);
+            saveDraft();
+            renderSinglePhotoSlots();
+            renderBottleBar();
+            showToast("保存済み写真を削除しました");
+          };
+          box.appendChild(img); box.appendChild(del); exList.appendChild(box);
         });
       } else { exWrap.classList.add("hidden"); }
     }
@@ -1338,17 +1971,18 @@
         const files = Array.from(e.target.files || []); e.target.value = "";
         for (const f of files) {
           if (flight.groupPhotos[key].length >= MAX_PHOTOS_PER_SIDE) { showToast(`各面最大${MAX_PHOTOS_PER_SIDE}枚までです`); break; }
-          try { flight.groupPhotos[key].push(await resizeImageToJpeg(f, 1200)); flight.groupPhotosUploaded = null; flight.groupAnalyzedDone = false; }
+          try { flight.groupPhotos[key].push(await resizeImageToJpeg(f, 1400)); flight.groupAnalyzedDone = false; }
           catch { showToast("画像の読み込みに失敗しました"); }
         }
         renderGroupPhotoSlots();
       });
       document.getElementById(`single${cap}Input`).addEventListener("change", async (e) => {
         const files = Array.from(e.target.files || []); e.target.value = "";
-        const arr = currentWine().photos[key];
+        const w = currentWine();
+        const arr = w.photos[key];
         for (const f of files) {
           if (arr.length >= MAX_PHOTOS_PER_SIDE) { showToast(`各面最大${MAX_PHOTOS_PER_SIDE}枚までです`); break; }
-          try { arr.push(await resizeImageToJpeg(f, 1200)); } catch { showToast("画像の読み込みに失敗しました"); }
+          try { arr.push(await resizeImageToJpeg(f, 1200)); markWineDirty(w); } catch { showToast("画像の読み込みに失敗しました"); }
         }
         renderSinglePhotoSlots(); renderBottleBar();
       });
@@ -1361,26 +1995,37 @@
       const unsavedGlass = flight.glassPhotos.filter(g => !g.saved).length;
       const saveBtn = document.getElementById("btnSaveGlassPhotos");
       saveBtn.classList.toggle("hidden", unsavedGlass === 0);
-      saveBtn.textContent = `☁️ 未保存のグラス写真(${unsavedGlass}枚)をDrive日別フォルダへ保存`;
+      saveBtn.textContent = `☁️ 未保存のグラス写真(${unsavedGlass}枚)をDriveへ保存`;
 
       wrap.innerHTML = "";
       flight.glassPhotos.forEach((p, idx) => {
+        const src = p.previewUrl || p.directImageUrl;
         const box = document.createElement("div"); box.className = "relative inline-block";
         const img = document.createElement("img");
-        img.src = p.previewUrl;
-        img.className = `h-20 w-auto rounded-lg border cursor-zoom-in ${p.saved ? "border-emerald-400" : "border-stone-300"}`;
-        img.onclick = () => openImageLightbox(p.previewUrl, `グラス写真 (${idx + 1}枚目)`);
+        img.src = src;
+        img.className = `h-24 w-auto rounded-lg border cursor-zoom-in ${p.saved ? "border-emerald-400" : "border-stone-300"}`;
+        img.onclick = () => openImageLightbox(src, `グラス写真 (${idx + 1}枚目)`);
         box.appendChild(img);
 
         if (p.saved) {
           const badge = document.createElement("span");
-          badge.className = "absolute bottom-1 left-1 bg-emerald-600 text-white text-[9px] px-1 rounded pointer-events-none";
+          badge.className = "absolute bottom-1 left-1 bg-emerald-600 text-white text-[10px] px-1.5 rounded pointer-events-none";
           badge.textContent = "保存済";
           box.appendChild(badge);
         }
         const del = document.createElement("button"); del.type = "button"; del.textContent = "×";
-        del.className = "absolute -top-1.5 -right-1.5 bg-red-600 text-white rounded-full w-5 h-5 text-[11px] font-bold shadow";
-        del.onclick = (e) => { e.stopPropagation(); flight.glassPhotos.splice(idx, 1); renderGlassPhotos(); };
+        del.className = "absolute -top-1.5 -right-1.5 bg-red-600 text-white rounded-full w-6 h-6 text-xs font-bold shadow flex items-center justify-center";
+        del.onclick = (e) => {
+          e.stopPropagation();
+          const removed = flight.glassPhotos.splice(idx, 1)[0];
+          const fid = removed && removed.fileId;
+          const gasUrl = localStorage.getItem(GAS_URL_KEY);
+          if (fid && gasUrl) {
+            postToGasWithRetry(gasUrl, { action: "trash_drive_files", fileIds: [fid] }, 0).catch(() => {});
+          }
+          renderGlassPhotos();
+          showToast("グラス写真を削除しました");
+        };
         box.appendChild(del); wrap.appendChild(box);
       });
     }
@@ -1395,7 +2040,7 @@
     });
 
     async function uploadUnsavedGlassPhotos(gasUrl, statusEl) {
-      const unsaved = flight.glassPhotos.filter(g => !g.saved);
+      const unsaved = flight.glassPhotos.filter(g => !g.saved && g.base64);
       if (unsaved.length === 0) return null;
       const dateStr = flight.common.date || getTodayString();
       let folderUrl = "";
@@ -1404,7 +2049,14 @@
         if (statusEl) { statusEl.classList.remove("hidden"); statusEl.textContent = `⏳ グラス写真を保存中... (${i + 1}/${unsaved.length})`; }
         const result = await postToGasWithRetry(gasUrl, { action: "upload_glass_photo", date: dateStr, index: idxInAll + 1, base64: unsaved[i].base64 }, 1);
         if (result.status !== "ok") throw new Error(result.message || "グラス写真保存失敗");
-        unsaved[i].saved = true; folderUrl = result.folderUrl || folderUrl; renderGlassPhotos();
+        unsaved[i].saved = true;
+        if (result.photo) {
+          unsaved[i].fileId = result.photo.fileId;
+          unsaved[i].driveUrl = result.photo.driveUrl;
+          unsaved[i].directImageUrl = result.photo.directImageUrl;
+        }
+        folderUrl = result.folderUrl || folderUrl;
+        renderGlassPhotos();
       }
       return folderUrl;
     }
@@ -1424,9 +2076,9 @@
     });
 
     // ==========================================
-    // 8. AI解析（定量テクニカルデータ ＋ 分かった度数・輸入元等を答え欄へ自動補完）
+    // 8. AI解析（切り出し・ブラインド予想メモ一括読取・テクニカルデータ＆出典取得）
     // ==========================================
-    const OFFICIAL_COUNTRY_LIST = "フランス / イタリア / スペイン / ドイツ / オーストリア / アメリカ / チリ / アルゼンチン / オーストラリア / ニュージーランド / 南アフリカ / ポルトガル / 日本 / ギリシャ / ジョージア / スロヴェニア / クロアチア / イギリス / ハンガリー";
+    const OFFICIAL_COUNTRY_LIST = "フランス / イタリア / スペイン / ドイツ / オーストリア / アメリカ / チリ / アルゼンチン / オーストラリア / ニュージーランド / 南アフリカ / ポルトガル / 日本 / ギリシャ / ジョージア / スロヴェニア / クロアチア / イギリス / ハンガリー / スイス / ウルグアイ";
 
     function getGeminiConfigOrPrompt() {
       const apiKey = (localStorage.getItem(GEMINI_KEY_STORAGE) || "").trim();
@@ -1442,9 +2094,16 @@
 
     function buildDirectPhotoParts(prompt, photos) {
       const parts = [{ text: prompt }];
-      photos.forEach((p, idx) => {
+      let frontNo = 0, backNo = 0;
+      photos.forEach((p) => {
         const isBack = p.side === "back" || String(p.label || "").includes("back");
-        parts.push({ text: isBack ? `【裏ラベル / インポーターシール写真 #${idx + 1}】` : `【表ラベル写真 #${idx + 1}】` });
+        if (isBack) {
+          backNo++;
+          parts.push({ text: `【裏ラベル / インポーターシール写真 back #${backNo}】` });
+        } else {
+          frontNo++;
+          parts.push({ text: `【表ラベル写真 photoIndex=${frontNo}】` });
+        }
         parts.push({ inline_data: { mime_type: "image/jpeg", data: p.base64 } });
       });
       return parts;
@@ -1525,6 +2184,17 @@
           }
 
           let fullText = "", finishReason = "";
+          const groundingSources = [];
+
+          const collectGrounding = (cand) => {
+            const chunks = cand && cand.groundingMetadata && cand.groundingMetadata.groundingChunks;
+            if (!Array.isArray(chunks)) return;
+            chunks.forEach(ch => {
+              if (ch && ch.web && isValidHttpUrl(ch.web.uri)) {
+                groundingSources.push({ url: ch.web.uri.trim(), title: (ch.web.title || "").trim() });
+              }
+            });
+          };
 
           if (useStream && res.body && res.body.getReader) {
             const reader = res.body.getReader();
@@ -1540,6 +2210,7 @@
                 const chunk = JSON.parse(jsonStr);
                 const cand = chunk.candidates && chunk.candidates[0];
                 if (cand && cand.finishReason) finishReason = cand.finishReason;
+                collectGrounding(cand);
                 const cParts = (cand && cand.content && cand.content.parts) || [];
                 for (const pt of cParts) {
                   if (!pt.text) continue;
@@ -1567,12 +2238,16 @@
             const data = await res.json();
             const cand = data.candidates && data.candidates[0];
             if (cand && cand.finishReason) finishReason = cand.finishReason;
+            collectGrounding(cand);
             const cParts = (cand && cand.content && cand.content.parts) || [];
             fullText = cParts.filter(pt => pt.text && !pt.thought).map(pt => pt.text).join("\n");
           }
 
           const parsed = parseGeminiOutput(fullText, opt.jsonMode);
-          if (parsed !== null) return parsed;
+          if (parsed !== null) {
+            if (opt.returnMeta) return { data: parsed, groundingSources };
+            return parsed;
+          }
           lastError = `AIからの応答が空でした（理由: ${finishReason || "不明"}）`;
         } catch (fetchErr) {
           if (timedOut) {
@@ -1598,6 +2273,7 @@
 
     function applyAiResultToWine(w, ai, overwriteEmptyOnly = true) {
       if (!ai) return;
+      markWineDirty(w);
       if (ai.wineType && MASTER.wineTypes.includes(ai.wineType) && (!overwriteEmptyOnly || !w.wineTypeTouched)) {
         w.wineType = ai.wineType;
       }
@@ -1615,6 +2291,95 @@
       if (ai.importer && (!overwriteEmptyOnly || !w.info.importer)) w.info.importer = String(ai.importer);
     }
 
+    // 4. ブラインド予想：メモ写真から複数本（最大20本）を一括読み取り
+    async function analyzeGuessNotesDirect(photos, onProgress) {
+      const cfg = getGeminiConfigOrPrompt();
+      if (!cfg) throw new Error("Gemini APIキーが未設定です");
+      const prompt = [
+        "あなたはWSET Diploma保持者かつ手書き・印刷テイスティングメモ解読の専門家です。",
+        "添付された写真（テイスティングノート・ブラインド予想メモ・一覧表など）から、記載されている各ワインのブラインド予想情報を順番どおり最大20本まで抽出し、以下のJSON形式で出力してください。",
+        `国名は可能な限り次から選択してください: ${OFFICIAL_COUNTRY_LIST}`,
+        "ノンヴィンテージは vintage を \"NV\"、不明な項目は null にしてください。国名・地域・品種は日本語表記にしてください。",
+        "{",
+        '  "guesses": [',
+        "    {",
+        '      "number": 1,',
+        '      "wineType": "赤 | 白 | ロゼ | オレンジ | スパークリング | 酒精強化 のいずれか（不明ならnull）",',
+        '      "variety": "予想品種（日本語）",',
+        '      "country": "予想国名（日本語）",',
+        '      "region": "予想地域・産地（日本語）",',
+        '      "vintage": "2021 または NV",',
+        '      "abv": 13.5,',
+        '      "price": 4000,',
+        '      "memo": "予想の根拠・醸造法推測メモ"',
+        "    }",
+        "  ]",
+        "}"
+      ].join("\n");
+      const parts = [{ text: prompt }];
+      photos.forEach((p, idx) => {
+        parts.push({ text: `【メモ写真 #${idx + 1}】` });
+        parts.push({ inline_data: { mime_type: "image/jpeg", data: p.base64 } });
+      });
+      const parsed = await callGeminiDirectStream(cfg.apiKey, cfg.model, parts, { jsonMode: true, thinkingLevel: cfg.thinkingLevel }, onProgress);
+      return Array.isArray(parsed) ? parsed : (parsed.guesses || parsed.wines || []);
+    }
+
+    document.getElementById("btnAnalyzeGuessPhotos").addEventListener("click", async () => {
+      const cfg = getGeminiConfigOrPrompt();
+      if (!cfg || flight.guessPhotos.length === 0) return;
+      const btn = document.getElementById("btnAnalyzeGuessPhotos");
+      const statusEl = document.getElementById("guessAnalyzeStatus");
+      btn.disabled = true;
+      btn.textContent = "⏳ メモ写真から予想を読み取り中...";
+      statusEl.classList.remove("hidden");
+      statusEl.textContent = `⏳ ${cfg.model} (${cfg.thinkingLevel}) で写真からブラインド予想を読み取っています...`;
+
+      await acquireWakeLock();
+      try {
+        let lp = "解析中...";
+        const detected = await analyzeGuessNotesDirect(flight.guessPhotos, (sec, phase) => {
+          if (phase) lp = phase;
+          statusEl.textContent = `⏳ メモ読取中（${sec}秒・${lp}）`;
+        });
+        const targetLen = Math.min(MAX_BOTTLES, detected.length);
+        while (flight.wines.length < targetLen) flight.wines.push(createWineEntry());
+
+        const summary = [];
+        for (let i = 0; i < targetLen; i++) {
+          const g = detected[i] || {};
+          const w = flight.wines[i];
+          markWineDirty(w);
+          if (g.wineType && MASTER.wineTypes.includes(g.wineType) && !w.wineTypeTouched) w.wineType = g.wineType;
+          if (g.variety) w.guess.variety = String(g.variety);
+          if (g.country) w.guess.country = normalizeCountryName(g.country);
+          if (g.region) w.guess.region = String(g.region);
+          if (g.vintage) w.guess.vintage = String(g.vintage);
+          if (g.abv) {
+            const normAbv = normalizeAbvToStep(g.abv);
+            if (normAbv) w.guess.abv = normAbv;
+          }
+          if (g.price !== null && g.price !== undefined && !isNaN(Number(String(g.price).replace(/[^0-9]/g, "")))) {
+            const pNum = String(g.price).replace(/[^0-9]/g, "");
+            if (pNum) w.guess.price = pNum;
+          }
+          if (g.memo) w.guess.memo = String(g.memo);
+          const desc = [w.guess.variety, w.guess.country, w.guess.region, w.guess.vintage, w.guess.abv ? `${w.guess.abv}%` : ""].filter(Boolean).join(" / ");
+          summary.push(`<div><b>#${i + 1} (${w.wineType})</b>: ${escapeHtml(desc || "-")}</div>`);
+        }
+        saveDraft();
+        renderAll();
+        statusEl.innerHTML = `<div class="font-bold text-emerald-700">✅ ${targetLen}本分のブラインド予想を取り込みました！</div>` + summary.join("");
+        showToast(`${targetLen}本分の予想を取り込みました`);
+      } catch (err) {
+        statusEl.textContent = `❌ 読み取りエラー: ${err.message}`;
+      } finally {
+        await releaseWakeLock();
+        btn.disabled = false;
+        btn.textContent = "✨ 写真からブラインド予想を一括読み取り";
+      }
+    });
+
     async function analyzeSingleWineDirect(photos, onProgress) {
       const cfg = getGeminiConfigOrPrompt();
       if (!cfg) throw new Error("Gemini APIキーが未設定です");
@@ -1625,7 +2390,7 @@
         "ノンヴィンテージの場合は vintage を \"NV\" にしてください。不明な項目は null にしてください。国名・地域・品種は日本語表記にしてください。",
         "{",
         '  "wineName": "生産者名＋キュヴェ名",',
-        '  "wineType": "赤 | 白 | ロゼ | オレンジ | スパークリング のいずれか（不明ならnull）",',
+        '  "wineType": "赤 | 白 | ロゼ | オレンジ | スパークリング | 酒精強化 のいずれか（不明ならnull）",',
         '  "vintage": "2021 または NV",',
         '  "country": "国名",',
         '  "region": "産地・アペラシオン",',
@@ -1643,23 +2408,24 @@
       if (!cfg) throw new Error("Gemini APIキーが未設定です");
       const dirText = order === "right_to_left" ? "各写真の中で【右端から左端へ向かって】" : "各写真の中で【左端から右端へ向かって】";
       const prompt = [
-        "あなたはWSET Diploma保持者かつワインラベル解析の専門家です。",
-        "添付された複数の写真には、以下のケースが混在している可能性があります：",
-        "・複数の写真に分けて別々のボトル群が写っている（例：1枚目に赤6本、2枚目に白6本）",
-        "・同じボトルのズームアップ写真や、裏ラベル（インポーターシール）の写真が含まれている",
+        "あなたはWSET Diploma保持者かつワインラベル解析・物体位置検出の専門家です。",
+        "添付された複数の写真には、複数枚に分けた別々のボトル群や、同じボトルのズーム・裏ラベル写真が含まれる場合があります。",
         "",
         "すべての画像を視覚的に見比べ、以下のルールで厳密に抽出してください：",
-        "1. 同じボトルのズームアップ写真や裏ラベル写真は重複カウントせず、同一ボトルの情報（銘柄・ヴィンテージ・度数・輸入元等）を1件に統合すること。",
-        `2. 別々のユニークなボトルは、表ラベル写真の1枚目→2枚目→3枚目の順、かつ ${dirText} 並んだ順にすべてリストアップすること（最大12本まで）。`,
-        `3. 国名は可能な限り次から選択すること: ${OFFICIAL_COUNTRY_LIST}`,
-        "4. ノンヴィンテージは vintage を \"NV\"、不明な項目は null にすること。国名・地域・品種は日本語表記にすること。",
+        "1. 同じボトルのズームアップ写真や裏ラベル写真は重複カウントせず、同一ボトルの情報を1件に統合すること。",
+        `2. 別々のユニークなボトルは、表ラベル写真の photoIndex=1 → 2 → 3 の順、かつ ${dirText} 並んだ順にすべてリストアップすること（最大20本まで）。`,
+        "3. 各ボトルについて、そのボトル全体（キャップ上部から底面、またはラベルがはっきり写っている範囲）が最も鮮明に写っている表ラベル写真の photoIndex（1始まり整数）と、バウンディングボックス box_2d: [ymin, xmin, ymax, xmax]（0〜1000の整数正規化座標）を必ず返すこと。",
+        `4. 国名は可能な限り次から選択すること: ${OFFICIAL_COUNTRY_LIST}`,
+        "5. ノンヴィンテージは vintage を \"NV\"、不明な項目は null にすること。国名・地域・品種は日本語表記にすること。",
         "",
         "{",
         '  "wines": [',
         "    {",
         '      "position": 1,',
+        '      "photoIndex": 1,',
+        '      "box_2d": [100, 50, 920, 220],',
         '      "wineName": "生産者名＋キュヴェ名",',
-        '      "wineType": "赤 | 白 | ロゼ | オレンジ | スパークリング のいずれか（不明ならnull）",',
+        '      "wineType": "赤 | 白 | ロゼ | オレンジ | スパークリング | 酒精強化 のいずれか（不明ならnull）",',
         '      "vintage": "2021 または NV",',
         '      "country": "国名",',
         '      "region": "産地・アペラシオン",',
@@ -1676,7 +2442,7 @@
 
     let searchToolUnavailableInSession = false;
 
-    function extractTechnicalMapFromAnyResponse(resp, count) {
+    function extractTechnicalMapFromAnyResponse(resp, count, groundingSources) {
       const resultMap = {};
       if (!resp) return resultMap;
 
@@ -1686,17 +2452,27 @@
         try { parsedObj = parseGeminiOutput(resp, true); } catch {}
       }
 
+      const fallbackSource = Array.isArray(groundingSources) && groundingSources.length > 0 ? groundingSources[0] : null;
+
       if (parsedObj) {
         const arr = Array.isArray(parsedObj) ? parsedObj : (Array.isArray(parsedObj.items) ? parsedObj.items : (Array.isArray(parsedObj.wines) ? parsedObj.wines : null));
         if (arr) {
           arr.forEach((entry, i) => {
             if (!entry) return;
-            const text = entry.technicalData || entry.technical_data || entry.data || entry.summary || (typeof entry === "string" ? entry : "");
+            const rawText = entry.technicalData || entry.technical_data || entry.data || entry.summary || (typeof entry === "string" ? entry : "");
             const idxNum = Number(entry.index || entry.position || entry.id);
             const targetIdx = (!isNaN(idxNum) && idxNum >= 1 && idxNum <= count) ? (idxNum - 1) : i;
             if (targetIdx >= 0 && targetIdx < count) {
+              let sUrl = isValidHttpUrl(entry.sourceUrl) ? entry.sourceUrl.trim() : "";
+              let sTitle = entry.sourceTitle ? String(entry.sourceTitle).trim() : "";
+              if (!sUrl && count === 1 && fallbackSource) {
+                sUrl = fallbackSource.url;
+                sTitle = sTitle || fallbackSource.title;
+              }
               resultMap[targetIdx] = {
-                technicalData: text ? String(text).trim().slice(0, 1900) : "",
+                technicalData: cleanTechnicalDataText(rawText).slice(0, 1900),
+                sourceUrl: sUrl,
+                sourceTitle: sTitle,
                 meta: {
                   abv: entry.abv,
                   importer: entry.importer,
@@ -1713,44 +2489,38 @@
         }
       }
 
-      // プレーンテキストフォールバック
       const rawText = String(resp || "").trim();
       if (!rawText) return resultMap;
       if (count === 1) {
-        resultMap[0] = { technicalData: rawText.slice(0, 1900), meta: {} };
+        resultMap[0] = {
+          technicalData: cleanTechnicalDataText(rawText).slice(0, 1900),
+          sourceUrl: fallbackSource ? fallbackSource.url : "",
+          sourceTitle: fallbackSource ? fallbackSource.title : "",
+          meta: {}
+        };
         return resultMap;
-      }
-      const regex = /(?:===+\s*WINE[_\s-]*(\d+)\s*===+|###+\s*WINE[_\s-]*(\d+))/gi;
-      const matches = [];
-      let m;
-      while ((m = regex.exec(rawText)) !== null) {
-        const num = Number(m[1] || m[2]);
-        matches.push({ num, start: m.index + m[0].length, headerStart: m.index });
-      }
-      for (let i = 0; i < matches.length; i++) {
-        const cur = matches[i];
-        const end = (i + 1 < matches.length) ? matches[i + 1].headerStart : rawText.length;
-        const body = rawText.slice(cur.start, end).trim().slice(0, 1900);
-        if (cur.num >= 1 && cur.num <= count && body) resultMap[cur.num - 1] = { technicalData: body, meta: {} };
       }
       return resultMap;
     }
 
-    /** テクニカルデータ取得時に分かった度数・輸入元・品種等も答え合わせ欄の空欄に自動入力 */
     function applyTechEntryToWine(w, techEntry) {
       if (!techEntry) return false;
       let updated = false;
       if (techEntry.technicalData) {
-        w.info.technicalData = techEntry.technicalData;
+        w.info.technicalData = cleanTechnicalDataText(techEntry.technicalData);
+        updated = true;
+      }
+      if (techEntry.sourceUrl && isValidHttpUrl(techEntry.sourceUrl)) {
+        w.info.technicalSourceUrl = techEntry.sourceUrl.trim();
+        w.info.technicalSourceTitle = (techEntry.sourceTitle || "").trim();
         updated = true;
       }
       if (techEntry.meta) {
         const meta = { ...techEntry.meta };
-        // "不明" や "非公開" のような文字列は入力欄に入れない
         const cleanVal = (v) => {
           if (v === null || v === undefined) return null;
           const s = String(v).trim();
-          if (!s || /^(null|不明|非公開|なし|n\/a|-)$/i.test(s)) return null;
+          if (!s || /^(null|不明|非公開|確認不可|なし|n\/a|-)$/i.test(s)) return null;
           return s;
         };
         meta.importer = cleanVal(meta.importer);
@@ -1761,6 +2531,7 @@
         meta.abv = cleanVal(meta.abv);
         applyAiResultToWine(w, meta, true);
       }
+      if (updated) markWineDirty(w);
       return updated;
     }
 
@@ -1786,16 +2557,11 @@
         `以下の${wineEntries.length}本のワインそれぞれについて、公式テクニカルシートや生産者・日本正規輸入元の資料に基づき、定量的なテクニカルデータを調査し、必ず下記のJSON形式で出力してください。`,
         "",
         "【重要ルール】",
-        "1. technicalData には必ず以下の定量項目を「・」の箇条書き（プレーンテキスト、マークダウンの**は使わない）で400〜600文字程度にまとめること：",
-        "   ・品種 / ブレンド比率（例: カベルネ・ソーヴィニヨン 55%、メルロー 40%、プティ・ヴェルド 5%）",
-        "   ・発酵容器と使用比率（樽発酵・ステンレスタンク・コンクリート等の別と比率%）",
-        "   ・樽熟成（樽材［フレンチオーク/アメリカンオーク等］・新樽比率%・樽熟成期間）",
-        "   ・瓶熟成期間（リリース前の瓶内熟成期間・シュール・リー期間など）",
-        "   ・分析値（酸度 g/L・残糖 g/L・pH・アルコール度数%）",
-        "   ・畑 / 土壌 / 標高 / 樹齢",
-        "   ・醸造・スタイル特記事項（MLF有無、全房比率、清澄/濾過など）",
-        "   ※確認できない数値は捏造せず「非公開」または「確認不可」と記載すること。",
-        `2. さらに、分かった「abv（数値）」「importer（日本正規輸入元名）」「variety」「country（${OFFICIAL_COUNTRY_LIST}から選択）」「region」「vintage」もJSONの独立フィールドとして返すこと（不明なら null）。`,
+        "1. technicalData には、確認できた項目だけを「・」の箇条書き（プレーンテキスト、マークダウンの**は使わない）でまとめること：",
+        "   候補項目：品種/ブレンド比率、発酵容器と比率、樽熟成（樽材・新樽比率・期間）、瓶熟成期間、分析値（酸度・残糖・pH・度数）、畑/土壌/標高/樹齢、醸造/スタイル特記事項",
+        "   ★絶対厳守：確認できなかった項目や非公開の項目は出力に含めず行ごと省略すること。「確認不可」「非公開」「不明」などの文字列は一切書かないこと。",
+        `2. 分かった「abv（数値）」「importer（日本正規輸入元名）」「variety」「country（${OFFICIAL_COUNTRY_LIST}から選択）」「region」「vintage」もJSONフィールドとして返すこと（不明なら null）。`,
+        "3. 調査で参照した最も信頼性の高い公式サイト・インポーター等の出典URLを1つだけ sourceUrl と sourceTitle に返すこと（確かなURLが無い場合は null にし、架空URLは絶対に作らないこと）。",
         "",
         "対象ワイン:",
         listLines,
@@ -1806,41 +2572,43 @@
         "    {",
         '      "index": 1,',
         '      "abv": 13.5,',
-        '      "importer": "日本正規輸入元名（分かれば。不明ならnull）",',
+        '      "importer": "日本正規輸入元名（不明ならnull）",',
         '      "variety": "主要品種（日本語）",',
         '      "country": "国名（日本語）",',
         '      "region": "産地・アペラシオン（日本語）",',
-        '      "vintage": "2021 または NV（分かれば）",',
-        '      "technicalData": "・品種/ブレンド比率: ...\\n・発酵容器と比率: ...\\n・樽熟成(樽材/新樽比率/期間): ...\\n・瓶熟成期間: ...\\n・分析値(酸度/残糖/pH/度数): ...\\n・畑/土壌/樹齢: ...\\n・醸造/スタイル: ..."',
+        '      "vintage": "2021 または NV",',
+        '      "sourceUrl": "https://example.com/... または null",',
+        '      "sourceTitle": "出典サイト名またはページ名（不明ならnull）",',
+        '      "technicalData": "・品種/ブレンド比率: ...\\n・樽熟成: ...\\n・畑/土壌: ..."',
         "    }",
         "  ]",
         "}"
       ].join("\n");
 
-      let resp = null;
+      let respObj = null;
       if (!searchToolUnavailableInSession) {
         try {
-          resp = await callGeminiDirectStream(cfg.apiKey, cfg.model, [{ text: prompt }], {
-            jsonMode: false, useSearch: true, thinkingLevel: cfg.thinkingLevel
+          respObj = await callGeminiDirectStream(cfg.apiKey, cfg.model, [{ text: prompt }], {
+            jsonMode: false, useSearch: true, thinkingLevel: cfg.thinkingLevel, returnMeta: true
           }, onProgress);
         } catch (err) {
           if (err.httpStatus === 429 || err.httpStatus === 400 || /429|400|quota|search/i.test(String(err.message || ""))) {
             searchToolUnavailableInSession = true;
             if (onProgress) onProgress(0, "AI知識モードで生成中...");
-            resp = await callGeminiDirectStream(cfg.apiKey, cfg.model, [{ text: prompt }], {
-              jsonMode: true, useSearch: false, thinkingLevel: cfg.thinkingLevel
+            respObj = await callGeminiDirectStream(cfg.apiKey, cfg.model, [{ text: prompt }], {
+              jsonMode: true, useSearch: false, thinkingLevel: cfg.thinkingLevel, returnMeta: true
             }, onProgress);
           } else {
             throw err;
           }
         }
       } else {
-        resp = await callGeminiDirectStream(cfg.apiKey, cfg.model, [{ text: prompt }], {
-          jsonMode: true, useSearch: false, thinkingLevel: cfg.thinkingLevel
+        respObj = await callGeminiDirectStream(cfg.apiKey, cfg.model, [{ text: prompt }], {
+          jsonMode: true, useSearch: false, thinkingLevel: cfg.thinkingLevel, returnMeta: true
         }, onProgress);
       }
 
-      const map = extractTechnicalMapFromAnyResponse(resp, wineEntries.length);
+      const map = extractTechnicalMapFromAnyResponse(respObj.data, wineEntries.length, respObj.groundingSources);
       if (Object.keys(map).length === 0) {
         throw new Error("テクニカルデータの抽出に失敗しました（応答形式エラー）");
       }
@@ -1861,7 +2629,7 @@
         const chunk = targets.slice(b * TECH_BATCH_SIZE, (b + 1) * TECH_BATCH_SIZE);
         const rangeLabel = chunk.map(c => `#${c.idx + 1}`).join(",");
         let lastPhase = "調査中...";
-        if (onStatusUpdate) onStatusUpdate(`⏳ [2/2] 定量テクニカルデータをAI取得中（グループ ${b + 1}/${totalBatches}：${rangeLabel}）...`);
+        if (onStatusUpdate) onStatusUpdate(`⏳ [2/2] テクニカルデータをAI取得中（グループ ${b + 1}/${totalBatches}：${rangeLabel}）...`);
         try {
           const map = await fetchTechnicalDataBatchDirect(chunk, (sec, phase) => {
             if (phase) lastPhase = phase;
@@ -1892,7 +2660,7 @@
       await acquireWakeLock();
       try {
         let lastPhase = "接続中...";
-        targetEl.innerHTML = `⏳ [1/2] ${cfg.model} (${cfg.thinkingLevel}) で全${allPhotos.length}枚をAI解析中...`;
+        targetEl.innerHTML = `⏳ [1/2] ${cfg.model} (${cfg.thinkingLevel}) で全${allPhotos.length}枚をAI解析・ボトル切り出し中...`;
         const detected = await analyzeAllLineupPhotosDirect(allPhotos, flight.common.lineupOrder || "left_to_right", (sec, phase) => {
           if (phase) lastPhase = phase;
           targetEl.innerHTML = `⏳ [1/2] ${cfg.model} (${cfg.thinkingLevel}) 解析中（${sec}秒・${lastPhase}）`;
@@ -1900,7 +2668,28 @@
 
         const targetLen = Math.min(MAX_BOTTLES, detected.length);
         while (flight.wines.length < targetLen) flight.wines.push(createWineEntry());
-        for (let i = 0; i < targetLen; i++) applyAiResultToWine(flight.wines[i], detected[i], true);
+
+        // 1本1本切り出して単体ラベル写真に表示
+        const frontPhotos = flight.groupPhotos.front || [];
+        let croppedCount = 0;
+        for (let i = 0; i < targetLen; i++) {
+          const det = detected[i];
+          const w = flight.wines[i];
+          applyAiResultToWine(w, det, true);
+
+          if (det && Array.isArray(det.box_2d) && frontPhotos.length > 0) {
+            const pIdx = Math.max(0, Math.min(frontPhotos.length - 1, (Number(det.photoIndex) || 1) - 1));
+            const srcPhoto = frontPhotos[pIdx];
+            if (srcPhoto && srcPhoto.previewUrl) {
+              const cropped = await cropBottleFromPhoto(srcPhoto.previewUrl, det.box_2d);
+              if (cropped && w.photos.front.length < MAX_PHOTOS_PER_SIDE) {
+                w.photos.front = w.photos.front.filter(x => !x.isCropped);
+                w.photos.front.unshift(cropped);
+                croppedCount++;
+              }
+            }
+          }
+        }
         saveDraft();
         renderAll();
 
@@ -1915,13 +2704,13 @@
         for (let i = 0; i < targetLen; i++) {
           const w = flight.wines[i];
           const extra = [w.info.country, w.info.variety, w.info.vintage, w.info.abv ? `${w.info.abv}%` : "", w.info.importer].filter(Boolean).join(" / ");
-          summaryLines.push(`<div><b>#${i + 1} (${w.wineType})</b>: ${w.info.wineName || "読取不明"}（${extra || "-"}）${w.info.technicalData ? " 🔬" : ""}</div>`);
+          summaryLines.push(`<div><b>#${i + 1} (${w.wineType})</b>: ${escapeHtml(w.info.wineName || "読取不明")}（${escapeHtml(extra || "-")}）${w.info.technicalData ? " 🔬" : ""}</div>`);
         }
         const overflowNote = detected.length > MAX_BOTTLES
-          ? `<div class="text-amber-700 text-[11px]">※ 計${detected.length}本検出されたため、上限の${MAX_BOTTLES}本まで反映しました。</div>` : "";
+          ? `<div class="text-amber-700 text-xs">※ 計${detected.length}本検出されたため、上限の${MAX_BOTTLES}本まで反映しました。</div>` : "";
         const techErrNote = techRes.errors.length > 0
-          ? `<div class="text-red-700 text-[11px] font-bold">⚠️ テクニカルデータ取得エラー: ${techRes.errors.join(" / ")}</div>` : "";
-        targetEl.innerHTML = `<div class="font-bold text-emerald-700">✅ ${targetLen}本のラベル解析＆定量テクニカルデータ取得（${techRes.fetched}本）が完了しました！</div>` + overflowNote + techErrNote + summaryLines.join("");
+          ? `<div class="text-red-700 text-xs font-bold">⚠️ テクニカルデータ取得エラー: ${escapeHtml(techRes.errors.join(" / "))}</div>` : "";
+        targetEl.innerHTML = `<div class="font-bold text-emerald-700">✅ ${targetLen}本の読み取り・切り出し（${croppedCount}本）・テクニカルデータ取得（${techRes.fetched}本）が完了しました！</div>` + overflowNote + techErrNote + summaryLines.join("");
         return detected;
       } finally {
         await releaseWakeLock();
@@ -1932,17 +2721,17 @@
       if (!getGeminiConfigOrPrompt()) return;
       const btn = document.getElementById("btnAnalyzeGroupPhoto");
       btn.disabled = true;
-      btn.textContent = "⏳ ラベル解析 ＆ 定量テクニカルデータ取得中...";
+      btn.textContent = "⏳ 全ボトル一括読み取り中...";
       try {
         await runGroupLineupAnalysisWithTech(document.getElementById("groupAnalyzeStatus"));
-        showToast("全ボトルの読取＆テクニカルデータ取得が完了しました");
+        showToast("全ボトル一括読み取り＆切り出しが完了しました");
       } catch (err) {
         const st = document.getElementById("groupAnalyzeStatus");
         st.classList.remove("hidden");
-        st.textContent = `❌ 集合写真解析エラー: ${err.message}`;
+        st.textContent = `❌ 全ボトル写真解析エラー: ${err.message}`;
       } finally {
         btn.disabled = false;
-        btn.textContent = "✨ 集合写真から全ボトル一括AI読取 ＆ 定量テクニカルデータ取得";
+        btn.textContent = "✨ 全ボトル一括読み取り";
       }
     });
 
@@ -1955,7 +2744,7 @@
       const btn = document.getElementById("btnAnalyzePhoto");
       const statusEl = document.getElementById("aiAnalyzeStatus");
       btn.disabled = true;
-      btn.textContent = "⏳ AI解析 ＆ 定量テクニカルデータ取得中...";
+      btn.textContent = "⏳ AI解析 ＆ テクニカルデータ取得中...";
       statusEl.textContent = `⏳ [1/2] ${cfg.model} (${cfg.thinkingLevel}) で表・裏ラベルを解析中...`;
       statusEl.classList.remove("hidden");
 
@@ -1971,7 +2760,7 @@
 
         if (!isPlaceholderWineName(w.info.wineName) && !w.info.technicalData) {
           let tp = "調査中...";
-          statusEl.textContent = `⏳ [2/2] 「${w.info.wineName}」の定量テクニカルデータを取得中...`;
+          statusEl.textContent = `⏳ [2/2] 「${w.info.wineName}」のテクニカルデータを取得中...`;
           const map = await fetchTechnicalDataBatchDirect([{ idx: flight.activeIdx, wine: w }], (sec, phase) => {
             if (phase) tp = phase;
             statusEl.textContent = `⏳ [2/2] テクニカルデータ取得中（${sec}秒・${tp}）`;
@@ -1979,14 +2768,14 @@
           applyTechEntryToWine(w, map[0]);
         }
         saveDraft(); renderAll();
-        statusEl.textContent = "✅ ラベル情報＆定量テクニカルデータを自動入力しました！";
+        statusEl.textContent = "✅ ラベル情報＆テクニカルデータを自動入力しました！";
         showToast("自動入力が完了しました");
       } catch (err) {
         statusEl.textContent = `❌ AI解析エラー: ${err.message}`;
       } finally {
         await releaseWakeLock();
         btn.disabled = false;
-        btn.textContent = "✨ このボトルの写真からAI自動入力 ＆ 定量テクニカルデータ取得";
+        btn.textContent = "✨ このボトルの写真からAI自動入力 ＆ テクニカルデータ取得";
       }
     });
 
@@ -2001,7 +2790,7 @@
         const map = await fetchTechnicalDataBatchDirect([{ idx: flight.activeIdx, wine: w }], (sec) => { btn.textContent = `⏳ 調査中(${sec}秒)...`; });
         applyTechEntryToWine(w, map[0]);
         saveDraft(); renderAll();
-        showToast("定量テクニカルデータ＆詳細情報を取得しました");
+        showToast("テクニカルデータ＆出典を取得しました");
       } catch (err) {
         showToast(`取得失敗: ${err.message}`);
       } finally {
@@ -2012,10 +2801,16 @@
     });
 
     // ==========================================
-    // 9. 履歴呼び出し
+    // 9. 検索画面（登録順修正・日単位＆単体削除・全ボトル＆グラス写真復元）
     // ==========================================
     let cachedHistory = [];
     const historyModal = document.getElementById("historyModal");
+    const historySearchInput = document.getElementById("historySearchInput");
+    const btnClearHistorySearch = document.getElementById("btnClearHistorySearch");
+
+    function updateHistoryClearBtn() {
+      btnClearHistorySearch.classList.toggle("hidden", !historySearchInput.value);
+    }
 
     async function loadHistoryList() {
       const gasUrl = localStorage.getItem(GAS_URL_KEY);
@@ -2028,42 +2823,133 @@
         cachedHistory = result.items || [];
         renderHistoryItems();
       } catch (err) {
-        listEl.innerHTML = `<div class="text-center text-red-700 py-6 text-xs">❌ 読み込み失敗: ${err.message}</div>`;
+        listEl.innerHTML = `<div class="text-center text-red-700 py-6 text-xs">❌ 読み込み失敗: ${escapeHtml(err.message)}</div>`;
       }
+    }
+
+    async function deleteHistoryPages(pageIds, options = {}) {
+      const gasUrl = localStorage.getItem(GAS_URL_KEY);
+      if (!gasUrl) { showToast("GAS URLを設定してください"); return false; }
+      const res = await postToGasWithRetry(gasUrl, {
+        action: "delete",
+        pageIds: pageIds,
+        deleteGroupPhotos: !!options.deleteGroupPhotos,
+        deleteGlassDate: options.deleteGlassDate || "",
+        extraPhotoFileIds: options.extraPhotoFileIds || []
+      }, 1);
+      if (res.status !== "ok") throw new Error(res.message || "削除エラー");
+
+      const delSet = new Set(pageIds);
+      cachedHistory = cachedHistory.filter(it => !delSet.has(it.pageId));
+
+      const beforeLen = flight.wines.length;
+      flight.wines = flight.wines.filter(w => !w.notionPageId || !delSet.has(w.notionPageId));
+      if (flight.wines.length === 0) {
+        flight.wines = [createWineEntry()];
+        flight.activeIdx = 0;
+      } else if (flight.activeIdx >= flight.wines.length) {
+        flight.activeIdx = flight.wines.length - 1;
+      }
+      if (options.deleteGroupPhotos && options.deleteGlassDate && flight.common.date === options.deleteGlassDate) {
+        flight.existingGroupPhotos = [];
+        flight.glassPhotos = [];
+      }
+      if (beforeLen !== flight.wines.length || options.deleteGroupPhotos) {
+        saveDraft();
+        renderAll();
+      }
+      return true;
     }
 
     function renderHistoryItems() {
       const listEl = document.getElementById("historyList");
-      const q = (document.getElementById("historySearchInput").value || "").trim().toLowerCase();
+      const q = (historySearchInput.value || "").trim().toLowerCase();
       const filtered = cachedHistory.filter(item => !q || `${item.wineName} ${item.date} ${item.country} ${item.variety} ${item.wineType}`.toLowerCase().includes(q));
       if (filtered.length === 0) { listEl.innerHTML = `<div class="text-center text-stone-400 py-8 text-xs">該当する記録がありません</div>`; return; }
 
-      const byDate = {};
-      filtered.forEach(item => { const key = item.date || "日付なし"; if (!byDate[key]) byDate[key] = []; byDate[key].push(item); });
+      const dateKeys = [];
+      const dateSeen = new Set();
+      filtered.forEach(item => {
+        const key = item.date || "日付なし";
+        if (!dateSeen.has(key)) { dateSeen.add(key); dateKeys.push(key); }
+      });
+      dateKeys.sort().reverse();
 
       listEl.innerHTML = "";
-      Object.keys(byDate).sort().reverse().forEach(dateKey => {
-        const allSameDay = cachedHistory.filter(it => (it.date || "日付なし") === dateKey);
-        const orderedDay = [...allSameDay].sort((a, b) => (a.createdTime || "").localeCompare(b.createdTime || ""));
+      dateKeys.forEach(dateKey => {
+        const orderedDay = cachedHistory
+          .filter(it => (it.date || "日付なし") === dateKey)
+          .sort((a, b) => (a.orderIndex ?? 0) - (b.orderIndex ?? 0));
+
         const groupCard = document.createElement("div");
         groupCard.className = "rounded-xl border border-stone-300 bg-stone-50/70 overflow-hidden";
 
         const header = document.createElement("div");
         header.className = "px-3 py-2 bg-stone-200/70 flex flex-wrap items-center justify-between gap-2";
-        header.innerHTML = `<span class="text-xs font-bold text-stone-800">📅 ${dateKey}（計 ${orderedDay.length} 本）</span>`;
+        header.innerHTML = `<span class="text-xs font-bold text-stone-800">📅 ${escapeHtml(dateKey)}（計 ${orderedDay.length} 本）</span>`;
+
+        const hdrBtns = document.createElement("div");
+        hdrBtns.className = "flex items-center gap-1.5 flex-wrap";
+
         const batchBtn = document.createElement("button");
         batchBtn.type = "button";
         batchBtn.className = "bg-[#722f37] hover:bg-[#5c252c] text-white text-xs font-bold px-2.5 py-1.5 rounded-lg shadow-sm";
-        batchBtn.textContent = `📥 この日の全${Math.min(MAX_BOTTLES, orderedDay.length)}本を一括読込`;
+        batchBtn.textContent = `📥 全${Math.min(MAX_BOTTLES, orderedDay.length)}本一括読込`;
         batchBtn.onclick = () => loadSameDayRecords(dateKey, orderedDay.slice(0, MAX_BOTTLES), batchBtn);
-        header.appendChild(batchBtn); groupCard.appendChild(header);
+
+        const delDayBtn = document.createElement("button");
+        delDayBtn.type = "button";
+        delDayBtn.className = "bg-red-700 hover:bg-red-800 text-white text-xs font-bold px-2.5 py-1.5 rounded-lg shadow-sm";
+        delDayBtn.textContent = "🗑 日削除";
+        delDayBtn.onclick = () => {
+          openConfirmModal(
+            "この日のデータを全削除",
+            `${dateKey} の全${orderedDay.length}本を Notion から削除し、Googleドライブ上のバックアップJSON・ラベル写真・グラス写真もゴミ箱へ移します。よろしいですか？`,
+            async () => {
+              delDayBtn.disabled = true;
+              delDayBtn.textContent = "削除中...";
+              try {
+                await deleteHistoryPages(orderedDay.map(x => x.pageId), { deleteGroupPhotos: true, deleteGlassDate: dateKey });
+                renderHistoryItems();
+                showToast(`${dateKey} のデータを削除しました`);
+              } catch (err) {
+                showToast(`削除失敗: ${err.message}`);
+                delDayBtn.disabled = false;
+                delDayBtn.textContent = "🗑 日削除";
+              }
+            }
+          );
+        };
+
+        hdrBtns.appendChild(batchBtn);
+        hdrBtns.appendChild(delDayBtn);
+        header.appendChild(hdrBtns);
+        groupCard.appendChild(header);
 
         const body = document.createElement("div"); body.className = "p-2 space-y-1.5";
         orderedDay.forEach((item, i) => {
           const row = document.createElement("div");
           row.className = "p-2.5 rounded-lg border border-stone-200 bg-white flex items-center justify-between gap-2";
-          row.innerHTML = `<div class="min-w-0 flex-1"><div class="flex items-center gap-1.5 text-[11px] text-stone-500"><span class="font-bold">#${i + 1}</span>${renderTypeDotHtml(item.wineType)}<span>${item.wineType || ""}</span></div><div class="font-bold text-stone-800 truncate text-xs sm:text-sm">${item.wineName || "無題"}</div><div class="text-[11px] text-stone-500 truncate">${[item.country, item.variety, item.vintage].filter(Boolean).join(" / ") || "-"}</div></div><button type="button" class="btn-load-one shrink-0 bg-stone-100 hover:bg-stone-200 text-stone-800 border border-stone-300 text-xs font-bold px-2.5 py-1.5 rounded-lg">1本読込</button>`;
+          row.innerHTML = `<div class="min-w-0 flex-1"><div class="flex items-center gap-1.5 text-xs text-stone-500"><span class="font-bold">#${i + 1}</span>${renderTypeDotHtml(item.wineType)}<span>${escapeHtml(item.wineType || "")}</span></div><div class="font-bold text-stone-800 truncate text-sm">${escapeHtml(item.wineName || "無題")}</div><div class="text-xs text-stone-500 truncate">${escapeHtml([item.country, item.variety, item.vintage].filter(Boolean).join(" / ") || "-")}</div></div><div class="flex items-center gap-1.5 shrink-0"><button type="button" class="btn-load-one bg-stone-100 hover:bg-stone-200 text-stone-800 border border-stone-300 text-xs font-bold px-2.5 py-1.5 rounded-lg">読込</button><button type="button" class="btn-del-one bg-red-50 hover:bg-red-100 text-red-700 border border-red-200 text-xs font-bold px-2 py-1.5 rounded-lg">🗑</button></div>`;
           row.querySelector(".btn-load-one").addEventListener("click", (e) => loadSingleRecordIntoSlot(item, flight.activeIdx, e.currentTarget));
+          row.querySelector(".btn-del-one").addEventListener("click", (e) => {
+            const b = e.currentTarget;
+            openConfirmModal(
+              "このボトルを削除",
+              `「${item.wineName || "無題"}」を Notion から削除し、GoogleドライブのバックアップJSONと単体ラベル写真もゴミ箱へ移しますか？`,
+              async () => {
+                b.disabled = true; b.textContent = "…";
+                try {
+                  await deleteHistoryPages([item.pageId], { deleteGroupPhotos: false });
+                  renderHistoryItems();
+                  showToast(`「${item.wineName || "無題"}」を削除しました`);
+                } catch (err) {
+                  showToast(`削除失敗: ${err.message}`);
+                  b.disabled = false; b.textContent = "🗑";
+                }
+              }
+            );
+          });
           body.appendChild(row);
         });
         groupCard.appendChild(body); listEl.appendChild(groupCard);
@@ -2072,6 +2958,7 @@
 
     function buildEntryFromLoadedResult(result, item) {
       const rec = result.record || {}, def = createWineEntry();
+      const ownPhotos = dedupePhotoMetaList((Array.isArray(rec.savedPhotos) ? rec.savedPhotos : []).filter(p => p && !p.isGroup));
       return {
         ...def, wineType: rec.wineType || "赤", wineTypeTouched: true,
         appearance: { ...def.appearance, ...(rec.appearance || {}) },
@@ -2090,7 +2977,8 @@
           abv: normalizeAbvToStep(rec.info && rec.info.abv)
         },
         photos: { front: [], back: [] },
-        existingSavedPhotos: Array.isArray(rec.savedPhotos) ? rec.savedPhotos : [],
+        existingSavedPhotos: ownPhotos,
+        trashedPhotoFileIds: [],
         notionPageId: result.pageId || item.pageId,
         driveJsonFileId: result.driveJsonFileId || "",
         notionUrl: result.notionUrl || item.url || "",
@@ -2098,31 +2986,71 @@
       };
     }
 
+    async function loadGlassPhotosForDate(gasUrl, dateStr) {
+      if (!dateStr || dateStr === "日付なし") return [];
+      try {
+        const res = await postToGasWithRetry(gasUrl, { action: "list_glass_photos", date: dateStr }, 1);
+        if (res.status === "ok" && Array.isArray(res.photos)) {
+          return res.photos.slice(0, MAX_GLASS_PHOTOS).map(p => ({
+            fileId: p.fileId,
+            driveUrl: p.driveUrl,
+            directImageUrl: p.directImageUrl,
+            previewUrl: p.directImageUrl,
+            saved: true
+          }));
+        }
+      } catch (e) {}
+      return [];
+    }
+
     async function loadSameDayRecords(dateKey, items, btnEl) {
       const gasUrl = localStorage.getItem(GAS_URL_KEY);
       btnEl.disabled = true;
       const loadedEntries = [];
+      let collectedGroupPhotos = [];
       try {
         for (let i = 0; i < items.length; i++) {
           btnEl.textContent = `⏳ 読込中 (${i + 1}/${items.length})...`;
           const result = await postToGasWithRetry(gasUrl, { action: "load", pageId: items[i].pageId, driveJsonUrl: items[i].driveJsonUrl || "" }, 1);
           if (result.status !== "ok") throw new Error(result.message || "復元エラー");
+          const rec = result.record || {};
+          if (Array.isArray(rec.groupSavedPhotos)) {
+            collectedGroupPhotos = collectedGroupPhotos.concat(rec.groupSavedPhotos);
+          }
           loadedEntries.push(buildEntryFromLoadedResult(result, items[i]));
-          if (i === 0 && result.record && result.record.info) {
-            if (result.record.info.date) flight.common.date = result.record.info.date;
-            if (result.record.info.locationName !== undefined) flight.common.locationName = result.record.info.locationName;
-            if (result.record.info.mapUrl !== undefined) flight.common.mapUrl = result.record.info.mapUrl;
+          if (i === 0 && rec.info) {
+            if (rec.info.date) flight.common.date = rec.info.date;
+            if (rec.info.locationName !== undefined) flight.common.locationName = rec.info.locationName;
+            if (rec.info.mapUrl !== undefined) flight.common.mapUrl = rec.info.mapUrl;
             flight.common.lat = null; flight.common.lng = null;
           }
         }
+
+        btnEl.textContent = "⏳ グラス写真読込中...";
+        const restoredGlasses = await loadGlassPhotosForDate(gasUrl, flight.common.date || dateKey);
+
         if (loadedEntries.length > 0) {
-          flight.wines = loadedEntries; flight.activeIdx = 0;
-          flight.groupPhotos = { front: [], back: [] }; flight.groupPhotosUploaded = null; flight.groupAnalyzedDone = false;
+          const dedupGroup = dedupePhotoMetaList(collectedGroupPhotos).map(p => ({ ...p, isGroup: true }));
+          const groupKeySet = new Set(dedupGroup.map(p => p.fileId ? `id:${p.fileId}` : p.directImageUrl));
+          loadedEntries.forEach(ent => {
+            ent.existingSavedPhotos = ent.existingSavedPhotos.filter(p => {
+              const k = p.fileId ? `id:${p.fileId}` : p.directImageUrl;
+              return !groupKeySet.has(k);
+            });
+          });
+
+          flight.wines = loadedEntries;
+          flight.activeIdx = 0;
+          flight.groupPhotos = { front: [], back: [] };
+          flight.existingGroupPhotos = dedupGroup;
+          flight.groupAnalyzedDone = false;
+          flight.glassPhotos = restoredGlasses;
+
           saveDraft(); renderAll(); historyModal.classList.add("hidden"); window.scrollTo({ top: 0, behavior: "smooth" });
           showToast(`${dateKey} の全${loadedEntries.length}本を読み込みました`);
         }
       } catch (err) { showToast(`一括読込エラー: ${err.message}`); }
-      finally { btnEl.disabled = false; btnEl.textContent = `📥 この日の全${items.length}本を一括読込`; }
+      finally { btnEl.disabled = false; btnEl.textContent = `📥 全${items.length}本一括読込`; }
     }
 
     async function loadSingleRecordIntoSlot(item, slotIdx, btnEl) {
@@ -2136,54 +3064,56 @@
         if (rec.info && rec.info.locationName !== undefined) flight.common.locationName = rec.info.locationName;
         if (rec.info && rec.info.mapUrl !== undefined) flight.common.mapUrl = rec.info.mapUrl;
         flight.common.lat = null; flight.common.lng = null;
+
+        if (Array.isArray(rec.groupSavedPhotos) && rec.groupSavedPhotos.length > 0) {
+          flight.existingGroupPhotos = dedupePhotoMetaList(flight.existingGroupPhotos.concat(rec.groupSavedPhotos)).map(p => ({ ...p, isGroup: true }));
+        }
         flight.wines[slotIdx] = buildEntryFromLoadedResult(result, item);
+
+        if (flight.glassPhotos.length === 0 && flight.common.date) {
+          flight.glassPhotos = await loadGlassPhotosForDate(gasUrl, flight.common.date);
+        }
+
         saveDraft(); renderAll(); historyModal.classList.add("hidden"); window.scrollTo({ top: 0, behavior: "smooth" });
         showToast(`「${flight.wines[slotIdx].info.wineName}」を読み込みました`);
       } catch (err) { showToast(`読み込み失敗: ${err.message}`); }
-      finally { btnEl.disabled = false; btnEl.textContent = "1本読込"; }
+      finally { btnEl.disabled = false; btnEl.textContent = "読込"; }
     }
 
-    document.getElementById("btnHistory").addEventListener("click", () => { historyModal.classList.remove("hidden"); loadHistoryList(); });
+    document.getElementById("btnHistory").addEventListener("click", () => {
+      historySearchInput.value = "";
+      updateHistoryClearBtn();
+      historyModal.classList.remove("hidden");
+      loadHistoryList();
+    });
     document.getElementById("btnCloseHistory").addEventListener("click", () => historyModal.classList.add("hidden"));
+    document.getElementById("btnCloseHistoryFooter").addEventListener("click", () => historyModal.classList.add("hidden"));
     document.getElementById("btnReloadHistory").addEventListener("click", () => loadHistoryList());
-    document.getElementById("historySearchInput").addEventListener("input", () => renderHistoryItems());
+    historySearchInput.addEventListener("input", () => { updateHistoryClearBtn(); renderHistoryItems(); });
+    btnClearHistorySearch.addEventListener("click", () => {
+      historySearchInput.value = "";
+      updateHistoryClearBtn();
+      renderHistoryItems();
+      historySearchInput.focus();
+    });
 
     // ==========================================
-    // 10. 参加者配布用の参照専用ページ作成（キャッシュ回避付き）
+    // 10. 参加者用参照ページ作成（重複完全防止・最新ボトル一覧で完全上書き）
     // ==========================================
     document.getElementById("btnPublishShare").addEventListener("click", async () => {
       const gasUrl = localStorage.getItem(GAS_URL_KEY);
       if (!gasUrl) { showToast("GAS URLを設定してください"); openSettingsModal(); return; }
       const btn = document.getElementById("btnPublishShare"), box = document.getElementById("shareResultBox");
-      btn.disabled = true; btn.textContent = `⏳ 配布用参照ページ（全${flight.wines.length}本）を生成・公開中...`;
+      btn.disabled = true; btn.textContent = `⏳ 参加者用参照ページ（全${flight.wines.length}本）を作成中...`;
       box.classList.remove("hidden"); box.innerHTML = `⏳ 全${flight.wines.length}本分の写真とデータを整理してGitHub Pagesへ公開しています...`;
       try {
-        const uploadedGroup = await ensureGroupPhotoUploaded(gasUrl);
-        const groupUrlSet = new Set((uploadedGroup || []).map(p => p.directImageUrl).filter(Boolean));
-
-        const urlFreq = {};
-        flight.wines.forEach(w => {
-          const seenInBottle = new Set();
-          (w.existingSavedPhotos || []).forEach(p => {
-            if (!p || !p.directImageUrl) return;
-            if (p.isGroup) { groupUrlSet.add(p.directImageUrl); return; }
-            if (!seenInBottle.has(p.directImageUrl)) {
-              seenInBottle.add(p.directImageUrl);
-              urlFreq[p.directImageUrl] = (urlFreq[p.directImageUrl] || 0) + 1;
-            }
-          });
-        });
-        Object.keys(urlFreq).forEach(u => {
-          if (flight.wines.length >= 2 && urlFreq[u] >= 2) groupUrlSet.add(u);
-        });
+        const allGroupPhotos = await ensureGroupPhotoUploaded(gasUrl);
+        const groupUrlList = dedupePhotoMetaList(allGroupPhotos).map(p => p.directImageUrl);
+        const groupKeySet = new Set(dedupePhotoMetaList(allGroupPhotos).map(p => p.fileId ? `id:${p.fileId}` : p.directImageUrl));
 
         const shareWines = [];
         for (let i = 0; i < flight.wines.length; i++) {
           const w = flight.wines[i];
-          let ownPhotoUrls = (w.existingSavedPhotos || [])
-            .filter(p => p && p.directImageUrl && !p.isGroup && !groupUrlSet.has(p.directImageUrl))
-            .map(p => p.directImageUrl);
-
           const ownNew = getPhotoArray(w.photos);
           if (ownNew.length > 0) {
             const upJson = await postToGasWithRetry(gasUrl, {
@@ -2191,44 +3121,59 @@
               date: flight.common.date || getTodayString(),
               bottleNumber: i + 1,
               wineName: w.info.wineName || `wine_${i + 1}`,
-              photos: ownNew
+              photos: ownNew.map(p => ({ label: p.label, side: p.side, base64: p.base64 }))
             }, 1);
             if (upJson.status === "ok" && Array.isArray(upJson.savedPhotos)) {
-              w.existingSavedPhotos = upJson.savedPhotos;
+              w.existingSavedPhotos = dedupePhotoMetaList((w.existingSavedPhotos || []).concat(upJson.savedPhotos));
               w.photos = { front: [], back: [] };
-              ownPhotoUrls = upJson.savedPhotos.map(p => p.directImageUrl);
             }
           }
-          shareWines.push({ number: i + 1, wineType: w.wineType, info: w.info, photoUrls: ownPhotoUrls });
+
+          const ownPhotoUrls = dedupePhotoMetaList(w.existingSavedPhotos || [])
+            .filter(p => {
+              const k = p.fileId ? `id:${p.fileId}` : p.directImageUrl;
+              return !p.isGroup && !groupKeySet.has(k);
+            })
+            .map(p => p.directImageUrl);
+
+          shareWines.push({
+            number: i + 1,
+            wineType: w.wineType,
+            info: {
+              ...w.info,
+              technicalData: cleanTechnicalDataText(w.info.technicalData)
+            },
+            photoUrls: ownPhotoUrls
+          });
         }
 
         const result = await postToGasWithRetry(gasUrl, {
           action: "publish_share",
           common: { date: flight.common.date || getTodayString(), locationName: flight.common.locationName || "", mapUrl: flight.common.mapUrl || "" },
-          groupPhotoUrls: Array.from(groupUrlSet),
+          groupPhotoUrls: groupUrlList,
           wines: shareWines
         }, 1);
         if (result.status !== "ok") throw new Error(result.message || "配布ページ作成エラー");
 
         const count = result.wineCount || shareWines.length;
         const modeText = result.overwritten ? "上書き更新しました" : "新規作成しました";
-        const previewUrl = `${result.shareUrl}?v=${Date.now()}`; // iPhone Safariの古いキャッシュ回避用
+        const previewUrl = `${result.shareUrl}?v=${Date.now()}`;
         box.innerHTML = `
-          <div class="font-bold text-emerald-800">✅ 参加者配布ページ（全${count}本）を${modeText}！（GitHub Pages反映まで30〜60秒かかる場合があります）</div>
-          <div class="break-all bg-white p-2 rounded border border-emerald-200 font-mono text-xs">${result.shareUrl}</div>
-          <div class="flex gap-2">
+          <div class="font-bold text-emerald-800">✅ 参加者用参照ページ（全${count}本）を${modeText}！（反映まで30〜60秒かかる場合があります）</div>
+          <div class="break-all bg-white p-2 rounded border border-emerald-200 font-mono text-xs">${escapeHtml(result.shareUrl)}</div>
+          <div class="flex flex-wrap gap-2">
             <a href="${previewUrl}" target="_blank" class="bg-emerald-700 text-white px-3 py-1.5 rounded-lg text-xs font-bold">🔗 ページを開く（最新確認）</a>
             <button type="button" id="btnCopyShareUrl" class="bg-white border border-emerald-400 text-emerald-800 px-3 py-1.5 rounded-lg text-xs font-bold">📋 配布URLをコピー</button>
           </div>
         `;
         document.getElementById("btnCopyShareUrl").onclick = () => navigator.clipboard.writeText(result.shareUrl).then(() => showToast("配布URLをコピーしました"));
         saveDraft(); renderAll();
-      } catch (err) { box.innerHTML = `<div class="text-red-700 font-bold">❌ 配布ページ作成エラー: ${err.message}</div>`; }
-      finally { btn.disabled = false; btn.textContent = "📤 参加者配布用の参照ページを作成・上書き更新（GitHub Pages）"; }
+      } catch (err) { box.innerHTML = `<div class="text-red-700 font-bold">❌ 配布ページ作成エラー: ${escapeHtml(err.message)}</div>`; }
+      finally { btn.disabled = false; btn.textContent = "📤 参加者用参照ページ作成"; }
     });
 
     // ==========================================
-    // 11. ナビゲーション・設定モーダル・リセット・送信
+    // 11. ナビゲーション・設定モーダル・削除・リセット・送信
     // ==========================================
     const navBtns = Array.from(document.querySelectorAll(".nav-btn"));
     const sections = Array.from(document.querySelectorAll(".tasting-section"));
@@ -2242,6 +3187,7 @@
       });
     });
     window.addEventListener("scroll", () => {
+      if (!ACCESS_GRANTED) return;
       const scrollPos = window.scrollY + document.getElementById("appHeader").offsetHeight + 40;
       let activeId = sections[0].id;
       for (const sec of sections) if (sec.offsetTop <= scrollPos) activeId = sec.id;
@@ -2253,26 +3199,53 @@
       flight.wines.push(createWineEntry()); flight.activeIdx = flight.wines.length - 1;
       saveDraft(); renderAll(); showToast(`ボトル #${flight.wines.length} を追加しました`);
     });
+
+    // 編集モードのボトル削除：Notion・Driveの保存データも確実に削除してから画面から除去
     document.getElementById("btnDeleteBottle").addEventListener("click", () => {
-      if (flight.wines.length <= 1) return;
+      const w = currentWine();
       const targetNum = flight.activeIdx + 1;
-      openConfirmModal("ボトルの削除", `ボトル #${targetNum} を削除しますか？`, () => {
-        flight.wines.splice(flight.activeIdx, 1); flight.activeIdx = Math.max(0, flight.activeIdx - 1);
-        saveDraft(); renderAll(); showToast(`ボトル #${targetNum} を削除しました`);
+      const isEdit = !!w.notionPageId;
+      if (flight.wines.length <= 1 && !isEdit) return;
+
+      const msg = isEdit
+        ? `ボトル #${targetNum}（${w.info.wineName || "無題"}）を削除しますか？\nNotionの履歴およびGoogleドライブ上のバックアップJSON・単体ラベル写真もゴミ箱へ移動されます。`
+        : `ボトル #${targetNum} を削除しますか？`;
+
+      openConfirmModal("ボトルの削除", msg, async () => {
+        if (isEdit) {
+          const delBtn = document.getElementById("btnDeleteBottle");
+          delBtn.disabled = true;
+          try {
+            showToast("Notion・Driveから削除中...");
+            await deleteHistoryPages([w.notionPageId], { deleteGroupPhotos: false });
+            showToast(`ボトル #${targetNum} を履歴・Driveから削除しました`);
+          } catch (err) {
+            showToast(`削除エラー: ${err.message}`);
+          } finally {
+            delBtn.disabled = false;
+          }
+        } else {
+          flight.wines.splice(flight.activeIdx, 1);
+          flight.activeIdx = Math.max(0, flight.activeIdx - 1);
+          saveDraft(); renderAll();
+          showToast(`ボトル #${targetNum} を削除しました`);
+        }
       });
     });
+
     document.getElementById("btnResetCurrent").addEventListener("click", () => {
       const targetNum = flight.activeIdx + 1;
-      openConfirmModal("この1本をクリア", `ボトル #${targetNum} の入力内容をクリアして新規入力に戻しますか？`, () => {
+      openConfirmModal("この1本をクリア", `ボトル #${targetNum} の入力内容をクリアして新規入力に戻しますか？（Notionのデータは消えません）`, () => {
         flight.wines[flight.activeIdx] = createWineEntry();
         document.getElementById("statusMsg").classList.add("hidden"); document.getElementById("aiAnalyzeStatus").classList.add("hidden");
         saveDraft(); renderAll(); window.scrollTo({ top: 0, behavior: "smooth" }); showToast(`ボトル #${targetNum} をクリアしました`);
       });
     });
+
     document.getElementById("btnResetAll").addEventListener("click", () => {
-      openConfirmModal("全ボトルをクリア", "全ボトル・集合写真・グラス写真を含むすべてのデータをリセットしますか？", () => {
+      openConfirmModal("全ボトルをクリア", "画面上の全ボトル・全ボトル写真・グラス写真を含むすべての入力をリセットしますか？（Notionのデータは消えません）", () => {
         flight = createInitialFlight(); localStorage.removeItem(STORAGE_KEY);
-        ["statusMsg", "groupAnalyzeStatus", "aiAnalyzeStatus", "shareResultBox", "glassStatusMsg"].forEach(id => document.getElementById(id).classList.add("hidden"));
+        ["statusMsg", "groupAnalyzeStatus", "aiAnalyzeStatus", "guessAnalyzeStatus", "shareResultBox", "glassStatusMsg"].forEach(id => document.getElementById(id).classList.add("hidden"));
         renderAll(); window.scrollTo({ top: 0, behavior: "smooth" }); fetchCurrentLocation(false); showToast("全データをクリアしました");
       });
     });
@@ -2305,6 +3278,12 @@
       modal.classList.remove("hidden");
     }
 
+    document.getElementById("btnCopyAccessUrl").addEventListener("click", () => {
+      const base = window.location.origin + window.location.pathname;
+      const url = ACCESS_PASSKEY ? `${base}?k=${encodeURIComponent(ACCESS_PASSKEY)}` : base;
+      navigator.clipboard.writeText(url).then(() => showToast("本人専用アクセスURLをコピーしました"));
+    });
+
     document.getElementById("btnSettings").addEventListener("click", openSettingsModal);
     document.getElementById("btnCloseSettings").addEventListener("click", () => modal.classList.add("hidden"));
     document.getElementById("btnSaveSettings").addEventListener("click", () => {
@@ -2324,26 +3303,52 @@
     });
 
     async function ensureGroupPhotoUploaded(gasUrl) {
-      const photoList = getPhotoArray(flight.groupPhotos);
-      if (photoList.length === 0) return [];
-      if (flight.groupPhotosUploaded) return flight.groupPhotosUploaded;
-      const savedAll = [];
-      for (let i = 0; i < photoList.length; i++) {
-        const result = await postToGasWithRetry(gasUrl, { action: "upload_group_photo", date: flight.common.date || getTodayString(), photos: [photoList[i]] }, 1);
-        if (result.status !== "ok") throw new Error(result.message || "集合写真アップロード失敗");
-        if (Array.isArray(result.savedPhotos)) savedAll.push(...result.savedPhotos);
+      const newPhotos = getPhotoArray(flight.groupPhotos);
+      if (newPhotos.length > 0) {
+        const uploadedNew = [];
+        for (let i = 0; i < newPhotos.length; i++) {
+          const result = await postToGasWithRetry(gasUrl, {
+            action: "upload_group_photo",
+            date: flight.common.date || getTodayString(),
+            photos: [{ label: newPhotos[i].label, side: newPhotos[i].side, base64: newPhotos[i].base64 }]
+          }, 1);
+          if (result.status !== "ok") throw new Error(result.message || "全ボトル写真アップロード失敗");
+          if (Array.isArray(result.savedPhotos)) uploadedNew.push(...result.savedPhotos);
+        }
+        flight.existingGroupPhotos = dedupePhotoMetaList(flight.existingGroupPhotos.concat(uploadedNew)).map(p => ({ ...p, isGroup: true }));
+        flight.groupPhotos = { front: [], back: [] };
+        saveDraft();
+        renderGroupPhotoSlots();
       }
-      flight.groupPhotosUploaded = savedAll;
-      return flight.groupPhotosUploaded;
+      return flight.existingGroupPhotos;
     }
 
     async function sendSingleBottle(gasUrl, wine, bottleNumber, groupSavedPhotos) {
       const result = await postToGasWithRetry(gasUrl, {
-        action: "save", bottleNumber, notionPageId: wine.notionPageId || "", driveJsonFileId: wine.driveJsonFileId || "",
-        existingSavedPhotos: wine.existingSavedPhotos || [], wineType: wine.wineType, appearance: wine.appearance, colors: wine.colors,
-        aroma: wine.aroma, aromaNotes: wine.aromaNotes, palate: wine.palate, conclusions: wine.conclusions, guess: wine.guess,
-        common: flight.common, photos: getPhotoArray(wine.photos), groupSavedPhotos: groupSavedPhotos || [],
-        info: { ...wine.info, date: flight.common.date || getTodayString(), locationName: flight.common.locationName || "", mapUrl: flight.common.mapUrl || "" }
+        action: "save",
+        bottleNumber,
+        notionPageId: wine.notionPageId || "",
+        driveJsonFileId: wine.driveJsonFileId || "",
+        existingSavedPhotos: wine.existingSavedPhotos || [],
+        trashedPhotoFileIds: wine.trashedPhotoFileIds || [],
+        wineType: wine.wineType,
+        appearance: wine.appearance,
+        colors: wine.colors,
+        aroma: wine.aroma,
+        aromaNotes: wine.aromaNotes,
+        palate: wine.palate,
+        conclusions: wine.conclusions,
+        guess: wine.guess,
+        common: flight.common,
+        photos: getPhotoArray(wine.photos).map(p => ({ label: p.label, side: p.side, base64: p.base64 })),
+        groupSavedPhotos: groupSavedPhotos || [],
+        info: {
+          ...wine.info,
+          technicalData: cleanTechnicalDataText(wine.info.technicalData),
+          date: flight.common.date || getTodayString(),
+          locationName: flight.common.locationName || "",
+          mapUrl: flight.common.mapUrl || ""
+        }
       }, 1);
       if (result.status !== "ok") throw new Error(result.message || "送信失敗");
       return result;
@@ -2353,6 +3358,10 @@
       const gasUrl = localStorage.getItem(GAS_URL_KEY);
       const statusEl = document.getElementById("statusMsg");
       if (!gasUrl) { showToast("GAS URLを設定してください"); openSettingsModal(); return; }
+      if (indices.length === 0 && !flight.glassPhotos.some(g => !g.saved) && getPhotoArray(flight.groupPhotos).length === 0) {
+        showToast("未保存のデータがありません");
+        return;
+      }
 
       const btnOne = document.getElementById("btnSubmitOne"), btnAll = document.getElementById("btnSubmitAll");
       btnOne.disabled = true; btnAll.disabled = true;
@@ -2362,7 +3371,8 @@
       await acquireWakeLock();
       try {
         const hasGeminiKey = !!(localStorage.getItem(GEMINI_KEY_STORAGE) || "").trim();
-        let groupSavedPhotos = [];
+        let groupSavedPhotos = flight.existingGroupPhotos || [];
+
         if (getPhotoArray(flight.groupPhotos).length > 0) {
           const anyMissingInfo = flight.wines.some(w => isPlaceholderWineName(w.info.wineName));
           if (isBatchAll && !flight.groupAnalyzedDone && anyMissingInfo && hasGeminiKey) {
@@ -2370,9 +3380,9 @@
             await runGroupLineupAnalysisWithTech(gLine);
             indices = flight.wines.map((w, idx) => (!w.saved ? idx : -1)).filter(idx => idx !== -1);
           }
-          const upLine = document.createElement("div"); upLine.textContent = "⏳ 集合写真をGoogleドライブに保存中..."; statusEl.appendChild(upLine);
+          const upLine = document.createElement("div"); upLine.textContent = "⏳ 全ボトル写真をGoogleドライブに保存中..."; statusEl.appendChild(upLine);
           groupSavedPhotos = await ensureGroupPhotoUploaded(gasUrl);
-          upLine.className = "text-emerald-700"; upLine.textContent = "✅ 集合写真をGoogleドライブに保存しました";
+          upLine.className = "text-emerald-700"; upLine.textContent = "✅ 全ボトル写真をGoogleドライブに保存しました";
         }
 
         if (hasGeminiKey) {
@@ -2400,7 +3410,7 @@
               tLine.textContent = `⚠️ テクニカルデータ取得（${techRes.fetched}本成功 / エラー: ${techRes.errors.join(", ")}）`;
             } else {
               tLine.className = "text-emerald-700";
-              tLine.textContent = `✅ 定量テクニカルデータ＆詳細情報の一括取得が完了しました（${techRes.fetched}本）`;
+              tLine.textContent = `✅ テクニカルデータの一括取得が完了しました（${techRes.fetched}本）`;
             }
           }
         }
@@ -2413,14 +3423,16 @@
             line.textContent = isUpdate ? `⏳ ボトル #${idx + 1} を上書き更新中... (${i + 1}/${indices.length})` : `⏳ ボトル #${idx + 1} を保存中... (${i + 1}/${indices.length})`;
             const result = await sendSingleBottle(gasUrl, w, idx + 1, groupSavedPhotos);
             w.saved = true; w.notionUrl = result.notionUrl;
+            w.trashedPhotoFileIds = [];
             if (result.notionPageId) w.notionPageId = result.notionPageId;
             if (result.driveJsonFileId) w.driveJsonFileId = result.driveJsonFileId;
-            if (Array.isArray(result.savedPhotos) && result.savedPhotos.length > 0) {
-              w.existingSavedPhotos = result.savedPhotos; w.photos = { front: [], back: [] };
+            if (Array.isArray(result.savedPhotos)) {
+              w.existingSavedPhotos = dedupePhotoMetaList(result.savedPhotos.filter(p => p && !p.isGroup));
+              w.photos = { front: [], back: [] };
             }
             saveDraft();
             line.className = "text-emerald-700";
-            line.innerHTML = `✅ ボトル #${idx + 1}（${result.finalWineName}）${isUpdate ? "上書き更新完了" : "保存完了"} → <a href="${result.notionUrl}" target="_blank" class="underline font-bold">Notionを開く</a>`;
+            line.innerHTML = `✅ ボトル #${idx + 1}（${escapeHtml(result.finalWineName)}）${isUpdate ? "上書き更新完了" : "保存完了"} → <a href="${result.notionUrl}" target="_blank" class="underline font-bold">Notionを開く</a>`;
           } catch (err) {
             line.className = "text-red-700"; line.textContent = `❌ ボトル #${idx + 1} エラー: ${err.message}`;
           }
@@ -2446,10 +3458,12 @@
       handleSend(unsaved, true);
     });
 
-    bindDropdownEvents("guess");
-    bindDropdownEvents("info");
-    renderAll();
-    if (!flight.common.mapUrl && !flight.common.locationName) fetchCurrentLocation(false);
+    if (ACCESS_GRANTED) {
+      bindDropdownEvents("guess");
+      bindDropdownEvents("info");
+      renderAll();
+      if (!flight.common.mapUrl && !flight.common.locationName) fetchCurrentLocation(false);
+    }
   </script>
 </body>
 </html>
