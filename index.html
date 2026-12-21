@@ -116,7 +116,7 @@
       </section>
 
       <section id="sec-aroma" class="tasting-section space-y-3">
-        <div class="flex items-center gap-2 border-l-4 border-[#722f37] pl-3"><h2 class="text-base font-bold text-[#722f37]">2. Nose（香り - WSET Level 4 SAT）</h2></div>
+        <div class="flex items-center gap-2 border-l-4 border-[#722f37] pl-3"><h2 class="text-base font-bold text-[#722f37]">2. Nose（香り）</h2></div>
         <div id="aromaContainer" class="space-y-2.5"></div>
         <div class="bg-white p-4 rounded-xl shadow-sm border border-stone-200 space-y-1.5">
           <label class="block text-xs font-bold text-stone-700">Aroma notes（自由記述・その他の香り）</label>
@@ -176,8 +176,7 @@
 
         <div class="bg-indigo-50/80 p-4 rounded-xl shadow-sm border border-indigo-200 space-y-3">
           <div>
-            <h3 class="font-bold text-sm text-indigo-950">📸 全ボトル写真（表・裏 各最大3枚／高解像度切り出し対応）</h3>
-            <p class="text-xs text-indigo-900/80 mt-0.5">高解像度（2400px）から1本ずつ切り出して単体ラベル写真にも自動表示します（AI設定：<span id="aiConfigBadge" class="font-bold"></span>）。</p>
+            <h3 class="font-bold text-sm text-indigo-950">📸 全ボトル写真（表・裏 各最大3枚）</h3>
           </div>
           <div id="existingGroupPhotosWrap" class="hidden bg-white p-2.5 rounded-lg border border-indigo-200 space-y-1.5">
             <div class="text-xs font-bold text-indigo-900">📎 保存済みの全ボトル写真（タップで拡大／×で削除予約→保存時にDrive反映）</div>
@@ -205,7 +204,6 @@
         <div class="bg-amber-50/70 p-4 rounded-xl shadow-sm border border-amber-200 space-y-3">
           <div>
             <h3 class="font-bold text-sm text-[#722f37]">📷 このボトル単体のラベル写真（表・裏 各最大3枚）</h3>
-            <p class="text-xs text-stone-600 mt-0.5">タップで拡大・×ボタンで削除できます。未保存の写真も端末内に一時退避されます。</p>
           </div>
           <div id="existingPhotosWrap" class="hidden bg-white p-2.5 rounded-lg border border-stone-200 space-y-1.5">
             <div class="text-xs font-bold text-stone-600">📎 保存済みの写真（タップで拡大／×で削除予約→保存時にDrive反映）</div>
@@ -240,12 +238,12 @@
           </div>
           <div class="space-y-1.5">
             <div class="flex flex-wrap items-center justify-between gap-2">
-              <div class="flex items-center gap-2"><label class="block text-xs font-bold text-[#722f37]">テクニカルデータ</label><span id="techUnverifiedBadge" class="hidden text-[11px] font-bold text-amber-800 bg-amber-100 border border-amber-300 px-2 py-0.5 rounded-full">⚠️ AI生成・要確認</span></div>
-              <button type="button" id="btnFetchTechOne" class="text-xs bg-stone-100 hover:bg-stone-200 text-stone-700 border border-stone-300 px-2.5 py-1 rounded-lg font-bold">🔍 この1本だけAI調査</button>
+              <div class="flex items-center gap-2"><label class="block text-xs font-bold text-[#722f37]">テクニカルデータ</label><span id="techUnverifiedBadge" class="hidden text-[11px] font-bold text-amber-800 bg-amber-100 border border-amber-300 px-2 py-0.5 rounded-full">AI生成</span></div>
+              <button type="button" id="btnFetchTechOne" class="text-xs bg-stone-100 hover:bg-stone-200 text-stone-700 border border-stone-300 px-2.5 py-1 rounded-lg font-bold">🔍 このワインをAI調査</button>
             </div>
             <textarea rows="10" id="techDataInput" data-field="info.technicalData" placeholder="ブレンド比率・発酵容器・樽材/新樽比率/樽熟成期間・瓶熟成期間・酸度/残糖/pH・畑/土壌などをAIが自動調査してまとめます" class="w-full border border-stone-300 rounded-lg px-3 py-2 text-sm leading-relaxed focus:outline-none focus:border-[#722f37]"></textarea>
             <div class="pt-1">
-              <label class="block text-xs font-bold text-stone-500 mb-1">🔗 出典リンク（参照ページに1件表示・空欄ならAI生成時は「要確認」表示）</label>
+              <label class="block text-xs font-bold text-stone-500 mb-1">🔗 出典リンク（参照ページに1件表示）</label>
               <input type="url" id="techSourceUrlInput" data-field="info.technicalSourceUrl" placeholder="https://..." class="w-full border border-stone-300 rounded-lg px-3 py-1.5 text-xs focus:outline-none focus:border-[#722f37]" />
             </div>
           </div>
@@ -253,7 +251,7 @@
         </div>
 
         <div class="space-y-2.5 pt-1">
-          <button type="button" id="btnSubmitOne" class="w-full bg-[#722f37] hover:bg-[#5c252c] text-white font-bold py-3.5 rounded-xl shadow-md transition">☁️ ボトル #1 を保存（Drive & Notion）</button>
+          <button type="button" id="btnSubmitOne" class="w-full bg-[#722f37] hover:bg-[#5c252c] text-white font-bold py-3.5 rounded-xl shadow-md transition">☁️ ボトル #1 だけ保存</button>
           <button type="button" id="btnSubmitAll" class="w-full bg-stone-800 hover:bg-stone-900 text-white font-bold py-3.5 rounded-xl shadow-md transition text-sm">☁️ 未保存の全ボトルを一括保存（AI解析・テクニカル調査・Drive・Notion）</button>
           <div class="bg-emerald-50/70 border border-emerald-200 rounded-xl p-3 space-y-2">
             <button type="button" id="btnPublishShare" class="w-full bg-emerald-700 hover:bg-emerald-800 text-white font-bold py-3 rounded-xl shadow-md transition text-sm">📤 参加者用参照ページ作成</button>
@@ -318,12 +316,13 @@
         <div class="space-y-1">
           <label class="block text-xs font-bold text-stone-700">3. Geminiモデル名</label>
           <select id="geminiModelSelect" class="w-full border border-stone-300 rounded-lg px-3 py-2 text-sm bg-white focus:outline-none focus:border-[#722f37]">
-            <option value="gemini-4-hydrogen">gemini-4-hydrogen（最上位・高精度）</option>
+            <option value="gemini-helium">gemini-helium（最新最上位・高精度）</option>
+            <option value="gemini-4-hydrogen">gemini-4-hydrogen（前世代最上位）</option>
             <option value="gemini-3.8-flash">gemini-3.8-flash（高速・混雑しにくい）</option>
             <option value="gemini-flash-latest">gemini-flash-latest（最新Flash自動追従）</option>
             <option value="__OTHER__">その他（自由入力）</option>
           </select>
-          <input type="text" id="geminiModelCustom" placeholder="モデル名を入力（例: gemini-4-hydrogen）" class="hidden mt-1.5 w-full border border-stone-300 rounded-lg px-3 py-2 text-sm" />
+          <input type="text" id="geminiModelCustom" placeholder="モデル名を入力（例: gemini-helium）" class="hidden mt-1.5 w-full border border-stone-300 rounded-lg px-3 py-2 text-sm" />
         </div>
         <div class="space-y-1">
           <label class="block text-xs font-bold text-stone-700">4. 思考レベル（Thinking Level）</label>
@@ -384,7 +383,8 @@
 
     // 1. 定数 ＆ マスタデータ
     const MAX_BOTTLES = 20, MAX_PHOTOS_PER_SIDE = 3, MAX_GUESS_PHOTOS = 3, MAX_GLASS_PHOTOS = 12, OTHER_VAL = "__OTHER__";
-    const GEMINI_PRESET_MODELS = ["gemini-4-hydrogen", "gemini-3.8-flash", "gemini-flash-latest"];
+    const DEFAULT_GEMINI_MODEL = "gemini-helium";
+    const GEMINI_PRESET_MODELS = ["gemini-helium", "gemini-4-hydrogen", "gemini-3.8-flash", "gemini-flash-latest"];
     const TYPE_DOT_COLORS = { "赤": "#9f1239", "白": "#ffffff", "ロゼ": "#f472b6", "オレンジ": "#ea580c", "スパークリング": "#38bdf8", "酒精強化": "#78350f" };
     const escapeHtml = (s) => String(s || "").replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;").replace(/'/g, "&#39;");
     const renderTypeDotHtml = (t, ex = "") => `<span style="width:9px;height:9px;border-radius:999px;background:${TYPE_DOT_COLORS[t] || "#999"};border:${t === "白" ? "1.5px solid #9ca3af" : "1px solid rgba(0,0,0,0.18)"};display:inline-block;flex-shrink:0;${ex}"></span>`;
@@ -490,7 +490,7 @@
       },
       appearance: [
         { key: "intensity", label: "Intensity（濃淡）", multi: false, options: ["pale（淡い）","medium（中程度）","deep（濃い）"] },
-        { key: "other", label: "Other observations（その他所見・任意）", multi: true, options: ["clear（澄んだ）","hazy（濁った）","legs / tears（脚・粘性）","deposit（澱）","pétillance（微発泡）","bubbles: fine（細かい気泡）","bubbles: persistent（持続する泡）"] }
+        { key: "other", label: "Other observations（その他所見）", multi: true, options: ["clear（澄んだ）","hazy（濁った）","legs / tears（脚・粘性）","deposit（澱）","pétillance（微発泡）","bubbles: fine（細かい気泡）","bubbles: persistent（持続する泡）"] }
       ],
       colors: [
         { key: "white", label: "白", options: ["lemon-green（レモン・グリーン）","lemon（レモン）","gold（ゴールド）","amber（琥珀）","brown（褐色）"] },
@@ -813,7 +813,6 @@
       try { localStorage.setItem(STORAGE_KEY, JSON.stringify({ activeIdx: flight.activeIdx, common: flight.common, existingGroupPhotos: flight.existingGroupPhotos, trashedGroupPhotoFileIds: flight.trashedGroupPhotoFileIds, wines: flight.wines.map(w => ({ ...w, photos: { front: [], back: [] } })) })); } catch {}
     }
     const persistMediaNow = () => MediaStore.saveFlightMedia(flight);
-    function updateAiConfigBadge() { const el = document.getElementById("aiConfigBadge"); if (el) el.textContent = `${(localStorage.getItem(GEMINI_MODEL_STORAGE) || "gemini-4-hydrogen").trim()} / 思考: ${(localStorage.getItem(GEMINI_THINKING_STORAGE) || "MEDIUM").trim()}`; }
     function resetToFreshTodaySession(fetchGeo = true) {
       flight = createInitialFlight(); localStorage.removeItem(STORAGE_KEY); MediaStore.clear();
       ["statusMsg","groupAnalyzeStatus","aiAnalyzeStatus","guessAnalyzeStatus","shareResultBox","glassStatusMsg"].forEach(id => { const el = document.getElementById(id); if (el) el.classList.add("hidden"); });
@@ -841,7 +840,6 @@
           btnStartNew.classList.add("hidden"); btnSetDate.classList.remove("hidden");
         }
       } else { staleBanner.classList.add("hidden"); }
-      updateAiConfigBadge();
     }
     document.getElementById("btnStartNewToday").addEventListener("click", () => { openConfirmModal("今日の新規セッションを開始", "画面上の過去セッション表示をクリアして、今日の日付で新しく入力を始めますか？（Notionのデータは消えません）", () => { resetToFreshTodaySession(true); showToast("今日の新規セッションを開始しました"); }); });
     document.getElementById("btnSetDateToday").addEventListener("click", () => {
@@ -1021,12 +1019,12 @@
       document.getElementById("btnDeleteBottle").classList.toggle("hidden", flight.wines.length <= 1 && !isEdit);
       const nLink = document.getElementById("currentNotionLink");
       if (w.notionUrl) { nLink.href = w.notionUrl; nLink.classList.remove("hidden"); } else { nLink.classList.add("hidden"); }
-      const showUnverified = w.info.technicalSource !== "manual" && !!w.info.technicalData.trim() && (!!w.info.technicalUnverified || (w.info.technicalSource === "ai" && !isValidHttpUrl(w.info.technicalSourceUrl)));
-      document.getElementById("techUnverifiedBadge").classList.toggle("hidden", !showUnverified);
+      const showAiBadge = w.info.technicalSource !== "manual" && !!w.info.technicalData.trim() && (w.info.technicalSource === "ai" || !!w.info.technicalUnverified);
+      document.getElementById("techUnverifiedBadge").classList.toggle("hidden", !showAiBadge);
       document.getElementById("guessTypeHint").textContent = `タイプ: ${w.wineType}`;
       document.getElementById("infoTypeHint").textContent = `タイプ: ${w.wineType}`;
       const unsavedCount = flight.wines.filter(x => !x.saved).length;
-      document.getElementById("btnSubmitOne").textContent = isEdit ? `✏️ ボトル #${curNo} を上書き更新（Drive & Notion）` : `☁️ ボトル #${curNo} だけ保存（Drive & Notion）`;
+      document.getElementById("btnSubmitOne").textContent = isEdit ? `✏️ ボトル #${curNo} を上書き更新` : `☁️ ボトル #${curNo} だけ保存`;
       document.getElementById("btnSubmitAll").textContent = `☁️ 未保存の全ボトルを一括保存（対象: ${unsavedCount} / ${flight.wines.length} 本）`;
     }
     function renderWineType() {
@@ -1055,7 +1053,7 @@
     }
     function renderColors() {
       const w = currentWine(), wrap = document.getElementById("colorContainer"), allowedLabels = getAllowedColorLabels(w.wineType);
-      wrap.innerHTML = `<h3 class="font-bold text-sm text-[#722f37]">Colour（色調 - WSET SAT）</h3>`;
+      wrap.innerHTML = `<h3 class="font-bold text-sm text-[#722f37]">Colour（色調）</h3>`;
       MASTER.colors.forEach(group => {
         const isMain = allowedLabels.includes(group.label), sec = document.createElement("div");
         sec.className = `space-y-2 ${isMain ? "" : "opacity-55"}`; sec.innerHTML = `<div class="text-xs font-bold text-stone-500">${group.label}${isMain ? "" : "（選択不可）"}</div>`;
@@ -1129,7 +1127,7 @@
       const details = document.createElement("details"); details.className = "bg-white rounded-xl shadow-sm border border-stone-200 overflow-hidden"; details.open = conclusionsOpenState;
       details.addEventListener("toggle", () => { conclusionsOpenState = details.open; });
       const summary = document.createElement("summary"); summary.className = "px-4 py-3 font-bold text-sm text-[#722f37] cursor-pointer flex justify-between items-center bg-stone-50/80";
-      summary.innerHTML = `<span>Conclusions（WSET Diploma 品質・熟成評価）</span>` + (cnt > 0 ? `<span class="text-xs bg-[#722f37] text-white px-2.5 py-0.5 rounded-full">${cnt}</span>` : `<span class="text-xs text-stone-400">開く</span>`);
+      summary.innerHTML = `<span>Conclusions（品質・熟成評価）</span>` + (cnt > 0 ? `<span class="text-xs bg-[#722f37] text-white px-2.5 py-0.5 rounded-full">${cnt}</span>` : `<span class="text-xs text-stone-400">開く</span>`);
       const body = document.createElement("div"); body.className = "p-4 space-y-4";
       MASTER.conclusions.forEach(item => {
         const sub = document.createElement("div"); sub.className = "space-y-2"; sub.innerHTML = `<div class="text-xs font-bold text-stone-600">${item.label}</div>`;
@@ -1271,8 +1269,9 @@
         exWrap.classList.remove("hidden");
         flight.existingGroupPhotos.forEach((p, idx) => {
           const box = document.createElement("div"); box.className = "relative inline-block";
-          const img = document.createElement("img"); img.src = p.directImageUrl; img.className = "h-24 w-auto rounded-lg border border-indigo-200 shadow-sm cursor-zoom-in";
+          const img = document.createElement("img"); img.src = p.directImageUrl; img.className = "h-24 w-auto rounded-lg border border-emerald-400 shadow-sm cursor-zoom-in";
           img.onclick = () => openImageLightbox(p.directImageUrl, `保存済み全ボトル写真 (${idx + 1}枚目)`);
+          const b = document.createElement("span"); b.className = "absolute bottom-1 left-1 bg-emerald-600 text-white text-[10px] px-1.5 rounded pointer-events-none"; b.textContent = "保存済";
           const del = document.createElement("button"); del.type = "button"; del.textContent = "×"; del.className = "absolute -top-1.5 -right-1.5 bg-red-600 text-white rounded-full w-6 h-6 text-xs font-bold shadow flex items-center justify-center";
           del.onclick = (e) => {
             e.stopPropagation();
@@ -1283,7 +1282,7 @@
               flight.wines.forEach(w => markWineDirty(w)); saveDraft(); renderGroupPhotoSlots(); renderBottleBar(); showToast("全ボトル写真を削除予約しました（一括保存で確定します）");
             });
           };
-          box.appendChild(img); box.appendChild(del); exList.appendChild(box);
+          box.appendChild(img); box.appendChild(b); box.appendChild(del); exList.appendChild(box);
         });
       } else { exWrap.classList.add("hidden"); }
     }
@@ -1297,8 +1296,9 @@
         exWrap.classList.remove("hidden");
         w.existingSavedPhotos.forEach((p, idx) => {
           const box = document.createElement("div"); box.className = "relative inline-block";
-          const img = document.createElement("img"); img.src = p.directImageUrl; img.className = "h-24 w-auto rounded-lg border border-stone-200 shadow-sm cursor-zoom-in";
+          const img = document.createElement("img"); img.src = p.directImageUrl; img.className = "h-24 w-auto rounded-lg border border-emerald-400 shadow-sm cursor-zoom-in";
           img.onclick = () => openImageLightbox(p.directImageUrl, `ボトル#${curNo} 保存済み写真 (${idx + 1}枚目)`);
+          const b = document.createElement("span"); b.className = "absolute bottom-1 left-1 bg-emerald-600 text-white text-[10px] px-1.5 rounded pointer-events-none"; b.textContent = "保存済";
           const del = document.createElement("button"); del.type = "button"; del.textContent = "×"; del.className = "absolute -top-1.5 -right-1.5 bg-red-600 text-white rounded-full w-6 h-6 text-xs font-bold shadow flex items-center justify-center";
           del.onclick = (e) => {
             e.stopPropagation();
@@ -1309,7 +1309,7 @@
               markWineDirty(w); saveDraft(); renderSinglePhotoSlots(); renderBottleBar(); showToast("写真を削除予約しました（保存で確定します）");
             });
           };
-          box.appendChild(img); box.appendChild(del); exList.appendChild(box);
+          box.appendChild(img); box.appendChild(b); box.appendChild(del); exList.appendChild(box);
         });
       } else { exWrap.classList.add("hidden"); }
     }
@@ -1376,7 +1376,7 @@
 
     // 8. AI解析（OFFICIAL_VARIETY_LIST全プロンプト適用・groundingSupports厳格出典・Web検索エラー理由表示）
     function getGeminiConfigOrPrompt() {
-      const apiKey = (localStorage.getItem(GEMINI_KEY_STORAGE) || "").trim(), model = (localStorage.getItem(GEMINI_MODEL_STORAGE) || "gemini-4-hydrogen").trim(), thinkingLevel = (localStorage.getItem(GEMINI_THINKING_STORAGE) || "MEDIUM").trim();
+      const apiKey = (localStorage.getItem(GEMINI_KEY_STORAGE) || "").trim(), model = (localStorage.getItem(GEMINI_MODEL_STORAGE) || DEFAULT_GEMINI_MODEL).trim(), thinkingLevel = (localStorage.getItem(GEMINI_THINKING_STORAGE) || "MEDIUM").trim();
       if (!apiKey) { showToast("「⚙ 設定」から Gemini APIキー を入力してください"); openSettingsModal(); return null; }
       return { apiKey, model, thinkingLevel };
     }
@@ -1402,7 +1402,7 @@
       throw new Error("JSONの読み取りに失敗しました");
     }
     async function callGeminiDirectStream(apiKey, model, parts, options, onProgress) {
-      const opt = options || {}, level = opt.thinkingLevel || "MEDIUM", supportsThinkingLevel = model.includes("gemini-4") || model.includes("gemini-3");
+      const opt = options || {}, level = opt.thinkingLevel || "MEDIUM", supportsThinkingLevel = model.includes("gemini-helium") || model.includes("gemini-4") || model.includes("gemini-3");
       const generationConfig = { maxOutputTokens: 32768 };
       if (opt.jsonMode) generationConfig.responseMimeType = "application/json";
       if (supportsThinkingLevel) generationConfig.thinkingConfig = { thinkingLevel: level, includeThoughts: true };
@@ -1706,7 +1706,7 @@
           const entry = await fetchTechnicalDataSingleDirect(w, (s, p) => { if (p) tp = p; st.textContent = `⏳ [2/2] テクニカルデータ取得中（${s}秒・${tp}）`; });
           applyTechEntryToWine(w, entry);
           if (entry.usedSearchFallback) warn = `（⚠️ Web検索不可: ${entry.fallbackReason}）`;
-          else if (!entry.sourceUrl) warn = "（出典URL未確認・要確認）";
+          else if (!entry.sourceUrl) warn = "（出典URL未取得）";
         }
         saveDraft(); renderAll(); st.textContent = `✅ ラベル情報＆テクニカルデータを自動入力しました！${warn}`; showToast("自動入力が完了しました");
       } catch (err) { st.textContent = `❌ AI解析エラー: ${err.message}`; }
@@ -1720,10 +1720,10 @@
         const entry = await fetchTechnicalDataSingleDirect(w, (s) => { btn.textContent = `⏳ 調査中(${s}秒)...`; });
         applyTechEntryToWine(w, entry); saveDraft(); renderAll();
         if (entry.usedSearchFallback) showToast(`取得完了（※Web検索不可: ${entry.fallbackReason})`);
-        else if (!entry.sourceUrl) showToast("取得完了（※出典URL未確定・要確認）");
+        else if (!entry.sourceUrl) showToast("取得完了（※出典URL未取得）");
         else showToast("テクニカルデータ＆出典を取得しました");
       } catch (err) { showToast(`取得失敗: ${err.message}`); }
-      finally { await releaseWakeLock(); btn.disabled = false; btn.textContent = "🔍 この1本だけAI調査"; }
+      finally { await releaseWakeLock(); btn.disabled = false; btn.textContent = "🔍 このワインをAI調査"; }
     });
 
     // 9. 検索画面
@@ -1788,13 +1788,13 @@
         const batchBtn = document.createElement("button"); batchBtn.type = "button"; batchBtn.className = "bg-[#722f37] hover:bg-[#5c252c] text-white text-xs font-bold px-2.5 py-1.5 rounded-lg shadow-sm";
         batchBtn.textContent = `📥 全${Math.min(MAX_BOTTLES, orderedDay.length)}本一括読込`;
         batchBtn.onclick = () => { const run = () => loadSameDayRecords(dateKey, orderedDay.slice(0, MAX_BOTTLES), batchBtn); if (hasUnsavedLocalData()) openConfirmModal("未保存の入力があります", `現在の未保存データや写真は上書きされます。\n${dateKey} の全${Math.min(MAX_BOTTLES, orderedDay.length)}本を読み込みますか？`, run); else run(); };
-        const delDayBtn = document.createElement("button"); delDayBtn.type = "button"; delDayBtn.className = "bg-red-700 hover:bg-red-800 text-white text-xs font-bold px-2.5 py-1.5 rounded-lg shadow-sm"; delDayBtn.textContent = "🗑 日削除";
+        const delDayBtn = document.createElement("button"); delDayBtn.type = "button"; delDayBtn.className = "bg-red-700 hover:bg-red-800 text-white text-xs font-bold px-2.5 py-1.5 rounded-lg shadow-sm"; delDayBtn.textContent = "🗑 一括削除";
         delDayBtn.onclick = () => {
           const hasValidDate = isStrictIsoDate(dateKey);
           openConfirmModal("この日のデータを全削除", `${dateKey} の全${orderedDay.length}本を Notion から削除し、Googleドライブ上のバックアップJSON・ラベル写真${hasValidDate ? "・同日グラス写真" : ""}もゴミ箱へ移します。よろしいですか？`, async () => {
             delDayBtn.disabled = true; delDayBtn.textContent = "削除中...";
             try { await deleteHistoryPages(orderedDay.map(x => x.pageId), { deleteGroupPhotos: true, deleteGlassDate: hasValidDate ? dateKey : "" }); renderHistoryItems(); showToast(`${dateKey} のデータを削除しました`); }
-            catch (err) { showToast(`削除失敗: ${err.message}`); delDayBtn.disabled = false; delDayBtn.textContent = "🗑 日削除"; }
+            catch (err) { showToast(`削除失敗: ${err.message}`); delDayBtn.disabled = false; delDayBtn.textContent = "🗑 一括削除"; }
           });
         };
         hdrBtns.appendChild(batchBtn); hdrBtns.appendChild(delDayBtn); header.appendChild(hdrBtns); groupCard.appendChild(header);
@@ -1802,23 +1802,13 @@
         orderedDay.forEach((item, i) => {
           const dispNo = item.bottleNo !== null && item.bottleNo !== undefined ? item.bottleNo : (i + 1);
           const row = document.createElement("div"); row.className = "p-2.5 rounded-lg border border-stone-200 bg-white flex items-center justify-between gap-2";
-          row.innerHTML = `<div class="min-w-0 flex-1"><div class="flex items-center gap-1.5 text-xs text-stone-500"><span class="font-bold">#${dispNo}</span>${renderTypeDotHtml(item.wineType)}<span>${escapeHtml(item.wineType || "")}</span></div><div class="font-bold text-stone-800 truncate text-sm">${escapeHtml(item.wineName || "無題")}</div><div class="text-xs text-stone-500 truncate">${escapeHtml([item.country, item.variety, item.vintage].filter(Boolean).join(" / ") || "-")}</div></div><div class="flex items-center gap-1.5 shrink-0"><button type="button" class="btn-load-one bg-stone-100 hover:bg-stone-200 text-stone-800 border border-stone-300 text-xs font-bold px-2.5 py-1.5 rounded-lg">読込</button><button type="button" class="btn-del-one bg-red-50 hover:bg-red-100 text-red-700 border border-red-200 text-xs font-bold px-2.5 py-1.5 rounded-lg">🗑</button></div>`;
-          row.querySelector(".btn-load-one").addEventListener("click", (e) => {
-            const b = e.currentTarget, cur = currentWine(), run = () => loadSingleRecordIntoSlot(item, flight.activeIdx, b);
-            const isDiffDate = isStrictIsoDate(item.date) && item.date !== flight.common.date, isUnsavedCur = !isEntryEmpty(cur) && !cur.saved;
-            if (isUnsavedCur || isDiffDate) {
-              const msgs = [];
-              if (isUnsavedCur) msgs.push(`現在のボトル #${getEffectiveBottleNo(cur, flight.activeIdx)} には未保存の入力があり上書きされます。`);
-              if (isDiffDate) msgs.push(`このワインは別日（${item.date}）の記録です。読み込んでも元の記録日（${item.date}）とボトルNo（#${dispNo}）のまま保持されます。`);
-              openConfirmModal("単体読込の確認", msgs.join("\n") + "\n読み込みますか？", run);
-            } else run();
-          });
+          row.innerHTML = `<div class="min-w-0 flex-1"><div class="flex items-center gap-1.5 text-xs text-stone-500"><span class="font-bold">#${dispNo}</span>${renderTypeDotHtml(item.wineType)}<span>${escapeHtml(item.wineType || "")}</span></div><div class="font-bold text-stone-800 truncate text-sm">${escapeHtml(item.wineName || "無題")}</div><div class="text-xs text-stone-500 truncate">${escapeHtml([item.country, item.variety, item.vintage].filter(Boolean).join(" / ") || "-")}</div></div><div class="flex items-center gap-1.5 shrink-0"><button type="button" class="btn-del-one bg-red-50 hover:bg-red-100 text-red-700 border border-red-200 text-xs font-bold px-2.5 py-1.5 rounded-lg">🗑 削除</button></div>`;
           row.querySelector(".btn-del-one").addEventListener("click", (e) => {
             const b = e.currentTarget;
             openConfirmModal("このボトルを削除", `「${item.wineName || "無題"}」を Notion から削除し、GoogleドライブのバックアップJSONと単体ラベル写真もゴミ箱へ移しますか？`, async () => {
               b.disabled = true; b.textContent = "…";
               try { await deleteHistoryPages([item.pageId], { deleteGroupPhotos: false }); renderHistoryItems(); showToast(`「${item.wineName || "無題"}」を削除しました`); }
-              catch (err) { showToast(`削除失敗: ${err.message}`); b.disabled = false; b.textContent = "🗑"; }
+              catch (err) { showToast(`削除失敗: ${err.message}`); b.disabled = false; b.textContent = "🗑 削除"; }
             });
           });
           body.appendChild(row);
@@ -1875,16 +1865,6 @@
       } catch (err) { showToast(`一括読込エラー: ${err.message}`); }
       finally { btnEl.disabled = false; btnEl.textContent = `📥 全${items.length}本一括読込`; }
     }
-    async function loadSingleRecordIntoSlot(item, slotIdx, btnEl) {
-      const gasUrl = localStorage.getItem(GAS_URL_KEY); btnEl.disabled = true; btnEl.textContent = "読込中...";
-      try {
-        const result = await postToGasWithRetry(gasUrl, { action: "load", pageId: item.pageId, driveJsonUrl: item.driveJsonUrl || "" }, 1);
-        if (result.status !== "ok") throw new Error(result.message || "復元エラー");
-        flight.wines[slotIdx] = buildEntryFromLoadedResult(result, item, slotIdx + 1);
-        saveDraft(); persistMediaNow(); renderAll(); historyModal.classList.add("hidden"); window.scrollTo({ top: 0, behavior: "smooth" }); showToast(`「${flight.wines[slotIdx].info.wineName}」を読み込みました`);
-      } catch (err) { showToast(`読み込み失敗: ${err.message}`); }
-      finally { btnEl.disabled = false; btnEl.textContent = "読込"; }
-    }
     document.getElementById("btnHistory").addEventListener("click", () => { historySearchInput.value = ""; updateHistoryClearBtn(); historyModal.classList.remove("hidden"); loadHistoryList(false); });
     document.getElementById("btnCloseHistory").addEventListener("click", () => historyModal.classList.add("hidden"));
     document.getElementById("btnCloseHistoryFooter").addEventListener("click", () => historyModal.classList.add("hidden"));
@@ -1929,7 +1909,7 @@
         if (result.filename) flight.common.shareFilename = result.filename;
         document.getElementById("chkForceNewShare").checked = false;
         const previewUrl = `${result.shareUrl}?v=${Date.now()}`;
-        box.innerHTML = `<div class="font-bold text-emerald-800">✅ 参加者用参照ページ（全${result.wineCount || shareWines.length}本）を${result.overwritten ? "上書き更新しました" : "新規作成しました"}！（反映まで30〜60秒かかる場合があります）</div><div class="break-all bg-white p-2 rounded border border-emerald-200 font-mono text-xs">${escapeHtml(result.shareUrl)}</div><div class="flex flex-wrap gap-2"><a href="${previewUrl}" target="_blank" class="bg-emerald-700 text-white px-3 py-1.5 rounded-lg text-xs font-bold">🔗 ページを開く（最新確認）</a><button type="button" id="btnCopyShareUrl" class="bg-white border border-emerald-400 text-emerald-800 px-3 py-1.5 rounded-lg text-xs font-bold">📋 配布URLをコピー</button></div>`;
+        box.innerHTML = `<div class="font-bold text-emerald-800">✅ 参加者用参照ページ（全${result.wineCount || shareWines.length}本）を${result.overwritten ? "上書き更新しました" : "新規作成しました"}</div><div class="break-all bg-white p-2 rounded border border-emerald-200 font-mono text-xs">${escapeHtml(result.shareUrl)}</div><div class="flex flex-wrap gap-2"><a href="${previewUrl}" target="_blank" class="bg-emerald-700 text-white px-3 py-1.5 rounded-lg text-xs font-bold">🔗 ページを開く（最新確認）</a><button type="button" id="btnCopyShareUrl" class="bg-white border border-emerald-400 text-emerald-800 px-3 py-1.5 rounded-lg text-xs font-bold">📋 配布URLをコピー</button></div>`;
         document.getElementById("btnCopyShareUrl").onclick = () => navigator.clipboard.writeText(result.shareUrl).then(() => showToast("配布URLをコピーしました"));
         saveDraft(); renderAll();
       } catch (err) { box.innerHTML = `<div class="text-red-700 font-bold">❌ 配布ページ作成エラー: ${escapeHtml(err.message)}</div>`; }
@@ -1962,7 +1942,7 @@
     function openSettingsModal() {
       document.getElementById("gasUrlInput").value = localStorage.getItem(GAS_URL_KEY) || "";
       document.getElementById("geminiKeyInput").value = localStorage.getItem(GEMINI_KEY_STORAGE) || "";
-      const savedModel = (localStorage.getItem(GEMINI_MODEL_STORAGE) || "gemini-4-hydrogen").trim();
+      const savedModel = (localStorage.getItem(GEMINI_MODEL_STORAGE) || DEFAULT_GEMINI_MODEL).trim();
       if (GEMINI_PRESET_MODELS.includes(savedModel)) { modelSel.value = savedModel; modelCustom.classList.add("hidden"); modelCustom.value = ""; }
       else { modelSel.value = OTHER_VAL; modelCustom.classList.remove("hidden"); modelCustom.value = savedModel; }
       thinkingSel.value = (localStorage.getItem(GEMINI_THINKING_STORAGE) || "MEDIUM").trim();
@@ -1974,9 +1954,9 @@
     document.getElementById("btnSaveSettings").addEventListener("click", () => {
       localStorage.setItem(GAS_URL_KEY, document.getElementById("gasUrlInput").value.trim());
       localStorage.setItem(GEMINI_KEY_STORAGE, document.getElementById("geminiKeyInput").value.trim());
-      const finalModel = modelSel.value === OTHER_VAL ? (modelCustom.value.trim() || "gemini-4-hydrogen") : modelSel.value;
+      const finalModel = modelSel.value === OTHER_VAL ? (modelCustom.value.trim() || DEFAULT_GEMINI_MODEL) : modelSel.value;
       localStorage.setItem(GEMINI_MODEL_STORAGE, finalModel); localStorage.setItem(GEMINI_THINKING_STORAGE, thinkingSel.value || "MEDIUM");
-      modal.classList.add("hidden"); updateAiConfigBadge(); showToast(`設定を保存しました（${finalModel} / ${thinkingSel.value}）`);
+      modal.classList.add("hidden"); showToast(`設定を保存しました（${finalModel} / ${thinkingSel.value}）`);
     });
     document.getElementById("btnDownloadJson").addEventListener("click", () => { const a = document.createElement("a"); a.href = URL.createObjectURL(new Blob([JSON.stringify({ common: flight.common, wines: flight.wines.map((w, i) => ({ bottleNo: getEffectiveBottleNo(w, i), ...w, photos: undefined })) }, null, 2)], { type: "application/json" })); a.download = `tasting_diploma_${flight.common.date || getTodayString()}.json`; a.click(); });
 
