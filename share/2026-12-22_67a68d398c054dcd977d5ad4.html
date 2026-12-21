@@ -1,0 +1,69 @@
+<!DOCTYPE html>
+<html lang="ja" style="font-size:17.33px;scroll-behavior:smooth;">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="robots" content="noindex, nofollow" />
+  <title>🍷 Wine Tasting List - 2026-12-22</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+</head>
+<body id="top" class="bg-[#faf8f6] text-stone-800 pb-24">
+  <header class="bg-[#722f37] text-white shadow-md">
+    <div class="max-w-3xl mx-auto px-4 py-5 space-y-1.5">
+      <div class="flex items-center justify-between text-xs text-white/85 font-semibold">
+        <span>WINE TASTING LINEUP</span>
+        <span>更新: 2026/12/22 01:21</span>
+      </div>
+      <h1 class="text-xl sm:text-2xl font-bold">🍷 2026-12-22 テイスティングリスト</h1>
+      <div class="text-sm"><a href="https://www.google.com/maps?q=35.542406,139.63592" target="_blank" rel="noopener noreferrer" class="underline text-white/95 hover:text-white">📍 神奈川県横浜市港北区綱島台（Googleマップ）</a></div>
+    </div>
+  </header>
+
+  <main class="max-w-3xl mx-auto px-3.5 sm:px-4 py-5 space-y-5">
+    
+    <section class="bg-white rounded-2xl shadow-sm border border-stone-200 p-4 space-y-2.5">
+      <h2 class="text-sm font-bold text-[#722f37]">📋 ワインリスト（全1本）</h2>
+      <div class="space-y-1.5"><a href="#wine-1" class="flex items-center justify-between gap-2 p-2.5 rounded-xl bg-stone-50 hover:bg-stone-100 border border-stone-200 transition">
+      <div class="min-w-0 flex-1">
+        <div class="flex items-center gap-2">
+          <span class="text-xs font-bold px-2 py-0.5 rounded-full shrink-0" style="background:#9f1239;color:#ffffff;">#1 赤</span>
+          <span class="font-bold text-sm text-stone-800 truncate">ワイン #1</span>
+        </div>
+        
+      </div>
+      <span class="text-xs text-stone-400 shrink-0">↓</span>
+    </a></div>
+    </section>
+    <div class="space-y-4"><article id="wine-1" class="bg-white rounded-2xl shadow-sm border border-stone-200 p-4 sm:p-5 space-y-3 scroll-mt-4">
+      <div class="flex flex-wrap items-center gap-2">
+        <span class="text-xs font-bold px-2.5 py-1 rounded-full shrink-0" style="background:#9f1239;color:#ffffff;">#1 赤</span>
+        <h3 class="text-base sm:text-lg font-bold text-stone-900">ワイン #1</h3>
+      </div>
+      
+      
+    </article></div>
+  </main>
+
+  <button type="button" onclick="window.scrollTo({top:0,behavior:'smooth'})" class="fixed bottom-5 right-4 z-40 bg-[#722f37] hover:bg-[#5a232a] text-white shadow-lg rounded-full px-4 py-2.5 text-sm font-bold flex items-center gap-1 opacity-95 border border-white/20">↑ TOP</button>
+
+  <div id="lb" onclick="if(event.target===this)closeLb()" class="hidden fixed inset-0 z-50 bg-black/90 flex flex-col items-center justify-center p-3">
+    <div class="w-full max-w-4xl flex items-center justify-between text-white pb-2">
+      <span id="lbCap" class="text-sm font-semibold truncate"></span>
+      <button type="button" onclick="closeLb()" class="bg-white/20 text-white rounded-full w-10 h-10 text-lg font-bold shrink-0">×</button>
+    </div>
+    <img id="lbImg" src="" class="max-w-[96vw] max-h-[84vh] object-contain rounded-lg" />
+  </div>
+
+  <script>
+    function openLbFromEl(el){
+      document.getElementById('lbImg').src = el.src || '';
+      document.getElementById('lbCap').textContent = el.getAttribute('data-cap') || '';
+      document.getElementById('lb').classList.remove('hidden');
+    }
+    function closeLb(){
+      document.getElementById('lb').classList.add('hidden');
+      document.getElementById('lbImg').src = '';
+    }
+  </script>
+</body>
+</html>
