@@ -103,10 +103,13 @@
 
     <main class="max-w-3xl mx-auto px-3 sm:px-4 py-4 space-y-6">
 
-      <!-- 過去日付の持ち越し警告バー -->
+      <!-- 日付が異なる場合の常時警告バー（履歴編集中は文言切替） -->
       <div id="staleDateBanner" class="hidden bg-amber-100 border border-amber-300 text-amber-950 px-3.5 py-2.5 rounded-xl flex flex-wrap items-center justify-between gap-2 text-xs">
         <span id="staleDateMsg" class="font-bold">⚠️ 日付が今日と異なります</span>
-        <button type="button" id="btnSetDateToday" class="bg-amber-600 hover:bg-amber-700 text-white font-bold px-2.5 py-1 rounded-lg shrink-0">今日の日付に変更</button>
+        <div class="flex items-center gap-1.5 shrink-0">
+          <button type="button" id="btnStartNewToday" class="hidden bg-[#722f37] hover:bg-[#5c252c] text-white font-bold px-2.5 py-1 rounded-lg">今日の新規セッションを開始</button>
+          <button type="button" id="btnSetDateToday" class="bg-amber-600 hover:bg-amber-700 text-white font-bold px-2.5 py-1 rounded-lg">今日の日付に変更</button>
+        </div>
       </div>
 
       <!-- 全ボトル共通エリア -->
@@ -135,6 +138,7 @@
       <div class="flex flex-wrap items-center justify-between gap-2 bg-[#722f37]/10 border border-[#722f37]/20 px-3.5 py-2 rounded-xl text-xs">
         <div class="flex flex-wrap items-center gap-2 font-bold text-[#722f37]">
           <span id="currentBottleBadge">現在入力中：ボトル #1</span>
+          <span id="bottleOriginalDateBadge" class="hidden bg-stone-700 text-white px-2 py-0.5 rounded-full text-[11px]">📅 記録日</span>
           <span id="editModeBadge" class="hidden bg-amber-600 text-white px-2 py-0.5 rounded-full text-[11px]">✏️ 編集モード（上書き更新）</span>
           <span id="savedBadge" class="hidden bg-emerald-600 text-white px-2 py-0.5 rounded-full text-[11px]">Notion保存済</span>
         </div>
@@ -238,7 +242,7 @@
             <div>
               <label class="block text-xs font-bold text-gray-600 mb-1">予想：アルコール度数（%）</label>
               <select id="guessAbvSelect" class="w-full border border-stone-300 rounded-lg px-3 py-2 text-sm bg-white focus:outline-none focus:border-[#722f37]"></select>
-              <input type="number" id="guessAbvCustom" min="0" max="25" step="0.1" inputmode="decimal" placeholder="例: 5.5 / 13.2" class="hidden mt-1.5 w-full border border-stone-300 rounded-lg px-3 py-2 text-sm focus:outline-none focus:border-[#722f37]" />
+              <input type="number" id="guessAbvCustom" min="0.1" max="25" step="0.1" inputmode="decimal" placeholder="例: 5.5 / 13.2" class="hidden mt-1.5 w-full border border-stone-300 rounded-lg px-3 py-2 text-sm focus:outline-none focus:border-[#722f37]" />
             </div>
             <div>
               <label class="block text-xs font-bold text-gray-600 mb-1">予想：ヴィンテージ（年）</label>
@@ -381,7 +385,7 @@
             </div>
             <div>
               <label class="block text-xs font-bold text-gray-600 mb-1">アルコール度数（%・実測値そのまま入力可）</label>
-              <input type="number" id="infoAbvInput" data-field="info.abv" min="0" max="25" step="0.1" inputmode="decimal" placeholder="例: 5.5 / 13.5" class="w-full border border-stone-300 rounded-lg px-3 py-2 text-sm focus:outline-none focus:border-[#722f37]" />
+              <input type="number" id="infoAbvInput" data-field="info.abv" min="0.1" max="25" step="0.1" inputmode="decimal" placeholder="例: 5.5 / 13.5" class="w-full border border-stone-300 rounded-lg px-3 py-2 text-sm focus:outline-none focus:border-[#722f37]" />
             </div>
           </div>
           <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
@@ -409,9 +413,9 @@
                 🔍 この1本だけAI調査
               </button>
             </div>
-            <textarea rows="10" data-field="info.technicalData" placeholder="ブレンド比率・発酵容器・樽材/新樽比率/樽熟成期間・瓶熟成期間・酸度/残糖/pH・畑/土壌などをAIが自動調査してまとめます" class="w-full border border-stone-300 rounded-lg px-3 py-2 text-sm leading-relaxed focus:outline-none focus:border-[#722f37]"></textarea>
+            <textarea rows="10" id="techDataInput" data-field="info.technicalData" placeholder="ブレンド比率・発酵容器・樽材/新樽比率/樽熟成期間・瓶熟成期間・酸度/残糖/pH・畑/土壌などをAIが自動調査してまとめます" class="w-full border border-stone-300 rounded-lg px-3 py-2 text-sm leading-relaxed focus:outline-none focus:border-[#722f37]"></textarea>
             <div class="pt-1">
-              <label class="block text-xs font-bold text-stone-500 mb-1">🔗 出典リンク（参照ページに1件表示・空欄なら「AI生成・要確認」表示）</label>
+              <label class="block text-xs font-bold text-stone-500 mb-1">🔗 出典リンク（参照ページに1件表示・空欄ならAI生成時は「要確認」表示）</label>
               <input type="url" id="techSourceUrlInput" data-field="info.technicalSourceUrl" placeholder="https://..." class="w-full border border-stone-300 rounded-lg px-3 py-1.5 text-xs focus:outline-none focus:border-[#722f37]" />
             </div>
           </div>
@@ -493,7 +497,7 @@
       <img id="lightboxImg" src="" alt="拡大画像" class="max-w-[96vw] max-h-[84vh] object-contain rounded-lg shadow-2xl" />
     </div>
 
-    <!-- 検索モーダル（ページネーション対応・iPhoneでも×ボタンが隠れない構造） -->
+    <!-- 検索モーダル -->
     <div id="historyModal" class="hidden fixed inset-0 z-50 bg-black/55 flex items-center justify-center p-2.5 sm:p-4" style="padding-top:max(12px,env(safe-area-inset-top));padding-bottom:max(12px,env(safe-area-inset-bottom));">
       <div class="bg-white rounded-2xl max-w-lg w-full h-[86dvh] max-h-[86dvh] flex flex-col shadow-xl overflow-hidden">
         <div class="bg-[#722f37] text-white px-4 py-3 flex items-center justify-between shrink-0">
@@ -612,7 +616,7 @@
     const ACCESS_GRANTED = checkAccessGate();
 
     // ==========================================
-    // 1. 定数 ＆ マスタデータ（全84品種・全主要国・括弧なし地域・WSET SAT完全版）
+    // 1. 定数 ＆ マスタデータ（全84品種・表記ゆれ正規化・全主要国・WSET SAT完全版）
     // ==========================================
     const MAX_BOTTLES = 20;
     const MAX_PHOTOS_PER_SIDE = 3;
@@ -640,14 +644,12 @@
       return `<span style="width:9px;height:9px;border-radius:999px;background:${bg};border:${border};display:inline-block;flex-shrink:0;${extraStyle}"></span>`;
     }
 
-    // 予想ABV：5.0%〜22.0%（0.5刻み）＋その他（自由入力）
     const ABV_PRESET_OPTIONS = (() => {
       const list = [];
       for (let v = 5.0; v <= 22.001; v += 0.5) list.push(v.toFixed(1));
       return list;
     })();
 
-    // ヴィンテージ：NV ＋ 2027〜1970年
     const VINTAGE_OPTIONS = (() => {
       const list = ["NV"];
       for (let y = 2027; y >= 1970; y--) list.push(String(y));
@@ -673,7 +675,6 @@
       "lebanon": "レバノン", "israel": "イスラエル", "brazil": "ブラジル", "mexico": "メキシコ", "moldova": "モルドバ", "india": "インド"
     };
 
-    // 品種ごとの主要生産国（上位グループに表示・それ以外の国も下位グループで選択可能）
     const VARIETY_COUNTRIES = {
       "シャルドネ": ["フランス", "アメリカ", "オーストラリア", "チリ", "ニュージーランド", "イタリア", "アルゼンチン", "南アフリカ", "スペイン", "ドイツ", "オーストリア", "日本", "イギリス", "カナダ", "スイス", "ハンガリー", "スロヴェニア", "ギリシャ", "ウルグアイ"],
       "ピノ・ノワール": ["フランス", "アメリカ", "ニュージーランド", "ドイツ", "オーストラリア", "チリ", "イタリア", "南アフリカ", "オーストリア", "アルゼンチン", "日本", "スイス", "イギリス", "カナダ", "ルーマニア"],
@@ -861,7 +862,6 @@
         { key: "orange", label: "オレンジ", options: ["gold（ゴールド）", "orange（オレンジ）", "amber（琥珀）", "copper（銅色）", "brown（褐色）"] },
         { key: "red", label: "赤", options: ["purple（紫）", "ruby（ルビー）", "garnet（ガーネット）", "tawny（黄褐色）", "brown（褐色）"] }
       ],
-      // WSET Level 4 SAT準拠：Condition・Intensity・Primary・Secondary・Tertiary・Development・Fault
       aromaSections: [
         { id: "condition", title: "Condition（状態）", openDefault: false, subgroups: [{ key: "condition", label: "", multi: false, options: ["clean（クリーン）", "unclean（アンクリーン）"] }] },
         { id: "intensity", title: "Intensity（香りの強さ）", openDefault: true, subgroups: [{ key: "intensity", label: "", multi: false, options: ["light（弱い）", "medium(-)（やや弱い）", "medium（中程度）", "medium(+)（やや強い）", "pronounced（強い）"] }] },
@@ -900,14 +900,88 @@
         { key: "otherObservations", label: "Other observations（テクスチャー・泡など・複数可）", multi: true, options: ["oily（オイリー）", "creamy（クリーミー）", "austere（厳格・タイト）", "luscious（芳醇）", "crisp（キリッとした）", "fleshy（肉厚）", "pétillance（微発泡）", "mousse: delicate（繊細な泡）", "mousse: creamy（クリーミーな泡）", "mousse: aggressive（強い泡）"] },
         { key: "finish", label: "Finish（余韻）", multi: false, options: ["short（短い）", "medium(-)（やや短い）", "medium（中程度）", "medium(+)（やや長い）", "long（長い）"] }
       ],
-      // WSET公式SAT：faulty追加、Readiness for drinking 4択化
       conclusions: [
         { key: "quality", label: "Quality assessment（品質評価）", multi: false, options: ["faulty（欠陥あり）", "poor（低品質）", "acceptable（許容）", "good（良い）", "very good（非常に良い）", "outstanding（極めて優れている）"] },
         { key: "readiness", label: "Readiness for drinking（飲み頃・熟成可能性）", multi: false, options: ["too young（若すぎる）", "can drink now, but has potential for ageing（今飲めるが熟成のポテンシャルあり）", "drink now: not suitable for further ageing（今飲むべき・さらなる熟成には不向き）", "too old（ピークを過ぎている）"] }
       ]
     };
 
-    // スパークリングは白・ロゼ・赤、酒精強化は白・赤
+    // GAS側と同一の表記ゆれ正規化＆シノニム辞書（AI出力をMASTER正規名へ寄せる）
+    function normKeyText(str) {
+      if (!str) return "";
+      return String(str)
+        .toLowerCase()
+        .replace(/（.*?）|\(.*?\)/g, "")
+        .replace(/ヴァ/g, "バ").replace(/ヴィ/g, "ビ").replace(/ヴェ/g, "ベ").replace(/ヴォ/g, "ボ")
+        .replace(/ヴ/g, "ブ")
+        .replace(/ァ/g, "ア").replace(/ィ/g, "イ").replace(/ゥ/g, "ウ").replace(/ェ/g, "エ").replace(/ォ/g, "オ")
+        .replace(/ャ/g, "ヤ").replace(/ュ/g, "ユ").replace(/ョ/g, "ヨ").replace(/ッ/g, "ツ")
+        .replace(/ニオン/g, "ニヨン")
+        .replace(/[・\s　\-−ー_.,、。%0-9]/g, "")
+        .trim();
+    }
+
+    const VARIETY_SYNONYM_TO_CANON = {
+      "ガルナツチヤ": "グルナッシュ", "ガルナチヤ": "グルナッシュ", "キヤノナウ": "グルナッシュ",
+      "シラ": "シラー/シラーズ", "シラズ": "シラー/シラーズ",
+      "ピノグリジヨ": "ピノ・グリ", "グラウブルグンダ": "ピノ・グリ", "ルランダ": "ピノ・グリ",
+      "プリミテイボ": "ジンファンデル", "ムロンドブルゴニユ": "ミュスカデ",
+      "グリユナベルトリナ": "グリューナー・フェルトリーナー",
+      "マスカツト": "ミュスカ", "モスカト": "ミュスカ", "モスカテル": "ミュスカ",
+      "ムニエ": "ピノ・ムニエ", "ビウラ": "マカベオ",
+      "テインタロリス": "テンプラニーリョ", "アラゴネス": "テンプラニーリョ", "ウルデリエブレ": "テンプラニーリョ",
+      "スパンナ": "ネッビオーロ", "ブルネツロ": "サンジョヴェーゼ",
+      "モナストレル": "ムールヴェードル", "マタロ": "ムールヴェードル",
+      "カリニエナ": "カリニャン", "マスエロ": "カリニャン",
+      "シユペトブルグンダ": "ピノ・ノワール", "ワイスブルグンダ": "ピノ・ブラン", "ピノビアンコ": "ピノ・ブラン",
+      "プロセツコ": "グレーラ", "マルバジア": "マルヴォワジー", "シヤレロ": "チャレッロ"
+    };
+
+    function normalizeVarietyToMaster(raw, wineType) {
+      const s = String(raw || "").trim();
+      if (!s) return "";
+      const primaryToken = s.split(/[/／,、]/)[0].trim();
+      const key = normKeyText(primaryToken);
+      if (VARIETY_SYNONYM_TO_CANON[key]) return VARIETY_SYNONYM_TO_CANON[key];
+
+      // まず現在タイプの品種一覧から一致探索、次に全タイプから探索
+      const typeList = MASTER.varietiesByType[wineType] || [];
+      for (const v of typeList) {
+        if (normKeyText(v) === key || v.split("/").some(t => normKeyText(t) === key)) return v;
+      }
+      for (const list of Object.values(MASTER.varietiesByType)) {
+        for (const v of list) {
+          if (normKeyText(v) === key || v.split("/").some(t => normKeyText(t) === key)) return v;
+        }
+      }
+      return s;
+    }
+
+    function normalizeRegionToMaster(raw, country) {
+      const s = String(raw || "").trim();
+      if (!s) return "";
+      const key = normKeyText(s);
+      const list = MASTER.regionsByCountry[country] || [];
+      for (const r of list) {
+        if (normKeyText(r) === key) return r;
+      }
+      return s;
+    }
+
+    // 旧2択（ageing）を公式4択（readiness）へ安全に移行
+    function migrateReadinessValue(rawVal) {
+      const s = String(rawVal || "").trim();
+      if (!s) return "";
+      const validOptions = MASTER.conclusions.find(c => c.key === "readiness").options;
+      if (validOptions.includes(s)) return s;
+      const lower = s.toLowerCase();
+      if (lower.includes("not suitable")) return validOptions[2];
+      if (lower.includes("suitable for bottle ageing") || lower.includes("potential")) return validOptions[1];
+      if (lower.includes("too young")) return validOptions[0];
+      if (lower.includes("too old")) return validOptions[3];
+      return "";
+    }
+
     function getAllowedColorLabels(wineType) {
       if (wineType === "スパークリング") return ["白", "ロゼ", "赤"];
       if (wineType === "酒精強化") return ["白", "赤"];
@@ -935,7 +1009,10 @@
     }
 
     function isStrictIsoDate(d) {
-      return /^\d{4}-\d{2}-\d{2}$/.test(String(d || "").trim());
+      if (!/^\d{4}-\d{2}-\d{2}$/.test(String(d || "").trim())) return false;
+      const [y, m, day] = String(d).trim().split("-").map(Number);
+      const dt = new Date(y, m - 1, day);
+      return dt.getFullYear() === y && (dt.getMonth() + 1) === m && dt.getDate() === day;
     }
 
     function extractDriveFileIdFromUrl(url) {
@@ -964,30 +1041,69 @@
     }
 
     // ==========================================
-    // 2. IndexedDB（未保存写真の永続化）＆ モーダル・Wake Lock（参照カウント式）・GAS通信
+    // 2. IndexedDB（接続キャッシュ・base64のみ保存・写真変更時のみ書込）＆ ユーティリティ
     // ==========================================
     const MediaStore = (() => {
       const DB_NAME = "wine_blind_media_v1";
       const STORE_NAME = "media";
       const KEY = "flight_media";
+      let cachedDbPromise = null;
 
-      function openDb() {
-        return new Promise((resolve, reject) => {
-          if (!window.indexedDB) { resolve(null); return; }
-          const req = indexedDB.open(DB_NAME, 1);
-          req.onupgradeneeded = () => {
-            const db = req.result;
-            if (!db.objectStoreNames.contains(STORE_NAME)) db.createObjectStore(STORE_NAME);
-          };
-          req.onsuccess = () => resolve(req.result);
-          req.onerror = () => reject(req.error);
-        });
+      function getDb() {
+        if (!window.indexedDB) return Promise.resolve(null);
+        if (!cachedDbPromise) {
+          cachedDbPromise = new Promise((resolve) => {
+            const req = indexedDB.open(DB_NAME, 1);
+            req.onupgradeneeded = () => {
+              const db = req.result;
+              if (!db.objectStoreNames.contains(STORE_NAME)) db.createObjectStore(STORE_NAME);
+            };
+            req.onsuccess = () => {
+              const db = req.result;
+              db.onclose = () => { cachedDbPromise = null; };
+              resolve(db);
+            };
+            req.onerror = () => { cachedDbPromise = null; resolve(null); };
+          });
+        }
+        return cachedDbPromise;
       }
 
-      async function save(payload) {
+      const stripPhoto = (p) => {
+        if (!p) return null;
+        return {
+          base64: p.base64 || "",
+          isCropped: !!p.isCropped,
+          saved: !!p.saved,
+          fileId: p.fileId || "",
+          driveUrl: p.driveUrl || "",
+          directImageUrl: p.directImageUrl || ""
+        };
+      };
+
+      const hydratePhoto = (p) => {
+        if (!p) return null;
+        const previewUrl = p.base64 ? `data:image/jpeg;base64,${p.base64}` : (p.directImageUrl || "");
+        if (!previewUrl) return null;
+        return { ...p, previewUrl };
+      };
+
+      async function saveFlightMedia(fl) {
         try {
-          const db = await openDb();
+          const db = await getDb();
           if (!db) return;
+          const payload = {
+            groupPhotos: {
+              front: (fl.groupPhotos.front || []).map(stripPhoto).filter(Boolean),
+              back: (fl.groupPhotos.back || []).map(stripPhoto).filter(Boolean)
+            },
+            guessPhotos: (fl.guessPhotos || []).map(stripPhoto).filter(Boolean),
+            glassPhotos: (fl.glassPhotos || []).map(stripPhoto).filter(Boolean),
+            winePhotos: (fl.wines || []).map(w => ({
+              front: (w.photos.front || []).map(stripPhoto).filter(Boolean),
+              back: (w.photos.back || []).map(stripPhoto).filter(Boolean)
+            }))
+          };
           await new Promise((resolve, reject) => {
             const tx = db.transaction(STORE_NAME, "readwrite");
             tx.objectStore(STORE_NAME).put(payload, KEY);
@@ -997,22 +1113,35 @@
         } catch (e) {}
       }
 
-      async function load() {
+      async function loadFlightMedia() {
         try {
-          const db = await openDb();
+          const db = await getDb();
           if (!db) return null;
-          return await new Promise((resolve, reject) => {
+          const raw = await new Promise((resolve, reject) => {
             const tx = db.transaction(STORE_NAME, "readonly");
             const req = tx.objectStore(STORE_NAME).get(KEY);
             req.onsuccess = () => resolve(req.result || null);
             req.onerror = () => reject(req.error);
           });
+          if (!raw) return null;
+          return {
+            groupPhotos: {
+              front: ((raw.groupPhotos && raw.groupPhotos.front) || []).map(hydratePhoto).filter(Boolean),
+              back: ((raw.groupPhotos && raw.groupPhotos.back) || []).map(hydratePhoto).filter(Boolean)
+            },
+            guessPhotos: (raw.guessPhotos || []).map(hydratePhoto).filter(Boolean),
+            glassPhotos: (raw.glassPhotos || []).map(hydratePhoto).filter(Boolean),
+            winePhotos: (raw.winePhotos || []).map(wp => ({
+              front: ((wp && wp.front) || []).map(hydratePhoto).filter(Boolean),
+              back: ((wp && wp.back) || []).map(hydratePhoto).filter(Boolean)
+            }))
+          };
         } catch (e) { return null; }
       }
 
       async function clear() {
         try {
-          const db = await openDb();
+          const db = await getDb();
           if (!db) return;
           await new Promise((resolve, reject) => {
             const tx = db.transaction(STORE_NAME, "readwrite");
@@ -1023,7 +1152,7 @@
         } catch (e) {}
       }
 
-      return { save, load, clear };
+      return { saveFlightMedia, loadFlightMedia, clear };
     })();
 
     let toastTimer = null;
@@ -1032,7 +1161,7 @@
       el.textContent = msg;
       el.classList.remove("hidden");
       clearTimeout(toastTimer);
-      toastTimer = setTimeout(() => el.classList.add("hidden"), 2800);
+      toastTimer = setTimeout(() => el.classList.add("hidden"), 3000);
     }
 
     const lightboxEl = document.getElementById("imageLightbox");
@@ -1049,7 +1178,6 @@
     document.getElementById("btnCloseLightbox").addEventListener("click", closeImageLightbox);
     lightboxEl.addEventListener("click", (e) => { if (e.target === lightboxEl) closeImageLightbox(); });
 
-    // Wake Lock（参照カウント式：二重取得・解放漏れ防止）
     let wakeLockSentinel = null;
     let wakeLockRefCount = 0;
     async function acquireWakeLock() {
@@ -1095,7 +1223,6 @@
       });
     });
 
-    // デフォルトは retries=0（作成・更新・削除系での重複実行を防止。読み取り系のみ retries=1 を指定）
     async function postToGasWithRetry(gasUrl, payloadObj, retries = 0) {
       for (let attempt = 0; attempt <= retries; attempt++) {
         try {
@@ -1118,9 +1245,10 @@
     }
 
     // ==========================================
-    // 3. 状態管理 ＆ ヘルパー
+    // 3. 状態管理 ＆ ヘルパー（旧バージョン自動移行・bottleNo/originalDate保持）
     // ==========================================
-    const STORAGE_KEY = "wine_blind_tasting_diploma_v10";
+    const STORAGE_KEY = "wine_blind_tasting_diploma_v11";
+    const LEGACY_STORAGE_KEYS = ["wine_blind_tasting_diploma_v10", "wine_blind_tasting_diploma_v9", "wine_blind_tasting_diploma_v8"];
     const GAS_URL_KEY = "wine_blind_tasting_gas_url";
     const GEMINI_KEY_STORAGE = "wine_blind_tasting_gemini_key";
     const GEMINI_MODEL_STORAGE = "wine_blind_tasting_gemini_model";
@@ -1143,21 +1271,23 @@
       return hit || s;
     }
 
-    // 実測値・予想値を丸め歪みなく小数第1位まで正規化
     function normalizeExactAbv(val) {
       if (val === null || val === undefined || String(val).trim() === "") return "";
       const cleaned = String(val).replace(/[０-９．]/g, s => String.fromCharCode(s.charCodeAt(0) - 0xFEE0)).replace(/[^0-9.]/g, "");
       const n = Number(cleaned);
-      if (isNaN(n) || n <= 0 || n > 30) return "";
-      return String(Math.round(n * 10) / 10);
+      if (isNaN(n) || n <= 0) return "";
+      const clamped = Math.min(25.0, Math.max(0.1, n));
+      return String(Math.round(clamped * 10) / 10);
     }
 
-    function createWineEntry() {
+    function createWineEntry(bottleNo = null) {
       const aromaObj = {};
       MASTER.aromaSections.forEach(sec => {
         sec.subgroups.forEach(sub => { aromaObj[sub.key] = sub.multi ? [] : ""; });
       });
       return {
+        bottleNo: bottleNo,
+        originalDate: "",
         wineType: "赤",
         wineTypeTouched: false,
         appearance: { intensity: "", other: [] },
@@ -1171,7 +1301,11 @@
         },
         conclusions: { quality: "", readiness: "", reason: "" },
         guess: { variety: "", country: "", region: "", abv: "", vintage: "", price: "", memo: "" },
-        info: { wineName: "", variety: "", country: "", region: "", abv: "", vintage: "", importer: "", price: "", technicalData: "", technicalSourceUrl: "", technicalSourceTitle: "", technicalUnverified: false, comment: "" },
+        info: {
+          wineName: "", variety: "", country: "", region: "", abv: "", vintage: "",
+          importer: "", price: "", technicalData: "", technicalSourceUrl: "",
+          technicalSourceTitle: "", technicalSource: "", technicalUnverified: false, comment: ""
+        },
         photos: { front: [], back: [] },
         existingSavedPhotos: [],
         trashedPhotoFileIds: [],
@@ -1193,8 +1327,21 @@
         groupAnalyzedDone: false,
         guessPhotos: [],
         glassPhotos: [],
-        wines: [createWineEntry()]
+        wines: [createWineEntry(1)]
       };
+    }
+
+    function getEffectiveBottleNo(w, idx) {
+      return (w && Number.isInteger(w.bottleNo) && w.bottleNo > 0) ? w.bottleNo : (idx + 1);
+    }
+
+    function getNextBottleNo() {
+      let maxNo = 0;
+      flight.wines.forEach((w, idx) => {
+        const n = getEffectiveBottleNo(w, idx);
+        if (n > maxNo) maxNo = n;
+      });
+      return maxNo + 1;
     }
 
     function isEntryEmpty(w) {
@@ -1218,7 +1365,13 @@
 
     let flight = (() => {
       try {
-        const saved = localStorage.getItem(STORAGE_KEY);
+        let saved = localStorage.getItem(STORAGE_KEY);
+        if (!saved) {
+          for (const legacyKey of LEGACY_STORAGE_KEYS) {
+            const legacy = localStorage.getItem(legacyKey);
+            if (legacy) { saved = legacy; break; }
+          }
+        }
         if (saved) {
           const parsed = JSON.parse(saved);
           if (Array.isArray(parsed.wines) && parsed.wines.length > 0) {
@@ -1229,12 +1382,16 @@
               common: { ...base.common, ...(parsed.common || {}) },
               existingGroupPhotos: dedupePhotoMetaList(parsed.existingGroupPhotos || []),
               trashedGroupPhotoFileIds: Array.isArray(parsed.trashedGroupPhotoFileIds) ? parsed.trashedGroupPhotoFileIds : [],
-              wines: parsed.wines.slice(0, MAX_BOTTLES).map(w => {
-                const def = createWineEntry();
+              wines: parsed.wines.slice(0, MAX_BOTTLES).map((w, idx) => {
+                const def = createWineEntry(idx + 1);
                 const cn = { ...def.conclusions, ...(w.conclusions || {}) };
-                if (!cn.readiness && cn.ageing) cn.readiness = cn.ageing;
+                cn.readiness = migrateReadinessValue(cn.readiness || cn.ageing);
+                delete cn.ageing;
+                const bNo = Number.isInteger(w.bottleNo) && w.bottleNo > 0 ? w.bottleNo : (idx + 1);
                 return {
                   ...def, ...w,
+                  bottleNo: bNo,
+                  originalDate: isStrictIsoDate(w.originalDate) ? w.originalDate : "",
                   appearance: { ...def.appearance, ...(w.appearance || {}) },
                   aroma: { ...def.aroma, ...(w.aroma || {}) },
                   palate: { ...def.palate, ...(w.palate || {}) },
@@ -1248,7 +1405,6 @@
                 };
               })
             };
-            // 完全未入力の空ドラフトで日付が過去なら今日へ自動更新
             if (restored.wines.length === 1 && isEntryEmpty(restored.wines[0]) && restored.existingGroupPhotos.length === 0) {
               restored.common.date = getTodayString();
               restored.common.shareFilename = "";
@@ -1262,10 +1418,11 @@
 
     const currentWine = () => flight.wines[flight.activeIdx];
 
+    // 新規作成（!notionPageId）の pendingSaveId は通信断後の重複登録防止のため保持し、更新時のみクリア
     function markWineDirty(w) {
       if (!w) return;
       if (w.saved) w.saved = false;
-      w.pendingSaveId = "";
+      if (w.notionPageId) w.pendingSaveId = "";
     }
 
     function setWineTypeWithCleanup(w, newType, markTouched = false) {
@@ -1288,19 +1445,7 @@
       return list;
     }
 
-    let mediaSaveTimer = null;
-    function scheduleMediaPersist() {
-      clearTimeout(mediaSaveTimer);
-      mediaSaveTimer = setTimeout(() => {
-        MediaStore.save({
-          groupPhotos: flight.groupPhotos,
-          guessPhotos: flight.guessPhotos,
-          glassPhotos: flight.glassPhotos,
-          winePhotos: flight.wines.map(w => w.photos)
-        });
-      }, 250);
-    }
-
+    // saveDraftはテキスト状態のみ軽量保存（IndexedDBは写真変更時のみ persistMediaNow() で保存）
     function saveDraft() {
       try {
         const stripped = {
@@ -1312,7 +1457,10 @@
         };
         localStorage.setItem(STORAGE_KEY, JSON.stringify(stripped));
       } catch (e) {}
-      scheduleMediaPersist();
+    }
+
+    function persistMediaNow() {
+      MediaStore.saveFlightMedia(flight);
     }
 
     function updateAiConfigBadge() {
@@ -1322,8 +1470,21 @@
       if (el) el.textContent = `${model} / 思考: ${level}`;
     }
 
+    function resetToFreshTodaySession(fetchGeo = true) {
+      flight = createInitialFlight();
+      localStorage.removeItem(STORAGE_KEY);
+      MediaStore.clear();
+      ["statusMsg", "groupAnalyzeStatus", "aiAnalyzeStatus", "guessAnalyzeStatus", "shareResultBox", "glassStatusMsg"].forEach(id => {
+        const el = document.getElementById(id);
+        if (el) el.classList.add("hidden");
+      });
+      renderAll();
+      window.scrollTo({ top: 0, behavior: "smooth" });
+      if (fetchGeo) fetchCurrentLocation(false);
+    }
+
     // ==========================================
-    // 4. 全ボトル共通：日付警告・位置情報
+    // 4. 全ボトル共通：日付警告（履歴編集中も常時表示）・位置情報（変更時は全ボトルdirty化）
     // ==========================================
     function renderCommonBar() {
       const dateVal = flight.common.date || getTodayString();
@@ -1336,24 +1497,48 @@
       if (flight.common.mapUrl) { mapLink.href = flight.common.mapUrl; mapLink.classList.remove("hidden"); }
       else { mapLink.classList.add("hidden"); }
 
-      // 今日以外の日付が残っていたら警告表示（編集モード読込中や過去日作業の誤公開を防止）
       const today = getTodayString();
       const staleBanner = document.getElementById("staleDateBanner");
+      const btnStartNew = document.getElementById("btnStartNewToday");
+      const btnSetDate = document.getElementById("btnSetDateToday");
       const isEditingHistory = flight.wines.some(w => !!w.notionPageId);
-      if (dateVal && dateVal !== today && !isEditingHistory) {
-        document.getElementById("staleDateMsg").textContent = `⚠️ テイスティング日が今日ではなく「${dateVal}」になっています`;
+
+      if (dateVal && dateVal !== today) {
         staleBanner.classList.remove("hidden");
+        if (isEditingHistory) {
+          document.getElementById("staleDateMsg").textContent = `📅 過去日（${dateVal}）の履歴セッションを表示中です（このまま保存すると過去レコードを上書きします）`;
+          btnStartNew.classList.remove("hidden");
+          btnSetDate.classList.add("hidden");
+        } else {
+          document.getElementById("staleDateMsg").textContent = `⚠️ テイスティング日が今日ではなく「${dateVal}」になっています`;
+          btnStartNew.classList.add("hidden");
+          btnSetDate.classList.remove("hidden");
+        }
       } else {
         staleBanner.classList.add("hidden");
       }
       updateAiConfigBadge();
     }
 
+    document.getElementById("btnStartNewToday").addEventListener("click", () => {
+      openConfirmModal(
+        "今日の新規セッションを開始",
+        "画面上の過去セッション表示をクリアして、今日の日付で新しく入力を始めますか？（Notionのデータは消えません）",
+        () => { resetToFreshTodaySession(true); showToast("今日の新規セッションを開始しました"); }
+      );
+    });
+
     document.getElementById("btnSetDateToday").addEventListener("click", () => {
-      flight.common.date = getTodayString();
+      const today = getTodayString();
+      flight.common.date = today;
       flight.common.shareFilename = "";
+      flight.wines.forEach(w => {
+        w.originalDate = "";
+        markWineDirty(w);
+      });
       saveDraft();
       renderCommonBar();
+      renderBottleBar();
       showToast("日付を今日に変更しました");
     });
 
@@ -1370,9 +1555,13 @@
         async (pos) => {
           const lat = Number(pos.coords.latitude.toFixed(6));
           const lng = Number(pos.coords.longitude.toFixed(6));
+          const newMapUrl = `https://www.google.com/maps?q=${lat},${lng}`;
+          const prevLoc = flight.common.locationName;
+          const prevMap = flight.common.mapUrl;
+
           flight.common.lat = lat;
           flight.common.lng = lng;
-          flight.common.mapUrl = `https://www.google.com/maps?q=${lat},${lng}`;
+          flight.common.mapUrl = newMapUrl;
 
           let prefCity = "", townName = "";
           try {
@@ -1401,8 +1590,13 @@
             resolvedName = (townName && !prefCity.includes(townName)) ? `${prefCity}${townName}` : (prefCity || townName);
           }
           if (manual || !flight.common.locationName) flight.common.locationName = resolvedName;
+
+          if (flight.common.locationName !== prevLoc || flight.common.mapUrl !== prevMap) {
+            flight.wines.forEach(w => { if (!isEntryEmpty(w)) markWineDirty(w); });
+          }
           saveDraft();
           renderCommonBar();
+          renderBottleBar();
           statusEl.textContent = `✅ 位置情報を取得しました（${resolvedName}）`;
           if (manual) showToast("現在地を更新しました");
         },
@@ -1415,27 +1609,40 @@
     }
 
     document.getElementById("commonDateInput").addEventListener("change", (e) => {
-      if (flight.common.date !== e.target.value) flight.common.shareFilename = "";
-      flight.common.date = e.target.value;
-      saveDraft();
-      renderCommonBar();
+      const nextDate = e.target.value;
+      if (flight.common.date !== nextDate) {
+        flight.common.date = nextDate;
+        flight.common.shareFilename = "";
+        flight.wines.forEach(w => {
+          // 共通日付を明示変更した場合は未保存化（別日単体読込ボトルのoriginalDateは維持）
+          if (!w.originalDate || w.originalDate === nextDate) w.originalDate = "";
+          if (!isEntryEmpty(w)) markWineDirty(w);
+        });
+        saveDraft();
+        renderCommonBar();
+        renderBottleBar();
+      }
     });
+
     document.getElementById("commonLocationInput").addEventListener("input", (e) => {
       const val = e.target.value;
       flight.common.locationName = val;
       flight.common.lat = null;
       flight.common.lng = null;
       flight.common.mapUrl = val.trim() ? `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(val.trim())}` : "";
+      flight.wines.forEach(w => { if (!isEntryEmpty(w)) markWineDirty(w); });
       renderCommonBar();
+      renderBottleBar();
       saveDraft();
     });
+
     document.getElementById("btnGetLocation").addEventListener("click", () => fetchCurrentLocation(true));
     document.querySelectorAll('input[name="lineupOrder"]').forEach(r => {
       r.addEventListener("change", () => { flight.common.lineupOrder = r.value; saveDraft(); });
     });
 
     // ==========================================
-    // 5. 連動プルダウン（B案：主要生産国を上位＆全国選択可・「その他」漏れ修正済）
+    // 5. 連動プルダウン（B案：主要生産国上位＆全国選択可・ABVクランプ）
     // ==========================================
     function populateSelect(selectEl, customEl, options, currentValue, placeholder, forceOther = false, labelFormatter = null) {
       selectEl.innerHTML = "";
@@ -1578,7 +1785,6 @@
 
     function renderLinkedDropdowns(sectionKey) {
       const w = currentWine(), target = w[sectionKey];
-      // ボトル切替時は preserveOther=false にして前のボトルの「その他」状態を絶対に引き継がない
       populateSelect(
         document.getElementById(`${sectionKey}VarietySelect`),
         document.getElementById(`${sectionKey}VarietyCustom`),
@@ -1624,7 +1830,6 @@
             customEl.value = "";
             w[sectionKey][prop] = selectEl.value;
             if (prop === "variety") {
-              // B案：国はリセットせず主要生産国を上位に並べ直すだけ
               renderCountryAndRegionDropdowns(sectionKey, true);
             } else if (prop === "country") {
               const newRegions = MASTER.regionsByCountry[w[sectionKey].country] || [];
@@ -1643,6 +1848,7 @@
           markWineDirty(w);
           w[sectionKey][prop] = customEl.value;
           saveDraft();
+          renderBottleBar();
         });
       });
 
@@ -1671,8 +1877,27 @@
           w.guess.abv = abvCustom.value.trim();
           saveDraft();
         });
+        abvCustom.addEventListener("change", () => {
+          const w = currentWine();
+          const norm = normalizeExactAbv(abvCustom.value);
+          abvCustom.value = norm;
+          w.guess.abv = norm;
+          saveDraft();
+        });
       }
     }
+
+    // 実測ABVの範囲バリデーション（0.1〜25.0%・小数第1位）
+    const infoAbvInputEl = document.getElementById("infoAbvInput");
+    infoAbvInputEl.addEventListener("change", () => {
+      const w = currentWine();
+      const norm = normalizeExactAbv(infoAbvInputEl.value);
+      infoAbvInputEl.value = norm;
+      w.info.abv = norm;
+      markWineDirty(w);
+      saveDraft();
+      renderBottleBar();
+    });
 
     // ==========================================
     // 6. UIレンダリング
@@ -1691,10 +1916,11 @@
       const wrap = document.getElementById("bottleTabs");
       wrap.innerHTML = "";
       flight.wines.forEach((w, idx) => {
+        const dispNo = getEffectiveBottleNo(w, idx);
         const btn = document.createElement("button");
         btn.type = "button";
         btn.className = `bottle-tab ${idx === flight.activeIdx ? "active" : ""}`;
-        const shortName = !isPlaceholderWineName(w.info.wineName) ? escapeHtml(w.info.wineName.slice(0, 6)) : `#${idx + 1}`;
+        const shortName = !isPlaceholderWineName(w.info.wineName) ? escapeHtml(w.info.wineName.slice(0, 6)) : `#${dispNo}`;
         const photoCnt = getPhotoArray(w.photos).length + (w.existingSavedPhotos || []).length;
         const editIcon = w.notionPageId ? "✏️" : "";
         const check = w.saved ? "✓" : "";
@@ -1708,23 +1934,35 @@
       addBtn.textContent = `＋ 追加 (${flight.wines.length}/${MAX_BOTTLES})`;
 
       const w = currentWine(), isEdit = !!w.notionPageId;
-      document.getElementById("currentBottleBadge").textContent = `現在入力中：ボトル #${flight.activeIdx + 1}（${w.wineType}）` + (w.info.wineName ? ` : ${w.info.wineName}` : "");
+      const curNo = getEffectiveBottleNo(w, flight.activeIdx);
+      document.getElementById("currentBottleBadge").textContent = `現在入力中：ボトル #${curNo}（${w.wineType}）` + (w.info.wineName ? ` : ${w.info.wineName}` : "");
+
+      const origDateBadge = document.getElementById("bottleOriginalDateBadge");
+      if (w.originalDate && w.originalDate !== flight.common.date) {
+        origDateBadge.textContent = `📅 元記録日: ${w.originalDate}`;
+        origDateBadge.classList.remove("hidden");
+      } else {
+        origDateBadge.classList.add("hidden");
+      }
+
       document.getElementById("editModeBadge").classList.toggle("hidden", !isEdit);
       document.getElementById("savedBadge").classList.toggle("hidden", !w.saved);
       document.getElementById("btnDeleteBottle").classList.toggle("hidden", flight.wines.length <= 1 && !isEdit);
       const nLink = document.getElementById("currentNotionLink");
       if (w.notionUrl) { nLink.href = w.notionUrl; nLink.classList.remove("hidden"); } else { nLink.classList.add("hidden"); }
 
+      // 手入力（technicalSource === "manual"）には「AI生成・要確認」バッジを出さない
       const unverifiedBadge = document.getElementById("techUnverifiedBadge");
-      const showUnverified = !!w.info.technicalData.trim() && (!!w.info.technicalUnverified || !isValidHttpUrl(w.info.technicalSourceUrl));
+      const isManualTech = w.info.technicalSource === "manual";
+      const showUnverified = !isManualTech && !!w.info.technicalData.trim() && (!!w.info.technicalUnverified || (w.info.technicalSource === "ai" && !isValidHttpUrl(w.info.technicalSourceUrl)));
       unverifiedBadge.classList.toggle("hidden", !showUnverified);
 
       document.getElementById("guessTypeHint").textContent = `タイプ: ${w.wineType}`;
       document.getElementById("infoTypeHint").textContent = `タイプ: ${w.wineType}`;
       const unsavedCount = flight.wines.filter(x => !x.saved).length;
       document.getElementById("btnSubmitOne").textContent = isEdit
-        ? `✏️ ボトル #${flight.activeIdx + 1} を上書き更新（Drive & Notion）`
-        : `☁️ ボトル #${flight.activeIdx + 1} だけ保存（Drive & Notion）`;
+        ? `✏️ ボトル #${curNo} を上書き更新（Drive & Notion）`
+        : `☁️ ボトル #${curNo} だけ保存（Drive & Notion）`;
       document.getElementById("btnSubmitAll").textContent = `☁️ 未保存の全ボトルを一括保存（対象: ${unsavedCount} / ${flight.wines.length} 本）`;
     }
 
@@ -1874,7 +2112,7 @@
           const fInp = document.createElement("input");
           fInp.type = "text"; fInp.placeholder = "味わい特有の風味・追加コメント..."; fInp.value = w.palate.flavourNotes || "";
           fInp.className = "w-full border border-stone-300 rounded-lg px-3 py-2 text-sm focus:outline-none focus:border-[#722f37]";
-          fInp.addEventListener("input", () => { markWineDirty(w); w.palate.flavourNotes = fInp.value; saveDraft(); });
+          fInp.addEventListener("input", () => { markWineDirty(w); w.palate.flavourNotes = fInp.value; saveDraft(); renderBottleBar(); });
           fCard.appendChild(fInp); wrap.appendChild(fCard);
         }
       });
@@ -1921,7 +2159,7 @@
       const ta = document.createElement("textarea");
       ta.rows = 2; ta.placeholder = "例: Balanced high acidity and concentrated fruit..."; ta.value = w.conclusions.reason || "";
       ta.className = "w-full border border-stone-300 rounded-lg px-3 py-2 text-sm focus:outline-none focus:border-[#722f37]";
-      ta.addEventListener("input", () => { markWineDirty(w); w.conclusions.reason = ta.value; saveDraft(); });
+      ta.addEventListener("input", () => { markWineDirty(w); w.conclusions.reason = ta.value; saveDraft(); renderBottleBar(); });
       reasonDiv.appendChild(ta); body.appendChild(reasonDiv);
 
       details.appendChild(summary); details.appendChild(body); wrap.appendChild(details);
@@ -1943,12 +2181,15 @@
         if (parts.length === 1) w[parts[0]] = el.value;
         else {
           w[parts[0]][parts[1]] = el.value;
-          if (parts[0] === "info" && parts[1] === "technicalSourceUrl") {
-            // 手編集時に古いタイトルと未検証フラグを整合させる
+          if (parts[0] === "info" && parts[1] === "technicalData") {
+            w.info.technicalSource = el.value.trim() ? "manual" : "";
+            w.info.technicalUnverified = false;
+            renderBottleBar();
+          } else if (parts[0] === "info" && parts[1] === "technicalSourceUrl") {
             w.info.technicalSourceTitle = "";
             if (isValidHttpUrl(el.value)) w.info.technicalUnverified = false;
             renderBottleBar();
-          } else if (parts[0] === "info" && (parts[1] === "wineName" || parts[1] === "technicalData")) {
+          } else if (parts[0] === "info" && parts[1] === "wineName") {
             renderBottleBar();
           }
         }
@@ -1957,12 +2198,13 @@
     });
 
     // ==========================================
-    // 6.5 1〜3選択用語確認ポップアップ（WSET SAT全項目対応）
+    // 6.5 1〜3選択用語確認ポップアップ
     // ==========================================
     const termsModal = document.getElementById("termsModal");
     function openSelectedTermsModal() {
       const w = currentWine();
-      document.getElementById("termsModalTitle").textContent = `📋 ボトル #${flight.activeIdx + 1}（${w.wineType}）選択用語`;
+      const curNo = getEffectiveBottleNo(w, flight.activeIdx);
+      document.getElementById("termsModalTitle").textContent = `📋 ボトル #${curNo}（${w.wineType}）選択用語`;
       const body = document.getElementById("termsModalBody");
       const sectionsHtml = [];
 
@@ -2040,7 +2282,7 @@
     document.getElementById("btnCloseTermsFooter").addEventListener("click", () => termsModal.classList.add("hidden"));
 
 // ==========================================
-    // 7. 写真管理（2400px高解像度切り出し・確認付き遅延ゴミ箱・IndexedDB永続化）
+    // 7. 写真管理（2400px高解像度切り出し・確認付き遅延ゴミ箱・写真変更時のみIndexedDB保存）
     // ==========================================
     function resizeImageToJpeg(file, maxSide = 1400, quality = 0.82) {
       return new Promise((resolve, reject) => {
@@ -2067,7 +2309,6 @@
       });
     }
 
-    // 2400px高解像度画像から1本分をバウンディングボックス [ymin, xmin, ymax, xmax] (0-1000) で切り出す
     function cropBottleFromPhoto(previewUrl, box2d) {
       return new Promise((resolve) => {
         if (!previewUrl || !Array.isArray(box2d) || box2d.length !== 4) { resolve(null); return; }
@@ -2143,7 +2384,7 @@
         flight.guessPhotos,
         MAX_GUESS_PHOTOS,
         "予想メモ写真",
-        (idx) => { flight.guessPhotos.splice(idx, 1); saveDraft(); renderGuessPhotoSlots(); }
+        (idx) => { flight.guessPhotos.splice(idx, 1); persistMediaNow(); renderGuessPhotoSlots(); }
       );
       document.getElementById("btnAnalyzeGuessPhotos").classList.toggle("hidden", flight.guessPhotos.length === 0);
     }
@@ -2154,20 +2395,19 @@
         if (flight.guessPhotos.length >= MAX_GUESS_PHOTOS) { showToast(`最大${MAX_GUESS_PHOTOS}枚までです`); break; }
         try { flight.guessPhotos.push(await resizeImageToJpeg(f, 1600, 0.84)); } catch { showToast("画像の読み込みに失敗しました"); }
       }
-      saveDraft();
+      persistMediaNow();
       renderGuessPhotoSlots();
     });
 
     function renderGroupPhotoSlots() {
       renderMultiSlot(document.getElementById("groupFrontPreview"), document.getElementById("groupFrontCount"), document.getElementById("groupFrontAddLbl"), flight.groupPhotos.front, MAX_PHOTOS_PER_SIDE, "全ボトル写真（表）", (idx) => {
-        flight.groupPhotos.front.splice(idx, 1); flight.groupAnalyzedDone = false; saveDraft(); renderGroupPhotoSlots();
+        flight.groupPhotos.front.splice(idx, 1); flight.groupAnalyzedDone = false; persistMediaNow(); renderGroupPhotoSlots();
       });
       renderMultiSlot(document.getElementById("groupBackPreview"), document.getElementById("groupBackCount"), document.getElementById("groupBackAddLbl"), flight.groupPhotos.back, MAX_PHOTOS_PER_SIDE, "全ボトル写真（裏）", (idx) => {
-        flight.groupPhotos.back.splice(idx, 1); flight.groupAnalyzedDone = false; saveDraft(); renderGroupPhotoSlots();
+        flight.groupPhotos.back.splice(idx, 1); flight.groupAnalyzedDone = false; persistMediaNow(); renderGroupPhotoSlots();
       });
       document.getElementById("btnAnalyzeGroupPhoto").classList.toggle("hidden", getPhotoArray(flight.groupPhotos).length === 0);
 
-      // 保存済みの全ボトル写真：確認後に削除予約へ積み、一括保存成功後にDriveゴミ箱へ移す
       const exWrap = document.getElementById("existingGroupPhotosWrap");
       const exList = document.getElementById("existingGroupPhotosList");
       exList.innerHTML = "";
@@ -2214,15 +2454,15 @@
 
     function renderSinglePhotoSlots() {
       const w = currentWine();
-      renderMultiSlot(document.getElementById("singleFrontPreview"), document.getElementById("singleFrontCount"), document.getElementById("singleFrontAddLbl"), w.photos.front, MAX_PHOTOS_PER_SIDE, `ボトル#${flight.activeIdx + 1} 表ラベル`, (idx) => {
-        w.photos.front.splice(idx, 1); markWineDirty(w); saveDraft(); renderSinglePhotoSlots(); renderBottleBar();
+      const curNo = getEffectiveBottleNo(w, flight.activeIdx);
+      renderMultiSlot(document.getElementById("singleFrontPreview"), document.getElementById("singleFrontCount"), document.getElementById("singleFrontAddLbl"), w.photos.front, MAX_PHOTOS_PER_SIDE, `ボトル#${curNo} 表ラベル`, (idx) => {
+        w.photos.front.splice(idx, 1); markWineDirty(w); saveDraft(); persistMediaNow(); renderSinglePhotoSlots(); renderBottleBar();
       });
-      renderMultiSlot(document.getElementById("singleBackPreview"), document.getElementById("singleBackCount"), document.getElementById("singleBackAddLbl"), w.photos.back, MAX_PHOTOS_PER_SIDE, `ボトル#${flight.activeIdx + 1} 裏ラベル`, (idx) => {
-        w.photos.back.splice(idx, 1); markWineDirty(w); saveDraft(); renderSinglePhotoSlots(); renderBottleBar();
+      renderMultiSlot(document.getElementById("singleBackPreview"), document.getElementById("singleBackCount"), document.getElementById("singleBackAddLbl"), w.photos.back, MAX_PHOTOS_PER_SIDE, `ボトル#${curNo} 裏ラベル`, (idx) => {
+        w.photos.back.splice(idx, 1); markWineDirty(w); saveDraft(); persistMediaNow(); renderSinglePhotoSlots(); renderBottleBar();
       });
       document.getElementById("btnAnalyzePhoto").classList.toggle("hidden", getPhotoArray(w.photos).length === 0);
 
-      // 保存済みの単体ラベル写真：確認後に削除予約へ積み、保存成功時にDriveゴミ箱へ移す
       const exWrap = document.getElementById("existingPhotosWrap"), exList = document.getElementById("existingPhotosList");
       exList.innerHTML = "";
       if (Array.isArray(w.existingSavedPhotos) && w.existingSavedPhotos.length > 0) {
@@ -2234,7 +2474,7 @@
           img.src = p.directImageUrl;
           img.alt = `保存済${idx + 1}`;
           img.className = "h-24 w-auto rounded-lg border border-stone-200 shadow-sm cursor-zoom-in";
-          img.onclick = () => openImageLightbox(p.directImageUrl, `ボトル#${flight.activeIdx + 1} 保存済み写真 (${idx + 1}枚目)`);
+          img.onclick = () => openImageLightbox(p.directImageUrl, `ボトル#${curNo} 保存済み写真 (${idx + 1}枚目)`);
 
           const del = document.createElement("button");
           del.type = "button"; del.textContent = "×";
@@ -2270,12 +2510,11 @@
         for (const f of files) {
           if (flight.groupPhotos[key].length >= MAX_PHOTOS_PER_SIDE) { showToast(`各面最大${MAX_PHOTOS_PER_SIDE}枚までです`); break; }
           try {
-            // 全ボトル写真は2400pxの高解像度で保持し切り出し精度を確保
             flight.groupPhotos[key].push(await resizeImageToJpeg(f, 2400, 0.85));
             flight.groupAnalyzedDone = false;
           } catch { showToast("画像の読み込みに失敗しました"); }
         }
-        saveDraft();
+        persistMediaNow();
         renderGroupPhotoSlots();
       });
       document.getElementById(`single${cap}Input`).addEventListener("change", async (e) => {
@@ -2287,6 +2526,7 @@
           try { arr.push(await resizeImageToJpeg(f, 1400, 0.82)); markWineDirty(w); } catch { showToast("画像の読み込みに失敗しました"); }
         }
         saveDraft();
+        persistMediaNow();
         renderSinglePhotoSlots(); renderBottleBar();
       });
     });
@@ -2322,7 +2562,7 @@
           e.stopPropagation();
           const removeLocal = () => {
             flight.glassPhotos.splice(idx, 1);
-            saveDraft();
+            persistMediaNow();
             renderGlassPhotos();
             showToast("グラス写真を削除しました");
           };
@@ -2348,7 +2588,7 @@
         if (flight.glassPhotos.length >= MAX_GLASS_PHOTOS) { showToast(`グラス写真は最大${MAX_GLASS_PHOTOS}枚までです`); break; }
         try { flight.glassPhotos.push({ ...(await resizeImageToJpeg(f, 1400, 0.82)), saved: false }); } catch { showToast("読み込み失敗"); }
       }
-      saveDraft();
+      persistMediaNow();
       renderGlassPhotos();
     });
 
@@ -2363,13 +2603,15 @@
         const result = await postToGasWithRetry(gasUrl, { action: "upload_glass_photo", date: dateStr, index: idxInAll + 1, base64: unsaved[i].base64 }, 0);
         if (result.status !== "ok") throw new Error(result.message || "グラス写真保存失敗");
         unsaved[i].saved = true;
+        unsaved[i].base64 = "";
         if (result.photo) {
           unsaved[i].fileId = result.photo.fileId;
           unsaved[i].driveUrl = result.photo.driveUrl;
           unsaved[i].directImageUrl = result.photo.directImageUrl;
+          unsaved[i].previewUrl = result.photo.directImageUrl;
         }
         folderUrl = result.folderUrl || folderUrl;
-        saveDraft();
+        persistMediaNow();
         renderGlassPhotos();
       }
       return folderUrl;
@@ -2390,7 +2632,7 @@
     });
 
     // ==========================================
-    // 8. AI解析（配列パース修正・Grounding出典厳格化・フォールバック通知・HIGH思考制御）
+    // 8. AI解析（1本ずつ検索＆groundingSupports厳格出典・表記ゆれMASTER正規化）
     // ==========================================
     const OFFICIAL_COUNTRY_LIST = ALL_COUNTRIES.join(" / ");
 
@@ -2423,7 +2665,6 @@
       return parts;
     }
 
-    // 配列トップレベル応答でも確実にパースできるよう、先に出現した記号から試行＋フォールバック
     function parseGeminiOutput(rawText, jsonMode) {
       const trimmed = String(rawText || "").trim();
       if (!trimmed) return null;
@@ -2449,7 +2690,6 @@
       const level = opt.thinkingLevel || "MEDIUM";
       const supportsThinkingLevel = model.includes("gemini-4") || model.includes("gemini-3");
 
-      // 思考トークン消費を考慮して maxOutputTokens を 32768 に拡大
       const generationConfig = { maxOutputTokens: 32768 };
       if (opt.jsonMode) generationConfig.responseMimeType = "application/json";
       if (supportsThinkingLevel) {
@@ -2505,21 +2745,28 @@
           }
 
           let fullText = "", finishReason = "";
-          const groundingSources = [];
-          const seenGrounding = new Set();
+          let groundingChunks = [];
+          const supportedChunkCounts = {};
 
           const collectGrounding = (cand) => {
-            const chunks = cand && cand.groundingMetadata && cand.groundingMetadata.groundingChunks;
-            if (!Array.isArray(chunks)) return;
-            chunks.forEach(ch => {
-              if (ch && ch.web && isValidHttpUrl(ch.web.uri)) {
-                const u = ch.web.uri.trim();
-                if (!seenGrounding.has(u)) {
-                  seenGrounding.add(u);
-                  groundingSources.push({ url: u, title: (ch.web.title || "").trim() });
+            const meta = cand && cand.groundingMetadata;
+            if (!meta) return;
+            if (Array.isArray(meta.groundingChunks) && meta.groundingChunks.length > 0) {
+              groundingChunks = meta.groundingChunks.map(ch => ({
+                url: (ch && ch.web && isValidHttpUrl(ch.web.uri)) ? ch.web.uri.trim() : "",
+                title: (ch && ch.web && ch.web.title) ? String(ch.web.title).trim() : ""
+              }));
+            }
+            if (Array.isArray(meta.groundingSupports)) {
+              meta.groundingSupports.forEach(sup => {
+                const indices = sup && sup.groundingChunkIndices;
+                if (Array.isArray(indices)) {
+                  indices.forEach(ci => {
+                    supportedChunkCounts[ci] = (supportedChunkCounts[ci] || 0) + 1;
+                  });
                 }
-              }
-            });
+              });
+            }
           };
 
           if (useStream && res.body && res.body.getReader) {
@@ -2571,7 +2818,7 @@
 
           const parsed = parseGeminiOutput(fullText, opt.jsonMode);
           if (parsed !== null) {
-            if (opt.returnMeta) return { data: parsed, groundingSources };
+            if (opt.returnMeta) return { data: parsed, groundingChunks, supportedChunkCounts };
             return parsed;
           }
           lastError = `AIからの応答が空でした（理由: ${finishReason || "不明"}）`;
@@ -2597,6 +2844,7 @@
       throw new Error(lastError || "AIからの応答が空でした。");
     }
 
+    // AI出力の品種・国・地域をMASTERの正規表記に寄せて適用
     function applyAiResultToWine(w, ai, overwriteEmptyOnly = true) {
       if (!ai) return;
       markWineDirty(w);
@@ -2604,20 +2852,25 @@
         setWineTypeWithCleanup(w, ai.wineType, false);
       }
       if (ai.wineName && (!overwriteEmptyOnly || isPlaceholderWineName(w.info.wineName))) {
-        w.info.wineName = String(ai.wineName);
+        w.info.wineName = String(ai.wineName).trim();
       }
-      if (ai.vintage && (!overwriteEmptyOnly || !w.info.vintage)) w.info.vintage = String(ai.vintage);
-      if (ai.country && (!overwriteEmptyOnly || !w.info.country)) w.info.country = normalizeCountryName(ai.country);
-      if (ai.region && (!overwriteEmptyOnly || !w.info.region)) w.info.region = String(ai.region);
-      if (ai.variety && (!overwriteEmptyOnly || !w.info.variety)) w.info.variety = String(ai.variety);
+      if (ai.vintage && (!overwriteEmptyOnly || !w.info.vintage)) w.info.vintage = String(ai.vintage).trim();
+      if (ai.country && (!overwriteEmptyOnly || !w.info.country)) {
+        w.info.country = normalizeCountryName(ai.country);
+      }
+      if (ai.region && (!overwriteEmptyOnly || !w.info.region)) {
+        w.info.region = normalizeRegionToMaster(ai.region, w.info.country);
+      }
+      if (ai.variety && (!overwriteEmptyOnly || !w.info.variety)) {
+        w.info.variety = normalizeVarietyToMaster(ai.variety, w.wineType);
+      }
       if (ai.abv && (!overwriteEmptyOnly || !w.info.abv)) {
         const normAbv = normalizeExactAbv(ai.abv);
         if (normAbv) w.info.abv = normAbv;
       }
-      if (ai.importer && (!overwriteEmptyOnly || !w.info.importer)) w.info.importer = String(ai.importer);
+      if (ai.importer && (!overwriteEmptyOnly || !w.info.importer)) w.info.importer = String(ai.importer).trim();
     }
 
-    // 4. ブラインド予想：メモ写真から複数本（最大20本）を一括読み取り
     async function analyzeGuessNotesDirect(photos, onProgress) {
       const cfg = getGeminiConfigOrPrompt();
       if (!cfg) throw new Error("Gemini APIキーが未設定です");
@@ -2669,7 +2922,7 @@
           statusEl.textContent = `⏳ メモ読取中（${sec}秒・${lp}）`;
         });
         const targetLen = Math.min(MAX_BOTTLES, detected.length);
-        while (flight.wines.length < targetLen) flight.wines.push(createWineEntry());
+        while (flight.wines.length < targetLen) flight.wines.push(createWineEntry(getNextBottleNo()));
 
         const summary = [];
         for (let i = 0; i < targetLen; i++) {
@@ -2679,10 +2932,10 @@
           if (g.wineType && MASTER.wineTypes.includes(g.wineType) && !w.wineTypeTouched) {
             setWineTypeWithCleanup(w, g.wineType, false);
           }
-          if (g.variety) w.guess.variety = String(g.variety);
           if (g.country) w.guess.country = normalizeCountryName(g.country);
-          if (g.region) w.guess.region = String(g.region);
-          if (g.vintage) w.guess.vintage = String(g.vintage);
+          if (g.variety) w.guess.variety = normalizeVarietyToMaster(g.variety, w.wineType);
+          if (g.region) w.guess.region = normalizeRegionToMaster(g.region, w.guess.country);
+          if (g.vintage) w.guess.vintage = String(g.vintage).trim();
           if (g.abv) {
             const normAbv = normalizeExactAbv(g.abv);
             if (normAbv) w.guess.abv = normAbv;
@@ -2693,7 +2946,7 @@
           }
           if (g.memo) w.guess.memo = String(g.memo);
           const desc = [w.guess.variety, w.guess.country, w.guess.region, w.guess.vintage, w.guess.abv ? `${w.guess.abv}%` : ""].filter(Boolean).join(" / ");
-          summary.push(`<div><b>#${i + 1} (${w.wineType})</b>: ${escapeHtml(desc || "-")}</div>`);
+          summary.push(`<div><b>#${getEffectiveBottleNo(w, i)} (${w.wineType})</b>: ${escapeHtml(desc || "-")}</div>`);
         }
         saveDraft();
         renderAll();
@@ -2715,7 +2968,7 @@
         "あなたはWSET Diploma保持者かつワインラベル解析の専門家です。",
         "添付された表ラベル・裏ラベル（ズーム写真や日本語インポーターシールを含む）をすべて総合して読み取り、以下のJSON形式で抽出してください。",
         `国名は可能な限り次から選択してください: ${OFFICIAL_COUNTRY_LIST}`,
-        "ノンヴィンテージの場合は vintage を \"NV\" にしてください。不明な項目は null にしてください。国名・地域・品種は日本語表記にしてください。",
+        "ノンヴィンテージの場合は vintage を \"NV\" にしてください。不明な項目は null にしてください。国名・地域・品種は日本語表記（品種にブレンド比率は含めない）にしてください。",
         "{",
         '  "wineName": "生産者名＋キュヴェ名",',
         '  "wineType": "赤 | 白 | ロゼ | オレンジ | スパークリング | 酒精強化 のいずれか（不明ならnull）",',
@@ -2768,178 +3021,87 @@
       return Array.isArray(parsed) ? parsed : (parsed.wines || []);
     }
 
-    async function resolveGroundingUrlIfPossible(url) {
+    // GroundingリダイレクトURLを実URLへ解決（解決失敗時は期限切れリスクのため空文字を返す）
+    async function resolveGroundingUrlStrict(url) {
       if (!isValidHttpUrl(url)) return "";
-      if (!url.includes("vertexaisearch.cloud.google.com")) return url;
+      const isVertexRedirect = /^https:\/\/vertexaisearch\.cloud\.google\.com\//i.test(url);
+      if (!isVertexRedirect) return url;
       const gasUrl = localStorage.getItem(GAS_URL_KEY);
-      if (!gasUrl) return url;
+      if (!gasUrl) return "";
       try {
         const res = await postToGasWithRetry(gasUrl, { action: "resolve_url", url }, 1);
-        if (res.status === "ok" && isValidHttpUrl(res.url)) return res.url;
-      } catch {}
-      return url;
-    }
-
-    function pickVerifiedGroundingSource(entry, groundingSources, count) {
-      if (!Array.isArray(groundingSources) || groundingSources.length === 0) return null;
-      // モデルが指定したsourceTitle/domain/URLと一致するgroundingChunkを優先マッチ（捏造URLは採用しない）
-      const hintTitle = String(entry && entry.sourceTitle || "").toLowerCase().trim();
-      const hintUrl = String(entry && entry.sourceUrl || "").toLowerCase().trim();
-
-      if (hintUrl) {
-        const exact = groundingSources.find(g => g.url.toLowerCase() === hintUrl);
-        if (exact) return exact;
-      }
-      if (hintTitle && hintTitle.length >= 2) {
-        const byTitle = groundingSources.find(g => g.title.toLowerCase().includes(hintTitle) || hintTitle.includes(g.title.toLowerCase()));
-        if (byTitle) return byTitle;
-      }
-      // 1本調査でモデルがURLに言及せずともGrounding自体が検索結果を持っている場合のみ1件目を採用
-      if (count === 1 && entry && entry.usedWebSearch !== false) {
-        return groundingSources[0];
-      }
-      return null;
-    }
-
-    function extractTechnicalMapFromAnyResponse(resp, count, groundingSources, usedSearchFallback) {
-      const resultMap = {};
-      if (!resp) return resultMap;
-
-      let parsedObj = null;
-      if (typeof resp === "object") parsedObj = resp;
-      else if (typeof resp === "string") {
-        try { parsedObj = parseGeminiOutput(resp, true); } catch {}
-      }
-
-      if (parsedObj) {
-        const arr = Array.isArray(parsedObj) ? parsedObj : (Array.isArray(parsedObj.items) ? parsedObj.items : (Array.isArray(parsedObj.wines) ? parsedObj.wines : null));
-        if (arr) {
-          arr.forEach((entry, i) => {
-            if (!entry) return;
-            const rawText = entry.technicalData || entry.technical_data || entry.data || entry.summary || (typeof entry === "string" ? entry : "");
-            const idxNum = Number(entry.index || entry.position || entry.id);
-            const targetIdx = (!isNaN(idxNum) && idxNum >= 1 && idxNum <= count) ? (idxNum - 1) : i;
-            if (targetIdx >= 0 && targetIdx < count) {
-              // 出典はGrounding由来のみ採用（検索フォールバック時やGrounding未検証URLは採用しない）
-              const verified = usedSearchFallback ? null : pickVerifiedGroundingSource(entry, groundingSources, count);
-              resultMap[targetIdx] = {
-                technicalData: cleanTechnicalDataText(rawText).slice(0, 1900),
-                sourceUrl: verified ? verified.url : "",
-                sourceTitle: verified ? (verified.title || String(entry.sourceTitle || "").trim()) : "",
-                unverified: usedSearchFallback || !verified,
-                meta: {
-                  abv: entry.abv,
-                  importer: entry.importer,
-                  variety: entry.variety,
-                  country: entry.country,
-                  region: entry.region,
-                  vintage: entry.vintage,
-                  wineType: entry.wineType
-                }
-              };
-            }
-          });
-          if (Object.keys(resultMap).length > 0) return resultMap;
+        if (res.status === "ok" && res.resolved && isValidHttpUrl(res.url) && !/^https:\/\/vertexaisearch\.cloud\.google\.com\//i.test(res.url)) {
+          return res.url;
         }
-      }
-
-      const rawText = String(resp || "").trim();
-      if (!rawText) return resultMap;
-      if (count === 1) {
-        const verified = (!usedSearchFallback && Array.isArray(groundingSources) && groundingSources.length > 0) ? groundingSources[0] : null;
-        resultMap[0] = {
-          technicalData: cleanTechnicalDataText(rawText).slice(0, 1900),
-          sourceUrl: verified ? verified.url : "",
-          sourceTitle: verified ? verified.title : "",
-          unverified: usedSearchFallback || !verified,
-          meta: {}
-        };
-      }
-      return resultMap;
+      } catch {}
+      return "";
     }
 
-    async function applyTechEntryToWine(w, techEntry) {
-      if (!techEntry) return false;
-      let updated = false;
-      if (techEntry.technicalData) {
-        w.info.technicalData = cleanTechnicalDataText(techEntry.technicalData);
-        updated = true;
+    // groundingSupports（実際に本文を裏付けたチャンク）を優先して厳格に出典1件を選定
+    function pickVerifiedSourceForSingleWine(entry, groundingChunks, supportedChunkCounts) {
+      const validChunks = (groundingChunks || []).map((c, idx) => ({ ...c, idx })).filter(c => isValidHttpUrl(c.url));
+      if (validChunks.length === 0) return null;
+
+      const supportedEntries = Object.entries(supportedChunkCounts || {})
+        .map(([idxStr, count]) => ({ idx: Number(idxStr), count }))
+        .filter(x => validChunks.some(c => c.idx === x.idx))
+        .sort((a, b) => b.count - a.count);
+
+      const hintTitle = String(entry && entry.sourceTitle || "").toLowerCase().trim();
+      const titleMatch = (c) => {
+        const ct = String(c.title || "").toLowerCase().trim();
+        return hintTitle.length >= 2 && ct.length >= 2 && (ct.includes(hintTitle) || hintTitle.includes(ct));
+      };
+
+      // ① groundingSupports で実際に裏付けに使われたチャンクを最優先
+      if (supportedEntries.length > 0) {
+        const supportedChunks = supportedEntries.map(se => validChunks.find(c => c.idx === se.idx)).filter(Boolean);
+        const matched = supportedChunks.find(titleMatch);
+        return matched || supportedChunks[0];
       }
-      if (techEntry.sourceUrl && isValidHttpUrl(techEntry.sourceUrl)) {
-        const finalUrl = await resolveGroundingUrlIfPossible(techEntry.sourceUrl);
-        w.info.technicalSourceUrl = finalUrl;
-        w.info.technicalSourceTitle = (techEntry.sourceTitle || "").trim();
-        w.info.technicalUnverified = false;
-        updated = true;
-      } else {
-        w.info.technicalUnverified = !!techEntry.unverified || !isValidHttpUrl(w.info.technicalSourceUrl);
-      }
-      if (techEntry.meta) {
-        const meta = { ...techEntry.meta };
-        const cleanVal = (v) => {
-          if (v === null || v === undefined) return null;
-          const s = String(v).trim();
-          if (!s || /^(null|不明|非公開|確認不可|なし|n\/a|-)$/i.test(s)) return null;
-          return s;
-        };
-        meta.importer = cleanVal(meta.importer);
-        meta.variety = cleanVal(meta.variety);
-        meta.country = cleanVal(meta.country);
-        meta.region = cleanVal(meta.region);
-        meta.vintage = cleanVal(meta.vintage);
-        meta.abv = cleanVal(meta.abv);
-        applyAiResultToWine(w, meta, true);
-      }
-      if (updated) markWineDirty(w);
-      return updated;
+
+      // ② groundingSupports が無い場合は、空文字以外の明確なタイトル一致があるときのみ採用
+      const matchedAny = validChunks.find(titleMatch);
+      return matchedAny || null;
     }
 
-    async function fetchTechnicalDataBatchDirect(wineEntries, onProgress) {
+    // 1本ずつWeb検索して高精度な出典（groundingSupports）とテクニカルデータを取得
+    async function fetchTechnicalDataSingleDirect(wine, onProgress) {
       const cfg = getGeminiConfigOrPrompt();
       if (!cfg) throw new Error("Gemini APIキーが未設定です");
 
-      const listLines = wineEntries.map((item, idx) => {
-        const w = item.wine;
-        const desc = [
-          w.info.wineName ? `ワイン名: ${w.info.wineName}` : "",
-          w.info.vintage ? `ヴィンテージ: ${w.info.vintage}` : "",
-          w.wineType ? `タイプ: ${w.wineType}` : "",
-          w.info.country ? `国: ${w.info.country}` : "",
-          w.info.region ? `地域: ${w.info.region}` : "",
-          w.info.variety ? `品種: ${w.info.variety}` : "",
-          w.info.importer ? `輸入元: ${w.info.importer}` : ""
-        ].filter(Boolean).join(" / ");
-        return `${idx + 1}. ${desc}`;
-      }).join("\n");
+      const desc = [
+        wine.info.wineName ? `ワイン名: ${wine.info.wineName}` : "",
+        wine.info.vintage ? `ヴィンテージ: ${wine.info.vintage}` : "",
+        wine.wineType ? `タイプ: ${wine.wineType}` : "",
+        wine.info.country ? `国: ${wine.info.country}` : "",
+        wine.info.region ? `地域: ${wine.info.region}` : "",
+        wine.info.variety ? `品種: ${wine.info.variety}` : "",
+        wine.info.importer ? `輸入元: ${wine.info.importer}` : ""
+      ].filter(Boolean).join(" / ");
 
       const prompt = [
-        `以下の${wineEntries.length}本のワインそれぞれについて、公式テクニカルシートや生産者・日本正規輸入元の資料に基づき、定量的なテクニカルデータを調査し、必ず下記のJSON形式で出力してください。`,
+        "以下のワイン1本について、公式テクニカルシートや生産者・日本正規輸入元の資料に基づき定量的なテクニカルデータを調査し、必ず下記のJSON形式で出力してください。",
         "",
         "【重要ルール】",
-        "1. technicalData には、確認できた項目だけを「・」の箇条書き（プレーンテキスト、マークダウンの**は使わない）でまとめること：",
-        "   候補項目：品種/ブレンド比率、発酵容器と比率、樽熟成（樽材・新樽比率・期間・樽熟成なしの場合は「樽熟成: なし」と明記可）、瓶熟成期間、分析値（酸度・残糖・pH・度数）、畑/土壌/標高/樹齢、醸造/スタイル特記事項",
-        "   ★絶対厳守：確認できなかった項目や非公開の項目は出力に含めず行ごと省略すること。「確認不可」「非公開」「不明」などの文字列は書かないこと。",
-        `2. 分かった「abv（数値）」「importer（日本正規輸入元名）」「variety（主要品種名のみ）」「country（${OFFICIAL_COUNTRY_LIST}から選択）」「region」「vintage」もJSONフィールドとして返すこと（不明なら null）。`,
-        "3. 検索で実際に参照した最も信頼性の高い公式サイト・インポーター等のページタイトルを sourceTitle に返すこと（参照サイトが無ければ null）。",
+        "1. technicalData には確認できた項目だけを「・」の箇条書き（プレーンテキスト、マークダウンの**は使わない）でまとめること：",
+        "   候補項目：品種/ブレンド比率、発酵容器と比率、樽熟成（樽材・新樽比率・期間・樽なしなら「樽熟成: なし」と明記可）、瓶熟成期間、分析値（酸度・残糖・pH・度数）、畑/土壌/標高/樹齢、醸造/スタイル特記事項",
+        "   ★確認できなかった項目や非公開の項目は出力に含めず行ごと省略すること。「確認不可」「非公開」「不明」などの文字列は書かないこと。",
+        `2. 分かった「abv（数値）」「importer（日本正規輸入元名）」「variety（主要品種名のみ）」「country（${OFFICIAL_COUNTRY_LIST}から選択）」「region」「vintage」も返すこと（不明なら null）。`,
+        "3. 実際に検索で参照した最も信頼性の高い公式サイト・インポーター等のサイト名（ドメインまたはページ名）を sourceTitle に返すこと。",
         "",
-        "対象ワイン:",
-        listLines,
+        `対象ワイン: ${desc}`,
         "",
         "出力JSONスキーマ（厳守）:",
         "{",
-        '  "items": [',
-        "    {",
-        '      "index": 1,',
-        '      "abv": 13.5,',
-        '      "importer": "日本正規輸入元名（不明ならnull）",',
-        '      "variety": "主要品種（日本語・比率なし）",',
-        '      "country": "国名（日本語）",',
-        '      "region": "産地・アペラシオン（日本語）",',
-        '      "vintage": "2021 または NV",',
-        '      "sourceTitle": "参照したサイト名またはページ名（不明ならnull）",',
-        '      "technicalData": "・品種/ブレンド比率: ...\\n・樽熟成: ...\\n・畑/土壌: ..."',
-        "    }",
-        "  ]",
+        '  "abv": 13.5,',
+        '  "importer": "日本正規輸入元名（不明ならnull）",',
+        '  "variety": "主要品種（日本語・比率なし）",',
+        '  "country": "国名（日本語）",',
+        '  "region": "産地・アペラシオン（日本語）",',
+        '  "vintage": "2021 または NV",',
+        '  "sourceTitle": "参照したサイト名またはドメイン（不明ならnull）",',
+        '  "technicalData": "・品種/ブレンド比率: ...\\n・樽熟成: ...\\n・畑/土壌: ..."',
         "}"
       ].join("\n");
 
@@ -2962,47 +3124,107 @@
         }
       }
 
-      const map = extractTechnicalMapFromAnyResponse(respObj.data, wineEntries.length, respObj.groundingSources, usedSearchFallback);
-      if (Object.keys(map).length === 0) {
-        throw new Error("テクニカルデータの抽出に失敗しました（応答形式エラー）");
+      let entry = null;
+      if (typeof respObj.data === "object" && respObj.data !== null) {
+        entry = Array.isArray(respObj.data) ? respObj.data[0] : (Array.isArray(respObj.data.items) ? respObj.data.items[0] : respObj.data);
+      } else if (typeof respObj.data === "string") {
+        try {
+          const parsed = parseGeminiOutput(respObj.data, true);
+          entry = Array.isArray(parsed) ? parsed[0] : (Array.isArray(parsed.items) ? parsed.items[0] : parsed);
+        } catch {
+          entry = { technicalData: respObj.data };
+        }
       }
-      return { map, usedSearchFallback };
+      if (!entry) throw new Error("テクニカルデータの抽出に失敗しました");
+
+      const rawText = entry.technicalData || entry.technical_data || entry.summary || "";
+      const verifiedChunk = usedSearchFallback ? null : pickVerifiedSourceForSingleWine(entry, respObj.groundingChunks, respObj.supportedChunkCounts);
+      const resolvedUrl = verifiedChunk ? await resolveGroundingUrlStrict(verifiedChunk.url) : "";
+
+      return {
+        technicalData: cleanTechnicalDataText(rawText).slice(0, 1900),
+        sourceUrl: resolvedUrl,
+        sourceTitle: resolvedUrl ? (verifiedChunk.title || String(entry.sourceTitle || "").trim()) : "",
+        unverified: usedSearchFallback || !resolvedUrl,
+        usedSearchFallback,
+        meta: {
+          abv: entry.abv,
+          importer: entry.importer,
+          variety: entry.variety,
+          country: entry.country,
+          region: entry.region,
+          vintage: entry.vintage,
+          wineType: entry.wineType
+        }
+      };
     }
 
-    async function fetchTechnicalDataForIndicesInBatches(indices, onStatusUpdate) {
-      const cfg = getGeminiConfigOrPrompt();
-      if (!cfg) return { fetched: 0, errors: ["Gemini APIキー未設定"], fallbackCount: 0 };
+    function applyTechEntryToWine(w, techEntry) {
+      if (!techEntry) return false;
+      // 古い出典URL・タイトルが新しい本文に誤って残らないよう必ず先にクリア
+      w.info.technicalSourceUrl = "";
+      w.info.technicalSourceTitle = "";
 
+      let updated = false;
+      if (techEntry.technicalData) {
+        w.info.technicalData = cleanTechnicalDataText(techEntry.technicalData);
+        w.info.technicalSource = "ai";
+        updated = true;
+      }
+      if (techEntry.sourceUrl && isValidHttpUrl(techEntry.sourceUrl)) {
+        w.info.technicalSourceUrl = techEntry.sourceUrl.trim();
+        w.info.technicalSourceTitle = (techEntry.sourceTitle || "").trim();
+        w.info.technicalUnverified = false;
+        updated = true;
+      } else {
+        w.info.technicalUnverified = !!techEntry.unverified;
+      }
+      if (techEntry.meta) {
+        const meta = { ...techEntry.meta };
+        const cleanVal = (v) => {
+          if (v === null || v === undefined) return null;
+          const s = String(v).trim();
+          if (!s || /^(null|不明|非公開|確認不可|なし|n\/a|-)$/i.test(s)) return null;
+          return s;
+        };
+        meta.importer = cleanVal(meta.importer);
+        meta.variety = cleanVal(meta.variety);
+        meta.country = cleanVal(meta.country);
+        meta.region = cleanVal(meta.region);
+        meta.vintage = cleanVal(meta.vintage);
+        meta.abv = cleanVal(meta.abv);
+        applyAiResultToWine(w, meta, true);
+      }
+      if (updated) markWineDirty(w);
+      return updated;
+    }
+
+    async function fetchTechnicalDataForIndicesSequentially(indices, onStatusUpdate) {
+      if (!getGeminiConfigOrPrompt()) return { fetched: 0, errors: ["Gemini APIキー未設定"], fallbackCount: 0 };
       const targets = indices
         .map(idx => ({ idx, wine: flight.wines[idx] }))
         .filter(item => item.wine && !isPlaceholderWineName(item.wine.info.wineName) && !item.wine.info.technicalData.trim());
       if (targets.length === 0) return { fetched: 0, errors: [], fallbackCount: 0 };
 
-      // HIGH思考時は出力トークン圧迫を防ぐため2本ずつ処理
-      const batchSize = cfg.thinkingLevel === "HIGH" ? 2 : 4;
-      const totalBatches = Math.ceil(targets.length / batchSize);
-      let fetched = 0;
-      let fallbackCount = 0;
+      let fetched = 0, fallbackCount = 0;
       const errors = [];
 
-      for (let b = 0; b < totalBatches; b++) {
-        const chunk = targets.slice(b * batchSize, (b + 1) * batchSize);
-        const rangeLabel = chunk.map(c => `#${c.idx + 1}`).join(",");
-        let lastPhase = "調査中...";
-        if (onStatusUpdate) onStatusUpdate(`⏳ [2/2] テクニカルデータをAI取得中（グループ ${b + 1}/${totalBatches}：${rangeLabel}）...`);
+      for (let t = 0; t < targets.length; t++) {
+        const item = targets[t];
+        const dispNo = getEffectiveBottleNo(item.wine, item.idx);
+        let lastPhase = "Web検索中...";
+        if (onStatusUpdate) onStatusUpdate(`⏳ [2/2] テクニカルデータ取得中 (${t + 1}/${targets.length}：#${dispNo} ${item.wine.info.wineName})...`);
         try {
-          const { map, usedSearchFallback } = await fetchTechnicalDataBatchDirect(chunk, (sec, phase) => {
+          const entry = await fetchTechnicalDataSingleDirect(item.wine, (sec, phase) => {
             if (phase) lastPhase = phase;
-            if (onStatusUpdate) onStatusUpdate(`⏳ [2/2] テクニカルデータ取得中（グループ ${b + 1}/${totalBatches}：${rangeLabel}・${sec}秒・${lastPhase}）`);
+            if (onStatusUpdate) onStatusUpdate(`⏳ [2/2] テクニカルデータ取得中 (${t + 1}/${targets.length}：#${dispNo}・${sec}秒・${lastPhase})`);
           });
-          if (usedSearchFallback) fallbackCount += chunk.length;
-          for (let localIdx = 0; localIdx < chunk.length; localIdx++) {
-            if (await applyTechEntryToWine(chunk[localIdx].wine, map[localIdx])) fetched++;
-          }
+          if (entry.usedSearchFallback) fallbackCount++;
+          if (applyTechEntryToWine(item.wine, entry)) fetched++;
           saveDraft();
           renderAll();
         } catch (techErr) {
-          errors.push(`グループ${b + 1}(${rangeLabel}): ${techErr.message}`);
+          errors.push(`#${dispNo}: ${techErr.message}`);
           if (String(techErr.message || "").includes("429")) break;
         }
       }
@@ -3028,7 +3250,7 @@
         });
 
         const targetLen = Math.min(MAX_BOTTLES, detected.length);
-        while (flight.wines.length < targetLen) flight.wines.push(createWineEntry());
+        while (flight.wines.length < targetLen) flight.wines.push(createWineEntry(getNextBottleNo()));
 
         const frontPhotos = flight.groupPhotos.front || [];
         let croppedCount = 0;
@@ -3051,10 +3273,11 @@
           }
         }
         saveDraft();
+        persistMediaNow();
         renderAll();
 
         const allIndices = Array.from({ length: targetLen }, (_, i) => i);
-        const techRes = await fetchTechnicalDataForIndicesInBatches(allIndices, (msg) => { targetEl.innerHTML = msg; });
+        const techRes = await fetchTechnicalDataForIndicesSequentially(allIndices, (msg) => { targetEl.innerHTML = msg; });
 
         flight.groupAnalyzedDone = true;
         saveDraft();
@@ -3064,7 +3287,7 @@
         for (let i = 0; i < targetLen; i++) {
           const w = flight.wines[i];
           const extra = [w.info.country, w.info.variety, w.info.vintage, w.info.abv ? `${w.info.abv}%` : "", w.info.importer].filter(Boolean).join(" / ");
-          summaryLines.push(`<div><b>#${i + 1} (${w.wineType})</b>: ${escapeHtml(w.info.wineName || "読取不明")}（${escapeHtml(extra || "-")}）${w.info.technicalData ? " 🔬" : ""}</div>`);
+          summaryLines.push(`<div><b>#${getEffectiveBottleNo(w, i)} (${w.wineType})</b>: ${escapeHtml(w.info.wineName || "読取不明")}（${escapeHtml(extra || "-")}）${w.info.technicalData ? " 🔬" : ""}</div>`);
         }
         const overflowNote = detected.length > MAX_BOTTLES
           ? `<div class="text-amber-700 text-xs">※ 計${detected.length}本検出されたため、上限の${MAX_BOTTLES}本まで反映しました。</div>` : "";
@@ -3122,14 +3345,15 @@
 
         let fallbackWarn = "";
         if (!isPlaceholderWineName(w.info.wineName) && !w.info.technicalData) {
-          let tp = "調査中...";
+          let tp = "Web検索中...";
           statusEl.textContent = `⏳ [2/2] 「${w.info.wineName}」のテクニカルデータを取得中...`;
-          const { map, usedSearchFallback } = await fetchTechnicalDataBatchDirect([{ idx: flight.activeIdx, wine: w }], (sec, phase) => {
+          const entry = await fetchTechnicalDataSingleDirect(w, (sec, phase) => {
             if (phase) tp = phase;
             statusEl.textContent = `⏳ [2/2] テクニカルデータ取得中（${sec}秒・${tp}）`;
           });
-          await applyTechEntryToWine(w, map[0]);
-          if (usedSearchFallback) fallbackWarn = "（⚠️ Web検索不可のためAI知識のみ・要確認）";
+          applyTechEntryToWine(w, entry);
+          if (entry.usedSearchFallback) fallbackWarn = "（⚠️ Web検索不可のためAI知識のみ・要確認）";
+          else if (!entry.sourceUrl) fallbackWarn = "（出典URL未確認・要確認）";
         }
         saveDraft(); renderAll();
         statusEl.textContent = `✅ ラベル情報＆テクニカルデータを自動入力しました！${fallbackWarn}`;
@@ -3151,10 +3375,12 @@
       btn.disabled = true;
       await acquireWakeLock();
       try {
-        const { map, usedSearchFallback } = await fetchTechnicalDataBatchDirect([{ idx: flight.activeIdx, wine: w }], (sec) => { btn.textContent = `⏳ 調査中(${sec}秒)...`; });
-        await applyTechEntryToWine(w, map[0]);
+        const entry = await fetchTechnicalDataSingleDirect(w, (sec) => { btn.textContent = `⏳ 調査中(${sec}秒)...`; });
+        applyTechEntryToWine(w, entry);
         saveDraft(); renderAll();
-        showToast(usedSearchFallback ? "取得完了（※Web検索不可・要確認）" : "テクニカルデータ＆出典を取得しました");
+        if (entry.usedSearchFallback) showToast("取得完了（※Web検索不可・要確認）");
+        else if (!entry.sourceUrl) showToast("取得完了（※出典URL未確定・要確認）");
+        else showToast("テクニカルデータ＆出典を取得しました");
       } catch (err) {
         showToast(`取得失敗: ${err.message}`);
       } finally {
@@ -3165,7 +3391,7 @@
     });
 
     // ==========================================
-    // 9. 検索画面（未保存確認・単体読込common保護・300件超ページネーション・厳密日付削除）
+    // 9. 検索画面（全件クライアント再ソート・読込直後saved:true・元日付/元No保持）
     // ==========================================
     let cachedHistory = [];
     let historyNextCursor = "";
@@ -3178,6 +3404,20 @@
 
     function updateHistoryClearBtn() {
       btnClearHistorySearch.classList.toggle("hidden", !historySearchInput.value);
+    }
+
+    function sortAllHistoryItems(list) {
+      return [...list].sort((a, b) => {
+        const dCmp = (b.date || "").localeCompare(a.date || "");
+        if (dCmp !== 0) return dCmp;
+        const aHasNo = a.bottleNo !== null && a.bottleNo !== undefined;
+        const bHasNo = b.bottleNo !== null && b.bottleNo !== undefined;
+        if (aHasNo && bHasNo && a.bottleNo !== b.bottleNo) return a.bottleNo - b.bottleNo;
+        if (aHasNo !== bHasNo) return aHasNo ? -1 : 1;
+        const tCmp = (a.createdTime || "").localeCompare(b.createdTime || "");
+        if (tCmp !== 0) return tCmp;
+        return (b._seq ?? 0) - (a._seq ?? 0);
+      });
     }
 
     async function loadHistoryList(append = false) {
@@ -3197,13 +3437,15 @@
       try {
         const result = await postToGasWithRetry(gasUrl, { action: "list", startCursor: append ? historyNextCursor : "" }, 1);
         if (result.status !== "ok") throw new Error(result.message || "一覧取得エラー");
-        const newItems = result.items || [];
+        const baseSeq = cachedHistory.length;
+        const newItems = (result.items || []).map((it, i) => ({ ...it, _seq: baseSeq + i }));
         if (append) {
           const seen = new Set(cachedHistory.map(x => x.pageId));
           newItems.forEach(it => { if (!seen.has(it.pageId)) cachedHistory.push(it); });
         } else {
           cachedHistory = newItems;
         }
+        cachedHistory = sortAllHistoryItems(cachedHistory);
         historyHasMore = !!result.hasMore;
         historyNextCursor = result.nextCursor || "";
         btnLoadMoreHistory.classList.toggle("hidden", !historyHasMore);
@@ -3220,7 +3462,6 @@
     async function deleteHistoryPages(pageIds, options = {}) {
       const gasUrl = localStorage.getItem(GAS_URL_KEY);
       if (!gasUrl) { showToast("GAS URLを設定してください"); return false; }
-      // 厳密な YYYY-MM-DD 以外は絶対に deleteGlassDate へ送らない
       const safeGlassDate = isStrictIsoDate(options.deleteGlassDate) ? String(options.deleteGlassDate).trim() : "";
       const res = await postToGasWithRetry(gasUrl, {
         action: "delete",
@@ -3237,7 +3478,7 @@
       const beforeLen = flight.wines.length;
       flight.wines = flight.wines.filter(w => !w.notionPageId || !delSet.has(w.notionPageId));
       if (flight.wines.length === 0) {
-        flight.wines = [createWineEntry()];
+        flight.wines = [createWineEntry(1)];
         flight.activeIdx = 0;
       } else if (flight.activeIdx >= flight.wines.length) {
         flight.activeIdx = flight.wines.length - 1;
@@ -3248,19 +3489,10 @@
       }
       if (beforeLen !== flight.wines.length || options.deleteGroupPhotos) {
         saveDraft();
+        persistMediaNow();
         renderAll();
       }
       return true;
-    }
-
-    function sortDayItems(items) {
-      return [...items].sort((a, b) => {
-        const aHasNo = a.bottleNo !== null && a.bottleNo !== undefined;
-        const bHasNo = b.bottleNo !== null && b.bottleNo !== undefined;
-        if (aHasNo && bHasNo && a.bottleNo !== b.bottleNo) return a.bottleNo - b.bottleNo;
-        if (aHasNo !== bHasNo) return aHasNo ? -1 : 1;
-        return (a.orderIndex ?? 0) - (b.orderIndex ?? 0);
-      });
     }
 
     function renderHistoryItems() {
@@ -3279,7 +3511,7 @@
 
       listEl.innerHTML = "";
       dateKeys.forEach(dateKey => {
-        const orderedDay = sortDayItems(cachedHistory.filter(it => (it.date || "日付なし") === dateKey));
+        const orderedDay = sortAllHistoryItems(cachedHistory.filter(it => (it.date || "日付なし") === dateKey));
 
         const groupCard = document.createElement("div");
         groupCard.className = "rounded-xl border border-stone-300 bg-stone-50/70 overflow-hidden";
@@ -3347,8 +3579,13 @@
             const b = e.currentTarget;
             const cur = currentWine();
             const run = () => loadSingleRecordIntoSlot(item, flight.activeIdx, b);
-            if (!isEntryEmpty(cur) && !cur.saved) {
-              openConfirmModal("現在のボトルを上書き", `ボトル #${flight.activeIdx + 1} には未保存の入力があります。\n「${item.wineName || "無題"}」で上書き読み込みしますか？（日付・場所は変更されません）`, run);
+            const isDiffDate = isStrictIsoDate(item.date) && item.date !== flight.common.date;
+            const isUnsavedCur = !isEntryEmpty(cur) && !cur.saved;
+            if (isUnsavedCur || isDiffDate) {
+              const msgs = [];
+              if (isUnsavedCur) msgs.push(`現在のボトル #${getEffectiveBottleNo(cur, flight.activeIdx)} には未保存の入力があり上書きされます。`);
+              if (isDiffDate) msgs.push(`このワインは別日（${item.date}）の記録です。読み込んでも元の記録日（${item.date}）とボトルNo（#${dispNo}）のまま保持されます。`);
+              openConfirmModal("単体読込の確認", msgs.join("\n") + "\n読み込みますか？", run);
             } else {
               run();
             }
@@ -3377,18 +3614,32 @@
       });
     }
 
-    function buildEntryFromLoadedResult(result, item) {
-      const rec = result.record || {}, def = createWineEntry();
+    function buildEntryFromLoadedResult(result, item, fallbackNo) {
+      const rec = result.record || {}, def = createWineEntry(fallbackNo);
       const ownPhotos = dedupePhotoMetaList((Array.isArray(rec.savedPhotos) ? rec.savedPhotos : []).filter(p => p && !p.isGroup));
       const cn = { ...def.conclusions, ...(rec.conclusions || {}) };
-      if (!cn.readiness && cn.ageing) cn.readiness = cn.ageing;
+      cn.readiness = migrateReadinessValue(cn.readiness || cn.ageing);
+      delete cn.ageing;
+
       const loadedType = MASTER.wineTypes.includes(rec.wineType) ? rec.wineType : "赤";
       const allowedColors = getAllowedColorLabels(loadedType);
+      const parsedNo = Number.isInteger(rec.bottleNumber) && rec.bottleNumber > 0
+        ? rec.bottleNumber
+        : (item && Number.isInteger(item.bottleNo) && item.bottleNo > 0 ? item.bottleNo : fallbackNo);
+      const origDate = isStrictIsoDate(rec.info && rec.info.date)
+        ? rec.info.date
+        : (isStrictIsoDate(item && item.date) ? item.date : "");
+
       return {
-        ...def, wineType: loadedType, wineTypeTouched: true,
+        ...def,
+        bottleNo: parsedNo,
+        originalDate: origDate,
+        wineType: loadedType,
+        wineTypeTouched: true,
         appearance: { ...def.appearance, ...(rec.appearance || {}) },
         colors: (Array.isArray(rec.colors) ? rec.colors : []).filter(c => allowedColors.some(lbl => String(c).startsWith(`${lbl}:`))),
-        aroma: { ...def.aroma, ...(rec.aroma || {}) }, aromaNotes: rec.aromaNotes || "",
+        aroma: { ...def.aroma, ...(rec.aroma || {}) },
+        aromaNotes: rec.aromaNotes || "",
         palate: { ...def.palate, ...(rec.palate || {}) },
         conclusions: cn,
         guess: {
@@ -3400,6 +3651,7 @@
           ...def.info, ...(rec.info || {}),
           country: normalizeCountryName(rec.info && rec.info.country),
           abv: normalizeExactAbv(rec.info && rec.info.abv),
+          technicalSource: (rec.info && rec.info.technicalSource) || "",
           technicalUnverified: !!(rec.info && rec.info.technicalUnverified)
         },
         photos: { front: [], back: [] },
@@ -3409,7 +3661,8 @@
         notionPageId: result.pageId || item.pageId,
         driveJsonFileId: result.driveJsonFileId || "",
         notionUrl: result.notionUrl || item.url || "",
-        saved: false
+        // 読込直後は未編集なので saved: true（編集した時点で markWineDirty により false になる）
+        saved: true
       };
     }
 
@@ -3435,6 +3688,7 @@
       btnEl.disabled = true;
       const loadedEntries = [];
       let collectedGroupPhotos = [];
+      let restoredShareFilename = "";
       try {
         for (let i = 0; i < items.length; i++) {
           btnEl.textContent = `⏳ 読込中 (${i + 1}/${items.length})...`;
@@ -3444,13 +3698,15 @@
           if (Array.isArray(rec.groupSavedPhotos)) {
             collectedGroupPhotos = collectedGroupPhotos.concat(rec.groupSavedPhotos);
           }
-          loadedEntries.push(buildEntryFromLoadedResult(result, items[i]));
+          if (!restoredShareFilename && rec.shareFilename) {
+            restoredShareFilename = String(rec.shareFilename);
+          }
+          loadedEntries.push(buildEntryFromLoadedResult(result, items[i], i + 1));
           if (i === 0 && rec.info) {
             if (isStrictIsoDate(rec.info.date)) flight.common.date = rec.info.date;
             if (rec.info.locationName !== undefined) flight.common.locationName = rec.info.locationName;
             if (rec.info.mapUrl !== undefined) flight.common.mapUrl = rec.info.mapUrl;
             flight.common.lat = null; flight.common.lng = null;
-            flight.common.shareFilename = "";
           }
         }
 
@@ -3469,28 +3725,29 @@
 
           flight.wines = loadedEntries;
           flight.activeIdx = 0;
+          flight.common.shareFilename = restoredShareFilename;
           flight.groupPhotos = { front: [], back: [] };
           flight.existingGroupPhotos = dedupGroup;
           flight.trashedGroupPhotoFileIds = [];
           flight.groupAnalyzedDone = false;
           flight.glassPhotos = restoredGlasses;
 
-          saveDraft(); renderAll(); historyModal.classList.add("hidden"); window.scrollTo({ top: 0, behavior: "smooth" });
+          saveDraft(); persistMediaNow(); renderAll(); historyModal.classList.add("hidden"); window.scrollTo({ top: 0, behavior: "smooth" });
           showToast(`${dateKey} の全${loadedEntries.length}本を読み込みました`);
         }
       } catch (err) { showToast(`一括読込エラー: ${err.message}`); }
       finally { btnEl.disabled = false; btnEl.textContent = `📥 全${items.length}本一括読込`; }
     }
 
-    // 単体読込では flight.common（日付・場所・地図）を絶対に上書きしない
     async function loadSingleRecordIntoSlot(item, slotIdx, btnEl) {
       const gasUrl = localStorage.getItem(GAS_URL_KEY);
       btnEl.disabled = true; btnEl.textContent = "読込中...";
       try {
         const result = await postToGasWithRetry(gasUrl, { action: "load", pageId: item.pageId, driveJsonUrl: item.driveJsonUrl || "" }, 1);
         if (result.status !== "ok") throw new Error(result.message || "復元エラー");
-        flight.wines[slotIdx] = buildEntryFromLoadedResult(result, item);
-        saveDraft(); renderAll(); historyModal.classList.add("hidden"); window.scrollTo({ top: 0, behavior: "smooth" });
+        // 元の bottleNo と originalDate を保持し、flight.common は一切触らない
+        flight.wines[slotIdx] = buildEntryFromLoadedResult(result, item, slotIdx + 1);
+        saveDraft(); persistMediaNow(); renderAll(); historyModal.classList.add("hidden"); window.scrollTo({ top: 0, behavior: "smooth" });
         showToast(`「${flight.wines[slotIdx].info.wineName}」を読み込みました`);
       } catch (err) { showToast(`読み込み失敗: ${err.message}`); }
       finally { btnEl.disabled = false; btnEl.textContent = "読込"; }
@@ -3515,15 +3772,16 @@
     });
 
     // ==========================================
-    // 10. 参加者用参照ページ作成（同日複数セッション対応・重複完全防止）
+    // 10. 参加者用参照ページ作成（同日複数ファイル選択・欠番維持）
     // ==========================================
-    document.getElementById("btnPublishShare").addEventListener("click", async () => {
+    async function executePublishShare(overrideFilename = "", forceNewOverride = null) {
       const gasUrl = localStorage.getItem(GAS_URL_KEY);
       if (!gasUrl) { showToast("GAS URLを設定してください"); openSettingsModal(); return; }
       const btn = document.getElementById("btnPublishShare"), box = document.getElementById("shareResultBox");
-      const forceNew = document.getElementById("chkForceNewShare").checked;
+      const forceNew = forceNewOverride !== null ? forceNewOverride : document.getElementById("chkForceNewShare").checked;
       btn.disabled = true; btn.textContent = `⏳ 参加者用参照ページ（全${flight.wines.length}本）を作成中...`;
       box.classList.remove("hidden"); box.innerHTML = `⏳ 全${flight.wines.length}本分の写真とデータを整理してGitHub Pagesへ公開しています...`;
+
       try {
         const allGroupPhotos = await ensureGroupPhotoUploaded(gasUrl);
         const groupUrlList = dedupePhotoMetaList(allGroupPhotos).map(p => p.directImageUrl);
@@ -3532,19 +3790,21 @@
         const shareWines = [];
         for (let i = 0; i < flight.wines.length; i++) {
           const w = flight.wines[i];
+          const dispNo = getEffectiveBottleNo(w, i);
           const ownNew = getPhotoArray(w.photos);
           if (ownNew.length > 0) {
             const upJson = await postToGasWithRetry(gasUrl, {
               action: "upload_bottle_photos",
-              date: flight.common.date || getTodayString(),
-              bottleNumber: i + 1,
-              wineName: w.info.wineName || `wine_${i + 1}`,
+              date: w.originalDate || flight.common.date || getTodayString(),
+              bottleNumber: dispNo,
+              wineName: w.info.wineName || `wine_${dispNo}`,
               photos: ownNew.map(p => ({ label: p.label, side: p.side, base64: p.base64 }))
             }, 0);
             if (upJson.status === "ok" && Array.isArray(upJson.savedPhotos)) {
               w.existingSavedPhotos = dedupePhotoMetaList((w.existingSavedPhotos || []).concat(upJson.savedPhotos));
               w.photos = { front: [], back: [] };
               saveDraft();
+              persistMediaNow();
             }
           }
 
@@ -3556,7 +3816,7 @@
             .map(p => p.directImageUrl);
 
           shareWines.push({
-            number: i + 1,
+            number: dispNo,
             wineType: w.wineType,
             info: {
               ...w.info,
@@ -3566,14 +3826,43 @@
           });
         }
 
+        const targetFile = forceNew ? "" : (overrideFilename || flight.common.shareFilename || "");
         const result = await postToGasWithRetry(gasUrl, {
           action: "publish_share",
           common: { date: flight.common.date || getTodayString(), locationName: flight.common.locationName || "", mapUrl: flight.common.mapUrl || "" },
-          shareFilename: forceNew ? "" : (flight.common.shareFilename || ""),
+          shareFilename: targetFile,
           forceNewFile: forceNew,
           groupPhotoUrls: groupUrlList,
           wines: shareWines
         }, 0);
+
+        if (result.status === "ambiguous" && Array.isArray(result.existingFiles)) {
+          // 同日に複数ファイルがあり対象未特定の場合は選択UIを表示して誤上書きを防止
+          box.innerHTML = `<div class="font-bold text-amber-900">⚠️ この日付の配布ページが複数存在します。上書き先を選ぶか、新規URLで公開してください：</div>`;
+          const listWrap = document.createElement("div");
+          listWrap.className = "space-y-1.5 pt-1";
+          result.existingFiles.forEach((f, idx) => {
+            const row = document.createElement("div");
+            row.className = "flex flex-wrap items-center justify-between gap-2 bg-white p-2 rounded-lg border border-amber-200";
+            row.innerHTML = `<a href="${escapeHtml(f.url)}" target="_blank" class="text-xs font-mono text-blue-700 underline break-all flex-1">${idx + 1}. ${escapeHtml(f.filename)}</a>`;
+            const owBtn = document.createElement("button");
+            owBtn.type = "button";
+            owBtn.className = "bg-amber-600 hover:bg-amber-700 text-white text-xs font-bold px-2.5 py-1 rounded-lg shrink-0";
+            owBtn.textContent = "これを上書き";
+            owBtn.onclick = () => executePublishShare(f.filename, false);
+            row.appendChild(owBtn);
+            listWrap.appendChild(row);
+          });
+          const newBtn = document.createElement("button");
+          newBtn.type = "button";
+          newBtn.className = "w-full bg-emerald-700 hover:bg-emerald-800 text-white text-xs font-bold py-2 rounded-lg mt-1";
+          newBtn.textContent = "＋ 別セッションとして新規URLで公開する";
+          newBtn.onclick = () => executePublishShare("", true);
+          box.appendChild(listWrap);
+          box.appendChild(newBtn);
+          return;
+        }
+
         if (result.status !== "ok") throw new Error(result.message || "配布ページ作成エラー");
 
         if (result.filename) flight.common.shareFilename = result.filename;
@@ -3594,10 +3883,12 @@
         saveDraft(); renderAll();
       } catch (err) { box.innerHTML = `<div class="text-red-700 font-bold">❌ 配布ページ作成エラー: ${escapeHtml(err.message)}</div>`; }
       finally { btn.disabled = false; btn.textContent = "📤 参加者用参照ページ作成"; }
-    });
+    }
+
+    document.getElementById("btnPublishShare").addEventListener("click", () => executePublishShare());
 
     // ==========================================
-    // 11. ナビゲーション・設定モーダル・削除・リセット・送信・IndexedDB起動復元
+    // 11. ナビゲーション・設定・削除・リセット・送信・起動時翌日チェック
     // ==========================================
     const navBtns = Array.from(document.querySelectorAll(".nav-btn"));
     const sections = Array.from(document.querySelectorAll(".tasting-section"));
@@ -3620,19 +3911,21 @@
 
     document.getElementById("btnAddBottle").addEventListener("click", () => {
       if (flight.wines.length >= MAX_BOTTLES) return;
-      flight.wines.push(createWineEntry()); flight.activeIdx = flight.wines.length - 1;
-      saveDraft(); renderAll(); showToast(`ボトル #${flight.wines.length} を追加しました`);
+      const nextNo = getNextBottleNo();
+      flight.wines.push(createWineEntry(nextNo));
+      flight.activeIdx = flight.wines.length - 1;
+      saveDraft(); renderAll(); showToast(`ボトル #${nextNo} を追加しました`);
     });
 
     document.getElementById("btnDeleteBottle").addEventListener("click", () => {
       const w = currentWine();
-      const targetNum = flight.activeIdx + 1;
+      const targetNo = getEffectiveBottleNo(w, flight.activeIdx);
       const isEdit = !!w.notionPageId;
       if (flight.wines.length <= 1 && !isEdit) return;
 
       const msg = isEdit
-        ? `ボトル #${targetNum}（${w.info.wineName || "無題"}）を削除しますか？\nNotionの履歴およびGoogleドライブ上のバックアップJSON・単体ラベル写真もゴミ箱へ移動されます。`
-        : `ボトル #${targetNum} を削除しますか？`;
+        ? `ボトル #${targetNo}（${w.info.wineName || "無題"}）を削除しますか？\nNotionの履歴およびGoogleドライブ上のバックアップJSON・単体ラベル写真もゴミ箱へ移動されます。`
+        : `ボトル #${targetNo} を削除しますか？`;
 
       openConfirmModal("ボトルの削除", msg, async () => {
         if (isEdit) {
@@ -3641,7 +3934,7 @@
           try {
             showToast("Notion・Driveから削除中...");
             await deleteHistoryPages([w.notionPageId], { deleteGroupPhotos: false });
-            showToast(`ボトル #${targetNum} を履歴・Driveから削除しました`);
+            showToast(`ボトル #${targetNo} を履歴・Driveから削除しました`);
           } catch (err) {
             showToast(`削除エラー: ${err.message}`);
           } finally {
@@ -3650,28 +3943,26 @@
         } else {
           flight.wines.splice(flight.activeIdx, 1);
           flight.activeIdx = Math.max(0, flight.activeIdx - 1);
-          saveDraft(); renderAll();
-          showToast(`ボトル #${targetNum} を削除しました`);
+          saveDraft(); persistMediaNow(); renderAll();
+          showToast(`ボトル #${targetNo} を削除しました`);
         }
       });
     });
 
     document.getElementById("btnResetCurrent").addEventListener("click", () => {
-      const targetNum = flight.activeIdx + 1;
-      openConfirmModal("この1本をクリア", `ボトル #${targetNum} の入力内容をクリアして新規入力に戻しますか？（Notionのデータは消えません）`, () => {
-        flight.wines[flight.activeIdx] = createWineEntry();
+      const cur = currentWine();
+      const targetNo = getEffectiveBottleNo(cur, flight.activeIdx);
+      openConfirmModal("この1本をクリア", `ボトル #${targetNo} の入力内容をクリアして新規入力に戻しますか？（Notionのデータは消えません）`, () => {
+        flight.wines[flight.activeIdx] = createWineEntry(targetNo);
         document.getElementById("statusMsg").classList.add("hidden"); document.getElementById("aiAnalyzeStatus").classList.add("hidden");
-        saveDraft(); renderAll(); window.scrollTo({ top: 0, behavior: "smooth" }); showToast(`ボトル #${targetNum} をクリアしました`);
+        saveDraft(); persistMediaNow(); renderAll(); window.scrollTo({ top: 0, behavior: "smooth" }); showToast(`ボトル #${targetNo} をクリアしました`);
       });
     });
 
     document.getElementById("btnResetAll").addEventListener("click", () => {
       openConfirmModal("全ボトルをクリア", "画面上の全ボトル・全ボトル写真・グラス写真を含むすべての入力をリセットしますか？（Notionのデータは消えません）", () => {
-        flight = createInitialFlight();
-        localStorage.removeItem(STORAGE_KEY);
-        MediaStore.clear();
-        ["statusMsg", "groupAnalyzeStatus", "aiAnalyzeStatus", "guessAnalyzeStatus", "shareResultBox", "glassStatusMsg"].forEach(id => document.getElementById(id).classList.add("hidden"));
-        renderAll(); window.scrollTo({ top: 0, behavior: "smooth" }); fetchCurrentLocation(false); showToast("全データをクリアしました");
+        resetToFreshTodaySession(true);
+        showToast("全データをクリアしました");
       });
     });
 
@@ -3723,11 +4014,10 @@
     });
 
     document.getElementById("btnDownloadJson").addEventListener("click", () => {
-      const blob = new Blob([JSON.stringify({ common: flight.common, wines: flight.wines.map((w, i) => ({ bottleNo: i + 1, ...w, photos: undefined })) }, null, 2)], { type: "application/json" });
+      const blob = new Blob([JSON.stringify({ common: flight.common, wines: flight.wines.map((w, i) => ({ bottleNo: getEffectiveBottleNo(w, i), ...w, photos: undefined })) }, null, 2)], { type: "application/json" });
       const a = document.createElement("a"); a.href = URL.createObjectURL(blob); a.download = `tasting_diploma_${flight.common.date || getTodayString()}.json`; a.click();
     });
 
-    // 全ボトル写真のアップロード：1枚成功するごとに即時反映して途中失敗時の重複を防止
     async function ensureGroupPhotoUploaded(gasUrl) {
       for (const side of ["front", "back"]) {
         while (flight.groupPhotos[side].length > 0) {
@@ -3744,6 +4034,7 @@
           }
           flight.groupPhotos[side].shift();
           saveDraft();
+          persistMediaNow();
           renderGroupPhotoSlots();
         }
       }
@@ -3755,6 +4046,7 @@
         wine.pendingSaveId = generateClientId();
         saveDraft();
       }
+      const targetDate = isStrictIsoDate(wine.originalDate) ? wine.originalDate : (flight.common.date || getTodayString());
       const result = await postToGasWithRetry(gasUrl, {
         action: "save",
         saveRequestId: wine.pendingSaveId,
@@ -3777,16 +4069,27 @@
         info: {
           ...wine.info,
           technicalData: cleanTechnicalDataText(wine.info.technicalData),
-          date: flight.common.date || getTodayString(),
+          date: targetDate,
           locationName: flight.common.locationName || "",
           mapUrl: flight.common.mapUrl || ""
         }
       }, 0);
-      if (result.status !== "ok") throw new Error(result.message || "送信失敗");
+
+      if (result.status !== "ok") {
+        // Notion作成失敗時でもDriveへ既にアップ済みの写真・JSON IDを引き継いで再試行時の重複を防止
+        let recovered = false;
+        if (result.driveJsonFileId) { wine.driveJsonFileId = result.driveJsonFileId; recovered = true; }
+        if (Array.isArray(result.savedPhotos) && result.savedPhotos.length > 0) {
+          wine.existingSavedPhotos = dedupePhotoMetaList(result.savedPhotos.filter(p => p && !p.isGroup));
+          wine.photos = { front: [], back: [] };
+          recovered = true;
+        }
+        if (recovered) { saveDraft(); persistMediaNow(); }
+        throw new Error(result.message || "送信失敗");
+      }
       return result;
     }
 
-    // 各AIステップを個別try/catchで保護し、解析失敗時でも保存を確実に続行
     async function handleSend(indices, isBatchAll) {
       const gasUrl = localStorage.getItem(GAS_URL_KEY);
       const statusEl = document.getElementById("statusMsg");
@@ -3830,20 +4133,21 @@
         if (hasGeminiKey) {
           for (let i = 0; i < indices.length; i++) {
             const idx = indices[i], w = flight.wines[idx];
+            const dispNo = getEffectiveBottleNo(w, idx);
             const ownPhotos = getPhotoArray(w.photos);
             if (ownPhotos.length > 0 && isPlaceholderWineName(w.info.wineName)) {
               const aLine = document.createElement("div"); statusEl.appendChild(aLine);
               try {
-                aLine.textContent = `⏳ ボトル #${idx + 1} のラベルをAI解析中...`;
+                aLine.textContent = `⏳ ボトル #${dispNo} のラベルをAI解析中...`;
                 const analyzed = await analyzeSingleWineDirect(ownPhotos, (sec, phase) => {
-                  aLine.textContent = `⏳ ボトル #${idx + 1} ラベル解析中（${sec}秒${phase ? "・" + phase : ""}）`;
+                  aLine.textContent = `⏳ ボトル #${dispNo} ラベル解析中（${sec}秒${phase ? "・" + phase : ""}）`;
                 });
                 applyAiResultToWine(w, analyzed, true);
                 aLine.className = "text-emerald-700";
-                aLine.textContent = `✅ ボトル #${idx + 1}（${w.info.wineName}）ラベル解析完了`;
+                aLine.textContent = `✅ ボトル #${dispNo}（${w.info.wineName}）ラベル解析完了`;
               } catch (singleErr) {
                 aLine.className = "text-amber-800";
-                aLine.textContent = `⚠️ ボトル #${idx + 1} AI解析失敗（保存は続行します）: ${singleErr.message}`;
+                aLine.textContent = `⚠️ ボトル #${dispNo} AI解析失敗（保存は続行します）: ${singleErr.message}`;
               }
             }
           }
@@ -3852,13 +4156,13 @@
           if (needsTech) {
             const tLine = document.createElement("div"); statusEl.appendChild(tLine);
             try {
-              const techRes = await fetchTechnicalDataForIndicesInBatches(indices, (msg) => { tLine.textContent = msg; });
+              const techRes = await fetchTechnicalDataForIndicesSequentially(indices, (msg) => { tLine.textContent = msg; });
               if (techRes.errors.length > 0) {
                 tLine.className = "text-amber-700";
                 tLine.textContent = `⚠️ テクニカルデータ取得（${techRes.fetched}本成功 / エラー: ${techRes.errors.join(", ")}）`;
               } else {
                 tLine.className = "text-emerald-700";
-                tLine.textContent = `✅ テクニカルデータの一括取得が完了しました（${techRes.fetched}本）${techRes.fallbackCount > 0 ? "※一部AI知識のみ・要確認" : ""}`;
+                tLine.textContent = `✅ テクニカルデータの取得が完了しました（${techRes.fetched}本）${techRes.fallbackCount > 0 ? "※一部AI知識のみ・要確認" : ""}`;
               }
             } catch (techTopErr) {
               tLine.className = "text-amber-800";
@@ -3870,12 +4174,14 @@
         let allTargetSucceeded = true;
         for (let i = 0; i < indices.length; i++) {
           const idx = indices[i], w = flight.wines[idx];
+          const dispNo = getEffectiveBottleNo(w, idx);
           const line = document.createElement("div"); statusEl.appendChild(line);
           try {
             const isUpdate = !!w.notionPageId;
-            line.textContent = isUpdate ? `⏳ ボトル #${idx + 1} を上書き更新中... (${i + 1}/${indices.length})` : `⏳ ボトル #${idx + 1} を保存中... (${i + 1}/${indices.length})`;
-            const result = await sendSingleBottle(gasUrl, w, idx + 1, groupSavedPhotos);
+            line.textContent = isUpdate ? `⏳ ボトル #${dispNo} を上書き更新中... (${i + 1}/${indices.length})` : `⏳ ボトル #${dispNo} を保存中... (${i + 1}/${indices.length})`;
+            const result = await sendSingleBottle(gasUrl, w, dispNo, groupSavedPhotos);
             w.saved = true; w.notionUrl = result.notionUrl;
+            w.bottleNo = dispNo;
             w.trashedPhotoFileIds = [];
             w.pendingSaveId = "";
             if (result.notionPageId) w.notionPageId = result.notionPageId;
@@ -3885,15 +4191,15 @@
               w.photos = { front: [], back: [] };
             }
             saveDraft();
-            line.className = "text-emerald-700";
-            line.innerHTML = `✅ ボトル #${idx + 1}（${escapeHtml(result.finalWineName)}）${isUpdate ? "上書き更新完了" : "保存完了"} → <a href="${result.notionUrl}" target="_blank" class="underline font-bold">Notionを開く</a>`;
+            persistMediaNow();
+            line.className = result.cleanupWarning ? "text-amber-800" : "text-emerald-700";
+            line.innerHTML = `✅ ボトル #${dispNo}（${escapeHtml(result.finalWineName)}）${isUpdate ? "上書き更新完了" : "保存完了"} → <a href="${result.notionUrl}" target="_blank" class="underline font-bold">Notionを開く</a>` + (result.cleanupWarning ? ` <span class="text-xs">（⚠️ ${escapeHtml(result.cleanupWarning)}）</span>` : "");
           } catch (err) {
             allTargetSucceeded = false;
-            line.className = "text-red-700"; line.textContent = `❌ ボトル #${idx + 1} エラー: ${err.message}`;
+            line.className = "text-red-700"; line.textContent = `❌ ボトル #${dispNo} エラー: ${err.message}`;
           }
         }
 
-        // 一括保存が全ボトル成功したタイミングで、削除予約されていた全ボトル写真をDriveゴミ箱へ移動
         if (isBatchAll && allTargetSucceeded && Array.isArray(flight.trashedGroupPhotoFileIds) && flight.trashedGroupPhotoFileIds.length > 0) {
           try {
             await postToGasWithRetry(gasUrl, { action: "trash_drive_files", fileIds: flight.trashedGroupPhotoFileIds }, 0);
@@ -3930,31 +4236,36 @@
       if (!ACCESS_GRANTED) return;
       bindDropdownEvents("guess");
       bindDropdownEvents("info");
-      // IndexedDBから未保存写真を復元（iOS Safariリロード対策）
-      const savedMedia = await MediaStore.load();
+
+      const savedMedia = await MediaStore.loadFlightMedia();
       if (savedMedia) {
         if (savedMedia.groupPhotos) {
-          flight.groupPhotos = {
-            front: Array.isArray(savedMedia.groupPhotos.front) ? savedMedia.groupPhotos.front : [],
-            back: Array.isArray(savedMedia.groupPhotos.back) ? savedMedia.groupPhotos.back : []
-          };
+          flight.groupPhotos = savedMedia.groupPhotos;
         }
         if (Array.isArray(savedMedia.guessPhotos)) flight.guessPhotos = savedMedia.guessPhotos;
         if (Array.isArray(savedMedia.glassPhotos)) flight.glassPhotos = savedMedia.glassPhotos;
         if (Array.isArray(savedMedia.winePhotos)) {
           flight.wines.forEach((w, idx) => {
             const wp = savedMedia.winePhotos[idx];
-            if (wp) {
-              w.photos = {
-                front: Array.isArray(wp.front) ? wp.front : [],
-                back: Array.isArray(wp.back) ? wp.back : []
-              };
-            }
+            if (wp) w.photos = wp;
           });
         }
       }
+
       renderAll();
-      if (!flight.common.mapUrl && !flight.common.locationName) fetchCurrentLocation(false);
+
+      // 翌日チェック：前回セッション（日付≠今日）が全ボトル保存済みなら新規開始を確認し過去記録の誤上書きを防止
+      const today = getTodayString();
+      const allSaved = flight.wines.length > 0 && flight.wines.every(w => w.saved) && !hasUnsavedLocalData();
+      if (isStrictIsoDate(flight.common.date) && flight.common.date !== today && allSaved) {
+        openConfirmModal(
+          "前回セッションの確認",
+          `前回のセッション（${flight.common.date}）は保存済みです。\n今日（${today}）の新規セッションとして始めますか？\n（「キャンセル」を押すと前回の履歴を引き続き閲覧・編集できます）`,
+          () => { resetToFreshTodaySession(true); showToast("今日の新規セッションを開始しました"); }
+        );
+      } else if (!flight.common.mapUrl && !flight.common.locationName) {
+        fetchCurrentLocation(false);
+      }
     }
 
     initApp();
