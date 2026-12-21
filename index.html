@@ -705,11 +705,6 @@
         } catch (err) { if (attempt < retries) { await new Promise(r => setTimeout(r, 1500)); continue; } throw err; }
       }
     }
-
-**パート2/2（後半）** です。先ほどの `// ===== ここまで前半（パート1/2） =====` の直下にそのまま貼り付けてください（末尾の `</html>` まで完全収録しています）。
-
-```html
-    // ===== ここから後半（パート2/2） =====
     const STORAGE_KEY = "wine_blind_tasting_diploma_v11", LEGACY_STORAGE_KEYS = ["wine_blind_tasting_diploma_v10","wine_blind_tasting_diploma_v9","wine_blind_tasting_diploma_v8"];
     const GAS_URL_KEY = "wine_blind_tasting_gas_url", GEMINI_KEY_STORAGE = "wine_blind_tasting_gemini_key", GEMINI_MODEL_STORAGE = "wine_blind_tasting_gemini_model", GEMINI_THINKING_STORAGE = "wine_blind_tasting_gemini_thinking";
     const getTodayString = () => { const d = new Date(); return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`; };
