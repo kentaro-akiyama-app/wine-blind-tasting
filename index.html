@@ -113,7 +113,7 @@
           <div id="wineTypeChips" class="flex flex-wrap gap-2"></div>
         </div>
         <div id="appearanceContainer" class="space-y-3.5"></div>
-        <div id="colorContainer" class="bg-white p-4 rounded-xl shadow-sm border border-stone-200 space-y-4"></div>
+        <div id="colorContainer"></div>
       </section>
 
       <section id="sec-aroma" class="tasting-section space-y-3">
@@ -162,7 +162,10 @@
           <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
             <div><label class="block text-xs font-bold text-gray-600 mb-1">品種</label><select id="guessVarietySelect" class="w-full border border-stone-300 rounded-lg px-3 py-2 text-sm bg-white focus:outline-none focus:border-[#722f37]"></select><input type="text" id="guessVarietyCustom" placeholder="主要品種名を入力" class="hidden mt-1.5 w-full border border-stone-300 rounded-lg px-3 py-2 text-sm focus:outline-none focus:border-[#722f37]" /></div>
             <div><label class="block text-xs font-bold text-gray-600 mb-1">国名</label><select id="guessCountrySelect" class="w-full border border-stone-300 rounded-lg px-3 py-2 text-sm bg-white focus:outline-none focus:border-[#722f37]"></select><input type="text" id="guessCountryCustom" placeholder="国名を入力" class="hidden mt-1.5 w-full border border-stone-300 rounded-lg px-3 py-2 text-sm focus:outline-none focus:border-[#722f37]" /></div>
-            <div><label class="block text-xs font-bold text-gray-600 mb-1">地域（産地）</label><select id="guessRegionSelect" class="w-full border border-stone-300 rounded-lg px-3 py-2 text-sm bg-white focus:outline-none focus:border-[#722f37]"></select><input type="text" id="guessRegionCustom" placeholder="地域・アペラシオンを入力" class="hidden mt-1.5 w-full border border-stone-300 rounded-lg px-3 py-2 text-sm focus:outline-none focus:border-[#722f37]" /></div>
+            <div class="sm:col-span-2 bg-stone-50/70 p-3 rounded-xl border border-stone-200/80 space-y-3">
+              <div><label class="block text-xs font-bold text-gray-600 mb-1">地域（広域）</label><select id="guessRegionSelect" class="w-full border border-stone-300 rounded-lg px-3 py-2 text-sm bg-white focus:outline-none focus:border-[#722f37]"></select><input type="text" id="guessRegionCustom" placeholder="広域地域名を入力" class="hidden mt-1.5 w-full border border-stone-300 rounded-lg px-3 py-2 text-sm bg-white focus:outline-none focus:border-[#722f37]" /></div>
+              <div class="space-y-1.5"><label class="block text-xs font-bold text-gray-600">詳細産地（任意）</label><input type="text" id="guessSubRegionInput" placeholder="アペラシオン・サブリージョンを入力（下の候補からも選択可）" class="w-full border border-stone-300 rounded-lg px-3 py-2 text-sm bg-white focus:outline-none focus:border-[#722f37]" /><div id="guessSubRegionChips" class="flex flex-wrap gap-1.5 pt-0.5"></div></div>
+            </div>
             <div><label class="block text-xs font-bold text-gray-600 mb-1">アルコール度数（%）</label><select id="guessAbvSelect" class="w-full border border-stone-300 rounded-lg px-3 py-2 text-sm bg-white focus:outline-none focus:border-[#722f37]"></select><input type="number" id="guessAbvCustom" min="0.1" max="25" step="0.1" inputmode="decimal" placeholder="例:13.5" class="hidden mt-1.5 w-full border border-stone-300 rounded-lg px-3 py-2 text-sm focus:outline-none focus:border-[#722f37]" /></div>
             <div><label class="block text-xs font-bold text-gray-600 mb-1">ヴィンテージ（年）</label><select id="guessVintageSelect" class="w-full border border-stone-300 rounded-lg px-3 py-2 text-sm bg-white focus:outline-none focus:border-[#722f37]"></select><input type="number" min="0" inputmode="numeric" data-nonneg="true" id="guessVintageCustom" placeholder="西暦を入力（例: 1965）" class="hidden mt-1.5 w-full border border-stone-300 rounded-lg px-3 py-2 text-sm focus:outline-none focus:border-[#722f37]" /></div>
             <div><label class="block text-xs font-bold text-gray-600 mb-1">価格帯（円）</label><input type="number" min="0" inputmode="numeric" data-nonneg="true" data-field="guess.price" placeholder="例: 5000" class="w-full border border-stone-300 rounded-lg px-3 py-2 text-sm focus:outline-none focus:border-[#722f37]" /></div>
@@ -227,10 +230,11 @@
           <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
             <div><label class="block text-xs font-bold text-gray-600 mb-1">品種</label><select id="infoVarietySelect" class="w-full border border-stone-300 rounded-lg px-3 py-2 text-sm bg-white focus:outline-none focus:border-[#722f37]"></select><input type="text" id="infoVarietyCustom" placeholder="主要品種名を入力（ブレンド比率はテクニカル欄へ）" class="hidden mt-1.5 w-full border border-stone-300 rounded-lg px-3 py-2 text-sm focus:outline-none focus:border-[#722f37]" /></div>
             <div><label class="block text-xs font-bold text-gray-600 mb-1">国名</label><select id="infoCountrySelect" class="w-full border border-stone-300 rounded-lg px-3 py-2 text-sm bg-white focus:outline-none focus:border-[#722f37]"></select><input type="text" id="infoCountryCustom" placeholder="国名を入力" class="hidden mt-1.5 w-full border border-stone-300 rounded-lg px-3 py-2 text-sm focus:outline-none focus:border-[#722f37]" /></div>
-            <div><label class="block text-xs font-bold text-gray-600 mb-1">地域（産地）</label><select id="infoRegionSelect" class="w-full border border-stone-300 rounded-lg px-3 py-2 text-sm bg-white focus:outline-none focus:border-[#722f37]"></select><input type="text" id="infoRegionCustom" placeholder="地域・アペラシオンを入力" class="hidden mt-1.5 w-full border border-stone-300 rounded-lg px-3 py-2 text-sm focus:outline-none focus:border-[#722f37]" /></div>
+            <div class="sm:col-span-2 bg-stone-50/70 p-3 rounded-xl border border-stone-200/80 space-y-3">
+              <div><label class="block text-xs font-bold text-gray-600 mb-1">地域（広域）</label><select id="infoRegionSelect" class="w-full border border-stone-300 rounded-lg px-3 py-2 text-sm bg-white focus:outline-none focus:border-[#722f37]"></select><input type="text" id="infoRegionCustom" placeholder="広域地域名を入力" class="hidden mt-1.5 w-full border border-stone-300 rounded-lg px-3 py-2 text-sm bg-white focus:outline-none focus:border-[#722f37]" /></div>
+              <div class="space-y-1.5"><label class="block text-xs font-bold text-gray-600">詳細産地（任意）</label><input type="text" id="infoSubRegionInput" placeholder="アペラシオン・サブリージョンを入力（下の候補からも選択可）" class="w-full border border-stone-300 rounded-lg px-3 py-2 text-sm bg-white focus:outline-none focus:border-[#722f37]" /><div id="infoSubRegionChips" class="flex flex-wrap gap-1.5 pt-0.5"></div></div>
+            </div>
             <div><label class="block text-xs font-bold text-gray-600 mb-1">アルコール度数（%）</label><input type="number" id="infoAbvInput" data-field="info.abv" min="0.1" max="25" step="0.1" inputmode="decimal" placeholder="例:13.5" class="w-full border border-stone-300 rounded-lg px-3 py-2 text-sm focus:outline-none focus:border-[#722f37]" /></div>
-          </div>
-          <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
             <div><label class="block text-xs font-bold text-gray-600 mb-1">年（ヴィンテージ）</label><select id="infoVintageSelect" class="w-full border border-stone-300 rounded-lg px-3 py-2 text-sm bg-white focus:outline-none focus:border-[#722f37]"></select><input type="number" min="0" inputmode="numeric" data-nonneg="true" id="infoVintageCustom" placeholder="西暦を入力（例: 1965）" class="hidden mt-1.5 w-full border border-stone-300 rounded-lg px-3 py-2 text-sm focus:outline-none focus:border-[#722f37]" /></div>
             <div><label class="block text-xs font-bold text-gray-600 mb-1">価格（円）</label><input type="number" min="0" inputmode="numeric" data-nonneg="true" data-field="info.price" placeholder="例: 5000" class="w-full border border-stone-300 rounded-lg px-3 py-2 text-sm" /></div>
             <div><label class="block text-xs font-bold text-gray-600 mb-1">輸入元（インポーター）</label><input type="text" data-field="info.importer" autocomplete="off" placeholder="インポーター名" class="w-full border border-stone-300 rounded-lg px-3 py-2 text-sm" /></div>
@@ -297,7 +301,7 @@
         <div class="bg-[#722f37] text-white px-4 py-3 flex items-center justify-between shrink-0"><h3 class="font-bold text-sm sm:text-base">🔍 検索</h3><button type="button" id="btnCloseHistory" class="bg-white/20 hover:bg-white/30 text-white rounded-full w-8 h-8 flex items-center justify-center text-lg font-bold shrink-0">×</button></div>
         <div class="p-3 border-b border-stone-200 flex gap-2 bg-stone-50 shrink-0">
           <div class="relative flex-1 min-w-0">
-            <input type="text" id="historySearchInput" name="wine_history_filter_no_autofill" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" placeholder="日付(12/12等)・ワイン名・国名・品種..." class="w-full border border-stone-300 rounded-lg pl-3 pr-8 py-1.5 text-sm bg-white focus:outline-none focus:border-[#722f37]" />
+            <input type="text" id="historySearchInput" name="wine_history_filter_no_autofill" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" placeholder="日付・ワイン名・国名・品種..." class="w-full border border-stone-300 rounded-lg pl-3 pr-8 py-1.5 text-sm bg-white focus:outline-none focus:border-[#722f37]" />
             <button type="button" id="btnClearHistorySearch" title="検索文字をクリア" class="hidden absolute right-2 top-1/2 -translate-y-1/2 w-6 h-6 rounded-full bg-stone-200 hover:bg-stone-300 text-stone-700 text-xs font-bold flex items-center justify-center">×</button>
           </div>
           <button type="button" id="btnReloadHistory" class="text-xs bg-white hover:bg-stone-100 border border-stone-300 px-2.5 py-1.5 rounded-lg font-semibold shrink-0">🔄 更新</button>
@@ -469,7 +473,7 @@
         "スペイン":["リオハ","リベラ・デル・ドゥエロ","プリオラート","リアス・バイシャス","ルエダ","ペネデス","ヘレス","ラ・マンチャ","ナヴァーラ","フミーリャ","トロ","ビエルソ","バスク"],
         "ドイツ":["モーゼル","ラインガウ","ファルツ","ラインヘッセン","バーデン","フランケン","アール","ナーエ","ヴュルテンベルク"],
         "オーストリア":["ヴァッハウ","カンプタール","クレムスタール","ヴァインフィアテル","ブルゲンラント","シュタイアーマルク","ウィーン"],
-        "アメリカ":["ナパ・ヴァレー","ソノマ","セントラル・コースト","サンタ・バーバラ","メンドシーノ","ローダイ","オレゴン","ワシントン","ニューヨーク"],
+        "アメリカ":["カリフォルニア","オレゴン","ワシントン","ニューヨーク"],
         "チリ":["マイポ・ヴァレー","カサブランカ・ヴァレー","コルチャグア・ヴァレー","アコンカグア・ヴァレー","レイダ・ヴァレー","カチャポアル・ヴァレー","マウレ・ヴァレー","リマリ・ヴァレー","セントラル・ヴァレー"],
         "アルゼンチン":["メンドーサ","ウコ・ヴァレー","サルタ","サン・ファン","パタゴニア"],
         "オーストラリア":["バロッサ・ヴァレー","エデン・ヴァレー","マクラーレン・ヴェール","クナワラ","クレア・ヴァレー","アデレード・ヒルズ","マーガレット・リヴァー","ヤラ・ヴァレー","ハンター・ヴァレー","モーニントン・ペニンシュラ","タスマニア","ラザグレン"],
@@ -486,6 +490,94 @@
         "ブルガリア":["トラキア・ヴァレー","ストルマ・ヴァレー","ダニューブ平原"],"レバノン":["ベッカー・ヴァレー","バトゥルーン"],
         "イスラエル":["ガリラヤ","ゴラン高原","ジュデアン・ヒルズ"],"ブラジル":["セラ・ガウーシャ","カンパーニャ・ガウーシャ"],
         "メキシコ":["ヴァジェ・デ・グアダルーペ"],"モルドバ":["コドゥル","シュテファン・ヴォダ","ヴァルル・ルイ・トライアン"],"インド":["ナシク","ナンディ・ヒルズ"]
+      },
+      subRegionsByRegion: {
+        "ボルドー":["メドック","オー・メドック","サン・テステフ","ポイヤック","サン・ジュリアン","マルゴー","ペサック・レオニャン","グラーヴ","ソーテルヌ","サン・テミリオン","ポムロール","アントル・ドゥ・メール"],
+        "ブルゴーニュ":["シャブリ","コート・ド・ニュイ","ジュヴレ・シャンベルタン","シャンボール・ミュジニー","ヴォーヌ・ロマネ","ニュイ・サン・ジョルジュ","コート・ド・ボーヌ","コルトン","ムルソー","ピュリニー・モンラッシェ","シャサーニュ・モンラッシェ","ポマール","ヴォルネイ","コート・シャロネーズ","マコネ","プイィ・フュイッセ"],
+        "シャンパーニュ":["モンターニュ・ド・ランス","ヴァレ・ド・ラ・マルヌ","コート・デ・ブラン","コート・ド・セザンヌ","コート・デ・バール"],
+        "ロワール":["ミュスカデ・セーヴル・エ・メーヌ","アンジュー","ソミュール","サヴニエール","コトー・デュ・レイヨン","ヴーヴレ","シノン","ブルグイユ","サンセール","プイィ・フュメ"],
+        "ローヌ北部":["コート・ロティ","コンドリュー","サン・ジョセフ","エルミタージュ","クローズ・エルミタージュ","コルナス"],
+        "ローヌ南部":["シャトーヌフ・デュ・パプ","ジゴンダス","ヴァケラス","タヴェル","コート・デュ・ローヌ","コート・デュ・ローヌ・ヴィラージュ","ラストー","ボーム・ド・ヴニーズ"],
+        "アルザス":["アルザス・グラン・クリュ","ヴァンダンジュ・タルディヴ","セレクション・ド・グラン・ノーブル","クレマン・ダルザス"],
+        "プロヴァンス":["コート・ド・プロヴァンス","バンドール","カシ","コトー・デクス・アン・プロヴァンス"],
+        "ラングドック・ルーション":["ラングドック","コルビエール","ミネルヴォワ","フィトゥ","フォジェール","ピック・サン・ルー","ピクプール・ド・ピネ","リムー","コート・デュ・ルーション","バニュルス","モーリ"],
+        "ボージョレ":["モルゴン","ムーラン・ナ・ヴァン","フルーリー","ブルイィ","コート・ド・ブルイィ","サン・タムール","ジュリエナス","シェナス","シロブル","レニエ","ボージョレ・ヴィラージュ"],
+        "ジュラ":["アルボワ","シャトー・シャロン","レトワール","コート・デュ・ジュラ"],
+        "サヴォワ":["ヴァン・ド・サヴォワ","ルーセット・ド・サヴォワ"],
+        "南西地方":["カオール","マディラン","ジュランソン","ベルジュラック","モンバジャック","ガスコーニュ"],
+        "コルシカ":["パトリモニオ","アジャクシオ","イル・ド・ボーテ"],
+        "ピエモンテ":["バローロ","バルバレスコ","バルベーラ・ダスティ","バルベーラ・ダルバ","ランゲ","ロエロ","ガヴィ","ドルチェット・ダルバ","ガッティナーラ","アスティ"],
+        "トスカーナ":["キャンティ","キャンティ・クラシコ","ブルネッロ・ディ・モンタルチーノ","ヴィーノ・ノービレ・ディ・モンテプルチアーノ","ボルゲリ","マレンマ","ヴェルナッチャ・ディ・サン・ジミニャーノ","モレッリーノ・ディ・スカンサーノ","トスカーナIGT"],
+        "ヴェネト":["ヴァルポリチェッラ","アマローネ・デッラ・ヴァルポリチェッラ","ソアーヴェ","ソアーヴェ・クラシコ","バルドリーノ","プロセッコ","コネリアーノ・ヴァルドッビアーデネ"],
+        "フリウリ＝ヴェネツィア・ジュリア":["コッリオ","コッリ・オリエンターリ・デル・フリウリ","フリウリ・グラーヴェ","カルソ"],
+        "トレンティーノ＝アルト・アディジェ":["アルト・アディジェ","トレンティーノ","トレントDOC"],
+        "ロンバルディア":["フランチャコルタ","ヴァルテッリーナ","オルトレポ・パヴェーゼ","ルガーナ"],
+        "エミリア＝ロマーニャ":["ランブルスコ","ロマーニャ・サンジョヴェーゼ","アルバーナ"],
+        "シチリア":["エトナ","チェラスオーロ・ディ・ヴィットーリア","マルサラ","シチリアDOC","パントレリア"],
+        "プーリア":["プリミティーヴォ・ディ・マンドゥーリア","サリチェ・サレンティーノ","カステル・デル・モンテ"],
+        "カンパーニア":["タウラージ","フィアーノ・ディ・アヴェッリーノ","グレーコ・ディ・トゥーフォ","ファランギーナ"],
+        "サルデーニャ":["カンノナウ・ディ・サルデーニャ","ヴェルメンティーノ・ディ・ガッルーラ"],
+        "マルケ":["ヴェルディッキオ・デイ・カステッリ・ディ・イエージ","ロッソ・コーネロ","ロッソ・ピチェーノ"],
+        "ウンブリア":["オルヴィエート","モンテファルコ・サグランティーノ","トルジャーノ"],
+        "アブルッツォ":["モンテプルチアーノ・ダブルッツォ","トレッビアーノ・ダブルッツォ","チェラスオーロ・ダブルッツォ"],
+        "ラツィオ":["フラスカーティ","チェザネーゼ"],
+        "リオハ":["リオハ・アルタ","リオハ・アラベサ","リオハ・オリエンタル"],
+        "リベラ・デル・ドゥエロ":["クリアンサ","レセルバ","グラン・レセルバ"],
+        "プリオラート":["グラタヨップス","ポロレラ","エスカラデイ"],
+        "リアス・バイシャス":["ヴァル・ド・サルネス","コンダード・ド・テア","オ・ロサル"],
+        "ペネデス":["カヴァ","コルピナット"],
+        "ヘレス":["フィノ","マンサニージャ","アモンティリャード","オロロソ","パロ・コルタド","ペドロ・ヒメネス"],
+        "ラ・マンチャ":["バルデペーニャス","マンチュエラ"],
+        "バスク":["ゲタリアコ・チャコリナ","ビスカイコ・チャコリナ","アラバコ・チャコリナ"],
+        "モーゼル":["ミッテルモーゼル","ベルンカステル","ピースポート","ヴェーレン","ユルツィヒ","ザール","ルーヴァー"],
+        "ラインガウ":["リューデスハイム","ヨハニスベルク","エアバッハ","ホッホハイム"],
+        "ファルツ":["ダイデスハイム","フォルスト","ルッパーツベルク","ヴァッヘンハイム"],
+        "ラインヘッセン":["ニールシュタイン","オッペンハイム","ヴェストホーフェン"],
+        "バーデン":["カイザーシュトゥール","オルテナウ","マルクグレーフラーラント"],
+        "フランケン":["ヴュルツブルク","イプホーフェン"],
+        "ナーエ":["シュロス・ベッケルハイム","ニーダーハウゼン"],
+        "ヴァッハウ":["シュタインフェーダー","フェーダーシュピール","スマラクト"],
+        "ブルゲンラント":["ノイジードラーゼー","ライタベルク","ミッテルブルゲンラント","アイゼンベルク","ルスト"],
+        "シュタイアーマルク":["ズュートシュタイアーマルク","ヴルカンラント・シュタイアーマルク"],
+        "カリフォルニア":["ナパ・ヴァレー","オークヴィル","ラザフォード","スタッグス・リープ","ハウエル・マウンテン","カーネロス","ソノマ","ソノマ・コースト","ロシアン・リヴァー・ヴァレー","ドライ・クリーク・ヴァレー","アレキサンダー・ヴァレー","メンドシーノ","アンダーソン・ヴァレー","セントラル・コースト","パソ・ロブレス","サンタ・バーバラ","サンタ・リタ・ヒルズ","サンタ・マリア・ヴァレー","サンタ・クルーズ・マウンテンズ","ローダイ"],
+        "オレゴン":["ウィラメット・ヴァレー","ダンディー・ヒルズ","リボン・リッジ","エオラ・アミティ・ヒルズ","ローグ・ヴァレー"],
+        "ワシントン":["コロンビア・ヴァレー","ヤキマ・ヴァレー","ワラワラ・ヴァレー","レッド・マウンテン","ホース・ヘヴン・ヒルズ"],
+        "ニューヨーク":["フィンガー・レイクス","ロング・アイランド","ハドソン・リヴァー"],
+        "マイポ・ヴァレー":["アルト・マイポ","プエンテ・アルト","ピルケ"],
+        "コルチャグア・ヴァレー":["アパルタ","マルティグエ"],
+        "カチャポアル・ヴァレー":["ペウモ"],
+        "セントラル・ヴァレー":["クリコ・ヴァレー","マウレ・ヴァレー","ラペル・ヴァレー"],
+        "メンドーサ":["ルハン・デ・クージョ","マイプ","ウコ・ヴァレー","トゥプンガト","グアルタジャリー","パラヘ・アルタミラ"],
+        "ウコ・ヴァレー":["トゥプンガト","グアルタジャリー","トゥヌヤン","サン・カルロス","パラヘ・アルタミラ"],
+        "サルタ":["カファジャテ"],
+        "パタゴニア":["リオ・ネグロ","ネウケン"],
+        "バロッサ・ヴァレー":["バロッサ","エデン・ヴァレー"],
+        "クナワラ":["ライムストーン・コースト"],
+        "マーガレット・リヴァー":["ウィルヤブラップ"],
+        "ヤラ・ヴァレー":["アッパー・ヤラ","ヴァレー・フロア"],
+        "ハンター・ヴァレー":["ローワー・ハンター","アッパー・ハンター"],
+        "タスマニア":["テイマー・ヴァレー","コール・リヴァー・ヴァレー"],
+        "マールボロ":["ワイラウ・ヴァレー","アワテレ・ヴァレー","サザン・ヴァレーズ"],
+        "セントラル・オタゴ":["ギブストン","バノックバーン","ベンディゴ","クロムウェル"],
+        "ホークス・ベイ":["ギムレット・グラヴェルズ","ブリッジ・パ"],
+        "カンタベリー / ワイパラ":["ノース・カンタベリー","ワイパラ・ヴァレー"],
+        "ステレンボッシュ":["シモンズバーグ","ヘルダーバーグ","デヴォン・ヴァレー"],
+        "スワートランド":["パールデバーグ","リーベック"],
+        "ウォーカー・ベイ":["ヘメル・アン・アード"],
+        "ドウロ":["バイショ・コルゴ","シマ・コルゴ","ドウロ・スペリオール","ポート"],
+        "ヴィーニョ・ヴェルデ":["モンサン・エ・メルガッソ"],
+        "マデイラ":["セルシアル","ヴェルデーリョ","ボアル","マルムジー"],
+        "山梨":["勝沼","甲府","北杜","穂坂","牧丘"],
+        "長野":["塩尻","桔梗ヶ原","千曲川ワインバレー","高山村","小諸","東御","安曇野"],
+        "北海道":["余市","空知","岩見沢","三笠","十勝","富良野","函館"],
+        "山形":["上山","南陽","高畠","朝日町"],
+        "カヘティ":["ツィナンダリ","ムクザニ","キンズマラウリ"],
+        "サセックス":["ウェスト・サセックス","イースト・サセックス"],
+        "サントリーニ":["ヴィンサント"],
+        "トカイ":["トカイ・アスー","サモロドニ","ドライ・フルミント"],
+        "ヴァレー":["シオン","シエール"],
+        "ヴォー":["ラヴォー","ラ・コート","シャブレ"],
+        "ナイアガラ・ペニンシュラ":["ビームスヴィル・ベンチ","トゥエンティ・マイル・ベンチ","ナイアガラ・オン・ザ・レイク"]
       },
       appearance: [
         { key: "intensity", label: "Intensity（濃淡）", multi: false, options: ["pale（淡い）","medium（中程度）","deep（濃い）"] },
@@ -528,7 +620,7 @@
         { key: "sweetness", label: "Sweetness（甘味）", multi: false, options: ["dry（辛口）","off-dry（オフドライ）","medium-dry（やや辛口）","medium-sweet（やや甘口）","sweet（甘口）","luscious（極甘口）"] },
         { key: "acidity", label: "Acidity（酸味）", multi: false, options: ["low（低い）","medium(-)（やや低い）","medium（中程度）","medium(+)（やや高い）","high（高い）"] },
         { key: "tanninLevel", label: "Tannin - level（タンニン量）", multi: false, options: ["low（低い）","medium(-)（やや低い）","medium（中程度）","medium(+)（やや高い）","high（高い）"] },
-        { key: "tanninNature", label: "Tannin - nature（タンニン質・複数可）", multi: true, options: ["ripe（熟した）","soft（柔らかい）","smooth（滑らか）","velvety（ベルベット状）","silky（シルキー）","fine-grained（きめ細かい）","chalky（チョーキー）","grippy（グリップ感）","firm（引き締まった）","unripe（未熟な）","green（青い）","coarse（粗い）","stalky（茎っぽい）"] },
+        { key: "tanninNature", label: "Tannin - nature（タンニン質）", multi: true, options: ["ripe（熟した）","soft（柔らかい）","smooth（滑らか）","velvety（ベルベット状）","silky（シルキー）","fine-grained（きめ細かい）","chalky（チョーキー）","grippy（グリップ感）","firm（引き締まった）","unripe（未熟な）","green（青い）","coarse（粗い）","stalky（茎っぽい）"] },
         { key: "alcohol", label: "Alcohol（アルコール）", multi: false, options: ["low（低い）","medium（中程度）","high（高い）"] },
         { key: "body", label: "Body（ボディ）", multi: false, options: ["light（ライト）","medium(-)（やや軽い）","medium（ミディアム）","medium(+)（やや重い）","full（フル）"] },
         { key: "flavourIntensity", label: "Flavour intensity（風味の強さ）", multi: false, options: ["light（弱い）","medium(-)（やや弱い）","medium（中程度）","medium(+)（やや強い）","pronounced（強い）"] },
@@ -579,6 +671,32 @@
       const s = String(raw || "").trim(); if (!s) return ""; const key = normKeyText(s);
       for (const r of (MASTER.regionsByCountry[country] || [])) { if (normKeyText(r) === key) return r; }
       return s;
+    }
+    function normalizeSubRegionToMaster(raw, region) {
+      const s = String(raw || "").trim(); if (!s) return ""; const key = normKeyText(s);
+      for (const sr of (MASTER.subRegionsByRegion[region] || [])) { if (normKeyText(sr) === key) return sr; }
+      return s;
+    }
+    function normalizeAiRegionHierarchy(country, rawRegion, rawSubRegion) {
+      let region = normalizeRegionToMaster(rawRegion, country), subRegion = String(rawSubRegion || "").trim();
+      const countryRegions = MASTER.regionsByCountry[country] || [];
+      if (region && !countryRegions.includes(region)) {
+        const regKey = normKeyText(region);
+        for (const cr of countryRegions) {
+          const subs = MASTER.subRegionsByRegion[cr] || [];
+          const hit = subs.find(sr => normKeyText(sr) === regKey);
+          if (hit) {
+            if (!subRegion) subRegion = hit;
+            region = cr;
+            break;
+          }
+        }
+      }
+      if (region && subRegion) {
+        subRegion = normalizeSubRegionToMaster(subRegion, region);
+        if (normKeyText(subRegion) === normKeyText(region)) subRegion = "";
+      }
+      return { region, subRegion };
     }
     function migrateReadinessValue(rawVal) {
       const s = String(rawVal || "").trim(); if (!s) return "";
@@ -732,8 +850,8 @@
         appearance: { intensity: "", other: [] }, colors: [], aroma: aromaObj, aromaNotes: "",
         palate: { sweetness: "", acidity: "", tanninLevel: "", tanninNature: [], alcohol: "", body: "", flavourIntensity: "", sameAsNose: false, flavourNotes: "", otherObservations: [], finish: "" },
         conclusions: { quality: "", readiness: "", reason: "" },
-        guess: { variety: "", country: "", region: "", abv: "", vintage: "", price: "", memo: "" },
-        info: { wineName: "", variety: "", country: "", region: "", abv: "", vintage: "", importer: "", price: "", technicalData: "", technicalSourceUrl: "", technicalSourceTitle: "", technicalSource: "", technicalUnverified: false, comment: "" },
+        guess: { variety: "", country: "", region: "", subRegion: "", abv: "", vintage: "", price: "", memo: "" },
+        info: { wineName: "", variety: "", country: "", region: "", subRegion: "", abv: "", vintage: "", importer: "", price: "", technicalData: "", technicalSourceUrl: "", technicalSourceTitle: "", technicalSource: "", technicalUnverified: false, comment: "" },
         photos: { front: [], back: [] }, existingSavedPhotos: [], trashedPhotoFileIds: [], pendingSaveId: "", notionPageId: "", driveJsonFileId: "", saved: false, notionUrl: ""
       };
     }
@@ -746,10 +864,11 @@
       ((photoObj && photoObj.back) || []).forEach((p, idx) => { if (p && p.base64) list.push({ label: `back_${idx + 1}`, side: "back", base64: p.base64, previewUrl: p.previewUrl }); });
       return list;
     }
+    const hasPendingPhotoTrash = (w) => !!(w && Array.isArray(w.trashedPhotoFileIds) && w.trashedPhotoFileIds.length > 0);
     function isEntryEmpty(w) {
       if (!w) return true;
-      const hasInfo = !isPlaceholderWineName(w.info.wineName) || w.info.variety || w.info.country || w.info.region || w.info.vintage || w.info.abv || w.info.importer || w.info.price || w.info.technicalData || w.info.comment;
-      const hasGuess = w.guess.variety || w.guess.country || w.guess.region || w.guess.vintage || w.guess.abv || w.guess.price || w.guess.memo;
+      const hasInfo = !isPlaceholderWineName(w.info.wineName) || w.info.variety || w.info.country || w.info.region || w.info.subRegion || w.info.vintage || w.info.abv || w.info.importer || w.info.price || w.info.technicalData || w.info.comment;
+      const hasGuess = w.guess.variety || w.guess.country || w.guess.region || w.guess.subRegion || w.guess.vintage || w.guess.abv || w.guess.price || w.guess.memo;
       const hasApp = w.appearance.intensity || (w.appearance.other && w.appearance.other.length > 0) || (w.colors && w.colors.length > 0);
       const hasAroma = Object.values(w.aroma || {}).some(v => Array.isArray(v) ? v.length > 0 : !!v) || !!w.aromaNotes;
       const hasPalate = w.palate.sweetness || w.palate.acidity || w.palate.tanninLevel || (w.palate.tanninNature && w.palate.tanninNature.length > 0) || w.palate.alcohol || w.palate.body || w.palate.flavourIntensity || w.palate.flavourNotes || (w.palate.otherObservations && w.palate.otherObservations.length > 0) || w.palate.finish;
@@ -759,11 +878,11 @@
     }
     function getUnsavedSummary() {
       let unsavedWines = 0, unsavedPhotos = getPhotoArray(flight.groupPhotos).length + flight.glassPhotos.filter(g => !g.saved).length;
-      flight.wines.forEach(w => { const ownNew = getPhotoArray(w.photos).length; unsavedPhotos += ownNew; if ((!w.saved && !isEntryEmpty(w)) || ownNew > 0 || (w.trashedPhotoFileIds && w.trashedPhotoFileIds.length > 0)) unsavedWines++; });
+      flight.wines.forEach(w => { const ownNew = getPhotoArray(w.photos).length; unsavedPhotos += ownNew; if ((!w.saved && !isEntryEmpty(w)) || ownNew > 0 || hasPendingPhotoTrash(w)) unsavedWines++; });
       return { unsavedWines, unsavedPhotos, hasUnsaved: unsavedWines > 0 || unsavedPhotos > 0 || !!(flight.trashedGroupPhotoFileIds && flight.trashedGroupPhotoFileIds.length > 0) };
     }
     const hasUnsavedLocalData = () => getUnsavedSummary().hasUnsaved;
-    const isWineModifiedFromSaved = (w) => !!w && (!w.saved || getPhotoArray(w.photos).length > 0 || (w.trashedPhotoFileIds && w.trashedPhotoFileIds.length > 0));
+    const isWineModifiedFromSaved = (w) => !!w && (!w.saved || getPhotoArray(w.photos).length > 0 || hasPendingPhotoTrash(w));
     function clearLegacyStorageKeys() { LEGACY_STORAGE_KEYS.forEach(k => { try { localStorage.removeItem(k); } catch {} }); }
     function clearSessionResultBoxes() {
       ["statusMsg","groupAnalyzeStatus","aiAnalyzeStatus","guessAnalyzeStatus","shareResultBox","glassStatusMsg"].forEach(id => {
@@ -937,9 +1056,33 @@
       else if (allKnown.has(curStr)) { selectEl.value = curStr; customEl.classList.add("hidden"); customEl.value = ""; }
       else { selectEl.value = OTHER_VAL; customEl.classList.remove("hidden"); customEl.value = curStr; }
     }
+    function renderSubRegionUi(sectionKey) {
+      const w = currentWine(), target = w[sectionKey];
+      const inp = document.getElementById(`${sectionKey}SubRegionInput`), chipsWrap = document.getElementById(`${sectionKey}SubRegionChips`);
+      if (inp) inp.value = target.subRegion || "";
+      if (!chipsWrap) return;
+      chipsWrap.innerHTML = "";
+      const candidates = MASTER.subRegionsByRegion[target.region] || [];
+      if (candidates.length === 0) return;
+      const curVal = String(target.subRegion || "").trim();
+      candidates.forEach(cand => {
+        const isSel = curVal === cand;
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = `chip ${isSel ? "selected" : ""}`;
+        btn.textContent = cand;
+        btn.onclick = () => {
+          markWineDirty(w);
+          target.subRegion = isSel ? "" : cand;
+          saveDraft(); renderSubRegionUi(sectionKey); renderBottleBar();
+        };
+        chipsWrap.appendChild(btn);
+      });
+    }
     function renderRegionDropdownOnly(sectionKey, preserveOther = false) {
       const w = currentWine(), target = w[sectionKey], regSel = document.getElementById(`${sectionKey}RegionSelect`), regCustom = document.getElementById(`${sectionKey}RegionCustom`);
-      populateSelect(regSel, regCustom, MASTER.regionsByCountry[target.country] || [], target.region, target.country ? `-- ${target.country}の地域を選択 --` : "-- 先に国名を選択（または自由入力）--", preserveOther && regSel.value === OTHER_VAL && !target.region);
+      populateSelect(regSel, regCustom, MASTER.regionsByCountry[target.country] || [], target.region, target.country ? `-- ${target.country}の地域（広域）を選択 --` : "-- 先に国名を選択（または自由入力）--", preserveOther && regSel.value === OTHER_VAL && !target.region);
+      renderSubRegionUi(sectionKey);
     }
     function renderCountryAndRegionDropdowns(sectionKey, preserveOther = false) {
       const w = currentWine(), target = w[sectionKey], cSel = document.getElementById(`${sectionKey}CountrySelect`), cCustom = document.getElementById(`${sectionKey}CountryCustom`);
@@ -959,24 +1102,48 @@
       if (sectionKey === "guess") renderGuessAbvDropdown(false);
     }
     function bindDropdownEvents(sectionKey) {
+      const clearSubRegionIfNotInNewRegion = (w) => {
+        const newCands = MASTER.subRegionsByRegion[w[sectionKey].region] || [];
+        if (w[sectionKey].subRegion && !newCands.includes(w[sectionKey].subRegion)) w[sectionKey].subRegion = "";
+      };
       ["Variety","Country","Region","Vintage"].forEach(field => {
         const prop = field.toLowerCase(), selectEl = document.getElementById(`${sectionKey}${field}Select`), customEl = document.getElementById(`${sectionKey}${field}Custom`);
         selectEl.addEventListener("change", () => {
           const w = currentWine(); markWineDirty(w);
           if (selectEl.value === OTHER_VAL) {
             customEl.classList.remove("hidden"); customEl.value = ""; w[sectionKey][prop] = "";
-            if (prop === "country") { w[sectionKey].region = ""; renderRegionDropdownOnly(sectionKey, false); }
+            if (prop === "country") { w[sectionKey].region = ""; w[sectionKey].subRegion = ""; renderRegionDropdownOnly(sectionKey, false); }
+            else if (prop === "region") { w[sectionKey].subRegion = ""; renderSubRegionUi(sectionKey); }
             else if (prop === "variety") renderCountryAndRegionDropdowns(sectionKey, true);
             customEl.focus();
           } else {
             customEl.classList.add("hidden"); customEl.value = ""; w[sectionKey][prop] = selectEl.value;
             if (prop === "variety") renderCountryAndRegionDropdowns(sectionKey, true);
-            else if (prop === "country") { const nr = MASTER.regionsByCountry[w[sectionKey].country] || []; if (w[sectionKey].region && !nr.includes(w[sectionKey].region)) w[sectionKey].region = ""; renderRegionDropdownOnly(sectionKey, false); }
+            else if (prop === "country") {
+              const nr = MASTER.regionsByCountry[w[sectionKey].country] || [];
+              if (w[sectionKey].region && !nr.includes(w[sectionKey].region)) { w[sectionKey].region = ""; w[sectionKey].subRegion = ""; }
+              else clearSubRegionIfNotInNewRegion(w);
+              renderRegionDropdownOnly(sectionKey, false);
+            } else if (prop === "region") {
+              clearSubRegionIfNotInNewRegion(w);
+              renderSubRegionUi(sectionKey);
+            }
           }
           saveDraft(); renderBottleBar();
         });
-        customEl.addEventListener("input", () => { const w = currentWine(); markWineDirty(w); w[sectionKey][prop] = customEl.value; saveDraft(); renderBottleBar(); });
+        customEl.addEventListener("input", () => {
+          const w = currentWine(); markWineDirty(w); w[sectionKey][prop] = customEl.value;
+          if (prop === "region") renderSubRegionUi(sectionKey);
+          saveDraft(); renderBottleBar();
+        });
       });
+      const subInp = document.getElementById(`${sectionKey}SubRegionInput`);
+      if (subInp) {
+        subInp.addEventListener("input", () => {
+          const w = currentWine(); markWineDirty(w); w[sectionKey].subRegion = subInp.value;
+          saveDraft(); renderSubRegionUi(sectionKey); renderBottleBar();
+        });
+      }
       if (sectionKey === "guess") {
         const abvSel = document.getElementById("guessAbvSelect"), abvCustom = document.getElementById("guessAbvCustom");
         abvSel.addEventListener("change", () => {
@@ -992,7 +1159,7 @@
     const infoAbvInputEl = document.getElementById("infoAbvInput");
     infoAbvInputEl.addEventListener("change", () => { const w = currentWine(), norm = normalizeExactAbv(infoAbvInputEl.value); infoAbvInputEl.value = norm; w.info.abv = norm; markWineDirty(w); saveDraft(); renderBottleBar(); });
 
-    let conclusionsOpenState = false;
+    let colorOpenState = true, conclusionsOpenState = false;
     function renderAll() {
       renderCommonBar(); renderBottleBar(); renderWineType(); renderAppearance(); renderColors();
       renderAroma(); renderPalate(); renderConclusions(); renderLinkedDropdowns("guess"); renderLinkedDropdowns("info");
@@ -1036,9 +1203,9 @@
       document.getElementById("techUnverifiedBadge").classList.toggle("hidden", !showAiBadge);
       document.getElementById("guessTypeHint").textContent = `タイプ: ${w.wineType}`;
       document.getElementById("infoTypeHint").textContent = `タイプ: ${w.wineType}`;
-      const unsavedCount = flight.wines.filter(x => !x.saved).length;
+      const batchTargetCount = flight.wines.filter(x => !x.saved || hasPendingPhotoTrash(x) || getPhotoArray(x.photos).length > 0).length;
       document.getElementById("btnSubmitOne").textContent = isEdit ? `✏️ ボトル #${curNo} を上書き更新` : `☁️ ボトル #${curNo} だけ保存`;
-      document.getElementById("btnSubmitAll").textContent = `☁️ 全ボトルを一括保存（対象: ${unsavedCount} / ${flight.wines.length} 本）`;
+      document.getElementById("btnSubmitAll").textContent = `☁️ 全ボトルを一括保存（対象: ${batchTargetCount} / ${flight.wines.length} 本）`;
     }
     function renderWineType() {
       const w = currentWine(), wrap = document.getElementById("wineTypeChips"); wrap.innerHTML = "";
@@ -1066,7 +1233,18 @@
     }
     function renderColors() {
       const w = currentWine(), wrap = document.getElementById("colorContainer"), allowedLabels = getAllowedColorLabels(w.wineType);
-      wrap.innerHTML = `<h3 class="font-bold text-sm text-[#722f37]">Colour（色調）</h3>`;
+      const exDet = wrap.querySelector("details"); if (exDet) colorOpenState = exDet.open;
+      wrap.innerHTML = "";
+      const cnt = (w.colors || []).length;
+      const details = document.createElement("details");
+      details.className = "group bg-white rounded-xl shadow-sm border border-stone-200 overflow-hidden";
+      details.open = colorOpenState;
+      details.addEventListener("toggle", () => { colorOpenState = details.open; });
+      const summary = document.createElement("summary");
+      summary.className = "px-4 py-3 font-bold text-sm text-[#722f37] cursor-pointer flex justify-between items-center bg-stone-50/80";
+      summary.innerHTML = `<span>Colour（色調）</span><span class="flex items-center gap-1.5 shrink-0">${cnt > 0 ? `<span class="text-xs bg-[#722f37] text-white px-2.5 py-0.5 rounded-full">${cnt}</span>` : ""}<span class="text-xs text-stone-400 group-open:hidden">開く</span><span class="text-xs text-stone-400 hidden group-open:inline">閉じる</span></span>`;
+      const body = document.createElement("div");
+      body.className = "p-4 space-y-4";
       MASTER.colors.forEach(group => {
         const isMain = allowedLabels.includes(group.label), sec = document.createElement("div");
         sec.className = `space-y-2 ${isMain ? "" : "opacity-55"}`; sec.innerHTML = `<div class="text-xs font-bold text-stone-500">${group.label}${isMain ? "" : "（選択不可）"}</div>`;
@@ -1077,8 +1255,9 @@
           if (isMain) btn.onclick = () => { markWineDirty(w); w.colors = isSel ? w.colors.filter(x => x !== val) : [...w.colors, val]; saveDraft(); renderColors(); renderBottleBar(); };
           list.appendChild(btn);
         });
-        sec.appendChild(list); wrap.appendChild(sec);
+        sec.appendChild(list); body.appendChild(sec);
       });
+      details.appendChild(summary); details.appendChild(body); wrap.appendChild(details);
     }
     function renderAroma() {
       const w = currentWine(), wrap = document.getElementById("aromaContainer"), openStates = {};
@@ -1355,7 +1534,7 @@
               try {
                 const res = await postToGasWithRetry(gasUrl, { action: "trash_drive_files", fileIds: [p.fileId] }, 0);
                 if (res.status !== "ok" || (res.trashedCount || 0) < 1) throw new Error(res.message || "Googleドライブ上の削除に失敗しました");
-                rm("グラス写真をゴミ箱へ移動しました");
+                rm(res.alreadyGoneCount > 0 ? "すでにDrive上から削除されていたため画面から外しました" : "グラス写真をゴミ箱へ移動しました");
               } catch (err) {
                 showToast(`削除失敗: ${err.message}`);
               } finally { leaveBusy(); }
@@ -1492,7 +1671,11 @@
       if (ai.wineName && (!overwriteEmptyOnly || isPlaceholderWineName(w.info.wineName))) w.info.wineName = String(ai.wineName).trim();
       if (ai.vintage && (!overwriteEmptyOnly || !w.info.vintage)) w.info.vintage = String(ai.vintage).trim();
       if (ai.country && (!overwriteEmptyOnly || !w.info.country)) w.info.country = normalizeCountryName(ai.country);
-      if (ai.region && (!overwriteEmptyOnly || !w.info.region)) w.info.region = normalizeRegionToMaster(ai.region, w.info.country);
+      if (ai.region || ai.subRegion) {
+        const hier = normalizeAiRegionHierarchy(w.info.country, ai.region, ai.subRegion);
+        if (hier.region && (!overwriteEmptyOnly || !w.info.region)) w.info.region = hier.region;
+        if (hier.subRegion && (!overwriteEmptyOnly || !w.info.subRegion)) w.info.subRegion = normalizeSubRegionToMaster(hier.subRegion, w.info.region || hier.region);
+      }
       if (ai.variety && (!overwriteEmptyOnly || !w.info.variety)) w.info.variety = normalizeVarietyToMaster(ai.variety, w.wineType);
       if (ai.abv && (!overwriteEmptyOnly || !w.info.abv)) { const a = normalizeExactAbv(ai.abv); if (a) w.info.abv = a; }
       if (ai.importer && (!overwriteEmptyOnly || !w.info.importer)) w.info.importer = String(ai.importer).trim();
@@ -1509,8 +1692,9 @@
         "添付された写真から各ワインのブラインド予想情報を順番どおり最大20本まで抽出し、JSONで出力してください。",
         `国名は可能な限り次から選択してください: ${OFFICIAL_COUNTRY_LIST}`,
         `品種は可能な限り次の一覧の表記そのままで返すこと（一覧に無ければ一般的な日本語表記）: ${OFFICIAL_VARIETY_LIST}`,
+        "産地は2階層で出力すること：region は広域地域（例: ボルドー / ブルゴーニュ / カリフォルニア / ピエモンテ / リオハ）、subRegion は詳細産地・アペラシオン（例: ポイヤック / シャブリ / ナパ・ヴァレー / バローロ、未記載なら null）。アメリカは region に カリフォルニア / オレゴン / ワシントン / ニューヨーク を使うこと。",
         "ノンヴィンテージは vintage を \"NV\"、不明な項目は null にしてください。",
-        '{"guesses":[{"number":1,"wineType":"赤|白|ロゼ|オレンジ|スパークリング|酒精強化","variety":"品種","country":"国名","region":"地域","vintage":"2021またはNV","abv":13.5,"price":4000,"memo":"根拠メモ"}]}'
+        '{"guesses":[{"number":1,"wineType":"赤|白|ロゼ|オレンジ|スパークリング|酒精強化","variety":"品種","country":"国名","region":"広域地域","subRegion":"詳細産地・アペラシオン","vintage":"2021またはNV","abv":13.5,"price":4000,"memo":"根拠メモ"}]}'
       ].join("\n");
       const parts = [{ text: prompt }]; photos.forEach((p, idx) => { parts.push({ text: `【メモ写真 #${idx + 1}】` }); parts.push({ inline_data: { mime_type: "image/jpeg", data: p.base64 } }); });
       const parsed = await callGeminiDirectStream(cfg.apiKey, cfg.model, parts, { jsonMode: true, thinkingLevel: cfg.thinkingLevel }, onProgress);
@@ -1530,12 +1714,16 @@
           if (g.wineType && MASTER.wineTypes.includes(g.wineType) && !w.wineTypeTouched) setWineTypeWithCleanup(w, g.wineType, false);
           if (g.country) w.guess.country = normalizeCountryName(g.country);
           if (g.variety) w.guess.variety = normalizeVarietyToMaster(g.variety, w.wineType);
-          if (g.region) w.guess.region = normalizeRegionToMaster(g.region, w.guess.country);
+          if (g.region || g.subRegion) {
+            const hier = normalizeAiRegionHierarchy(w.guess.country, g.region, g.subRegion);
+            if (hier.region) w.guess.region = hier.region;
+            if (hier.subRegion) w.guess.subRegion = normalizeSubRegionToMaster(hier.subRegion, w.guess.region || hier.region);
+          }
           if (g.vintage) w.guess.vintage = String(g.vintage).trim();
           if (g.abv) { const a = normalizeExactAbv(g.abv); if (a) w.guess.abv = a; }
           if (g.price !== null && g.price !== undefined) { const pNum = String(g.price).replace(/[^0-9]/g, ""); if (pNum) w.guess.price = pNum; }
           if (g.memo) w.guess.memo = String(g.memo);
-          summary.push(`<div><b>#${getEffectiveBottleNo(w, i)} (${w.wineType})</b>: ${escapeHtml([w.guess.variety, w.guess.country, w.guess.region, w.guess.vintage, w.guess.abv ? `${w.guess.abv}%` : ""].filter(Boolean).join(" / ") || "-")}</div>`);
+          summary.push(`<div><b>#${getEffectiveBottleNo(w, i)} (${w.wineType})</b>: ${escapeHtml([w.guess.variety, w.guess.country, w.guess.region, w.guess.subRegion, w.guess.vintage, w.guess.abv ? `${w.guess.abv}%` : ""].filter(Boolean).join(" / ") || "-")}</div>`);
         }
         saveDraft(); renderAll(); st.innerHTML = `<div class="font-bold text-emerald-700">✅ ${targetLen}本分のブラインド予想を取り込みました！</div>` + summary.join(""); showToast(`${targetLen}本分の予想を取り込みました`);
       } catch (err) { st.textContent = `❌ 読み取りエラー: ${err.message}`; }
@@ -1548,8 +1736,9 @@
         "あなたはWSET Diploma保持者かつワインラベル解析の専門家です。添付の表・裏ラベル（ズーム・日本語シール・値札含む）を総合解析してJSONで抽出してください。",
         `国名は可能な限り次から選択してください: ${OFFICIAL_COUNTRY_LIST}`,
         `品種は可能な限り次の一覧の表記そのままで返すこと（一覧に無ければ一般的な日本語表記・ブレンド比率は含めない）: ${OFFICIAL_VARIETY_LIST}`,
+        "産地は2階層で出力すること：region は広域地域（例: ボルドー / ブルゴーニュ / カリフォルニア / ピエモンテ / トスカーナ）、subRegion は詳細産地・アペラシオン（例: ポイヤック / ムルソー / ナパ・ヴァレー / バローロ、無ければ null）。アメリカは region に カリフォルニア / オレゴン / ワシントン / ニューヨーク を使い、ナパ・ヴァレーやソノマ等は subRegion に入れること。",
         "ノンヴィンテージは vintage を \"NV\" とすること。price は値札シール等の価格表示が写真に写っている場合のみ日本円の整数を入れ、写っていなければ推測せず必ず null にすること。不明な項目は null にしてください。",
-        '{"wineName":"生産者名＋キュヴェ名","wineType":"赤|白|ロゼ|オレンジ|スパークリング|酒精強化","vintage":"2021またはNV","country":"国名","region":"産地","variety":"品種","abv":13.5,"price":null,"importer":"輸入元"}'
+        '{"wineName":"生産者名＋キュヴェ名","wineType":"赤|白|ロゼ|オレンジ|スパークリング|酒精強化","vintage":"2021またはNV","country":"国名","region":"広域地域","subRegion":"詳細産地・アペラシオン","variety":"品種","abv":13.5,"price":null,"importer":"輸入元"}'
       ].join("\n");
       const res = await callGeminiDirectStream(cfg.apiKey, cfg.model, buildDirectPhotoParts(prompt, photos), { jsonMode: true, thinkingLevel: cfg.thinkingLevel }, onProgress);
       return Array.isArray(res) ? res[0] : (res && Array.isArray(res.wines) ? res.wines[0] : res);
@@ -1564,8 +1753,9 @@
         "3. 各ボトルについて最も鮮明な表ラベル写真の photoIndex（1始まり）とバウンディングボックス box_2d: [ymin, xmin, ymax, xmax]（0〜1000整数）を必ず返すこと。",
         `4. 国名は可能な限り次から選択すること: ${OFFICIAL_COUNTRY_LIST}`,
         `5. 品種は可能な限り次の一覧の表記そのままで返すこと（一覧に無ければ一般的な日本語表記・比率なし）: ${OFFICIAL_VARIETY_LIST}`,
-        "6. ノンヴィンテージは vintage を \"NV\" とすること。price は値札シール等の価格表示が写真に写っている場合のみ日本円の整数を入れ、写っていなければ推測せず必ず null にすること。不明は null にすること。",
-        '{"wines":[{"position":1,"photoIndex":1,"box_2d":[100,50,920,220],"wineName":"生産者名＋キュヴェ名","wineType":"赤|白|ロゼ|オレンジ|スパークリング|酒精強化","vintage":"2021またはNV","country":"国名","region":"産地","variety":"品種","abv":13.5,"price":null,"importer":"輸入元"}]}'
+        "6. 産地は2階層で出力すること：region は広域地域（例: ボルドー / ブルゴーニュ / カリフォルニア / ピエモンテ）、subRegion は詳細産地・アペラシオン（例: ポイヤック / シャブリ / ナパ・ヴァレー / バローロ、無ければ null）。アメリカは region に カリフォルニア / オレゴン / ワシントン / ニューヨーク を使うこと。",
+        "7. ノンヴィンテージは vintage を \"NV\" とすること。price は値札シール等の価格表示が写真に写っている場合のみ日本円の整数を入れ、写っていなければ推測せず必ず null にすること。不明は null にすること。",
+        '{"wines":[{"position":1,"photoIndex":1,"box_2d":[100,50,920,220],"wineName":"生産者名＋キュヴェ名","wineType":"赤|白|ロゼ|オレンジ|スパークリング|酒精強化","vintage":"2021またはNV","country":"国名","region":"広域地域","subRegion":"詳細産地・アペラシオン","variety":"品種","abv":13.5,"price":null,"importer":"輸入元"}]}'
       ].join("\n");
       const parsed = await callGeminiDirectStream(cfg.apiKey, cfg.model, buildDirectPhotoParts(prompt, photos), { jsonMode: true, thinkingLevel: cfg.thinkingLevel }, onProgress);
       return Array.isArray(parsed) ? parsed : (parsed.wines || []);
@@ -1595,19 +1785,19 @@
 
     async function fetchTechnicalDataSingleDirect(wine, onProgress) {
       const cfg = getGeminiConfigOrPrompt(); if (!cfg) throw new Error("Gemini APIキーが未設定です");
-      const desc = [wine.info.wineName ? `ワイン名: ${wine.info.wineName}` : "", wine.info.vintage ? `ヴィンテージ: ${wine.info.vintage}` : "", wine.wineType ? `タイプ: ${wine.wineType}` : "", wine.info.country ? `国: ${wine.info.country}` : "", wine.info.region ? `地域: ${wine.info.region}` : "", wine.info.variety ? `品種: ${wine.info.variety}` : "", wine.info.importer ? `輸入元: ${wine.info.importer}` : ""].filter(Boolean).join(" / ");
+      const desc = [wine.info.wineName ? `ワイン名: ${wine.info.wineName}` : "", wine.info.vintage ? `ヴィンテージ: ${wine.info.vintage}` : "", wine.wineType ? `タイプ: ${wine.wineType}` : "", wine.info.country ? `国: ${wine.info.country}` : "", wine.info.region ? `地域(広域): ${wine.info.region}` : "", wine.info.subRegion ? `詳細産地: ${wine.info.subRegion}` : "", wine.info.variety ? `品種: ${wine.info.variety}` : "", wine.info.importer ? `輸入元: ${wine.info.importer}` : ""].filter(Boolean).join(" / ");
       const basePromptLines = [
         "以下のワイン1本について公式テクニカルシートや生産者・日本正規輸入元の資料に基づき定量テクニカルデータを調査し、JSONのみで出力してください。",
         "【最重要ルール（捏造・推測の厳禁）】",
         "・まず対象ワインが実在する銘柄かどうかを厳密に確認すること。",
-        "・対象ワインの実在が確認できない場合、類似名しか見つからない場合、または該当銘柄そのものの信頼できる資料が見つからない場合は、絶対に推測・創作・別銘柄へのすり替え・一般的な産地傾向での補完を行わず、必ず {\"found\":false,\"abv\":null,\"price\":null,\"importer\":null,\"variety\":null,\"country\":null,\"region\":null,\"vintage\":null,\"sourceTitle\":null,\"technicalData\":\"\"} を返すこと。",
+        "・対象ワインの実在が確認できない場合、類似名しか見つからない場合、または該当銘柄そのものの信頼できる資料が見つからない場合は、絶対に推測・創作・別銘柄へのすり替え・一般的な産地傾向での補完を行わず、必ず {\"found\":false,\"abv\":null,\"price\":null,\"importer\":null,\"variety\":null,\"country\":null,\"region\":null,\"subRegion\":null,\"vintage\":null,\"sourceTitle\":null,\"technicalData\":\"\"} を返すこと。",
         "【実在が確認できた場合の出力ルール】",
         "1. foundをtrueにし、technicalDataは確認できた項目だけを「・」の箇条書き（プレーンテキスト、**なし）でまとめる（候補: 品種/ブレンド比率、発酵容器と比率、樽熟成、瓶熟成期間、分析値、畑/土壌/樹齢、醸造特記事項）。確認不可・非公開の項目は行ごと省略すること。",
-        `2. 確実に確認できたabv・price（日本円の参考小売価格または希望小売価格の整数）・importer・variety・country（${OFFICIAL_COUNTRY_LIST}）・region・vintageのみ返すこと（不明なら必ずnull）。`,
+        `2. 確実に確認できたabv・price（日本円の参考小売価格または希望小売価格の整数）・importer・variety・country（${OFFICIAL_COUNTRY_LIST}）・region（広域地域）・subRegion（詳細産地・アペラシオン）・vintageのみ返すこと（不明なら必ずnull）。アメリカは region に カリフォルニア / オレゴン / ワシントン / ニューヨーク を使い、ナパ・ヴァレー等は subRegion に入れること。`,
         `3. 品種は可能な限り次の一覧の表記そのままで返すこと（一覧に無ければ一般的な日本語表記・比率なし）: ${OFFICIAL_VARIETY_LIST}`,
         "4. 実際に検索参照した最も信頼性の高い公式サイト・インポーター等のサイト名をsourceTitleに返すこと。",
         `対象ワイン: ${desc}`,
-        '{"found":true,"abv":13.5,"price":5500,"importer":"輸入元","variety":"品種","country":"国名","region":"産地","vintage":"2021またはNV","sourceTitle":"サイト名","technicalData":"・品種/ブレンド比率: ...\\n・樽熟成: ..."}'
+        '{"found":true,"abv":13.5,"price":5500,"importer":"輸入元","variety":"品種","country":"国名","region":"広域地域","subRegion":"詳細産地・アペラシオン","vintage":"2021またはNV","sourceTitle":"サイト名","technicalData":"・品種/ブレンド比率: ...\\n・樽熟成: ..."}'
       ];
 
       let respObj = null, usedSearchFallback = false, fallbackReason = "";
@@ -1646,7 +1836,7 @@
         technicalData: cleanTechnicalDataText(entry.technicalData || entry.technical_data || entry.summary || "").slice(0, 1900),
         sourceUrl: resolvedUrl, sourceTitle: resolvedUrl ? (verifiedChunk.title || String(entry.sourceTitle || "").trim()) : "",
         unverified: usedSearchFallback || !resolvedUrl, usedSearchFallback, fallbackReason,
-        meta: { abv: entry.abv, price: entry.price, importer: entry.importer, variety: entry.variety, country: entry.country, region: entry.region, vintage: entry.vintage, wineType: entry.wineType }
+        meta: { abv: entry.abv, price: entry.price, importer: entry.importer, variety: entry.variety, country: entry.country, region: entry.region, subRegion: entry.subRegion, vintage: entry.vintage, wineType: entry.wineType }
       };
     }
 
@@ -1664,7 +1854,7 @@
       }
       if (techEntry.meta) {
         const cleanVal = (v) => { if (v === null || v === undefined) return null; const s = String(v).trim(); return (!s || /^(null|不明|非公開|確認不可|なし|n\/a|-)$/i.test(s)) ? null : s; };
-        applyAiResultToWine(w, { importer: cleanVal(techEntry.meta.importer), variety: cleanVal(techEntry.meta.variety), country: cleanVal(techEntry.meta.country), region: cleanVal(techEntry.meta.region), vintage: cleanVal(techEntry.meta.vintage), abv: cleanVal(techEntry.meta.abv), price: cleanVal(techEntry.meta.price), wineType: techEntry.meta.wineType }, true);
+        applyAiResultToWine(w, { importer: cleanVal(techEntry.meta.importer), variety: cleanVal(techEntry.meta.variety), country: cleanVal(techEntry.meta.country), region: cleanVal(techEntry.meta.region), subRegion: cleanVal(techEntry.meta.subRegion), vintage: cleanVal(techEntry.meta.vintage), abv: cleanVal(techEntry.meta.abv), price: cleanVal(techEntry.meta.price), wineType: techEntry.meta.wineType }, true);
       }
       if (updated) markWineDirty(w);
       return updated;
@@ -1713,7 +1903,7 @@
         const techRes = await fetchTechnicalDataForIndicesSequentially(Array.from({ length: targetLen }, (_, i) => i), (msg) => { targetEl.innerHTML = msg; });
         flight.groupAnalyzedDone = true; saveDraft(); renderAll();
         const summaryLines = [];
-        for (let i = 0; i < targetLen; i++) { const w = flight.wines[i]; summaryLines.push(`<div><b>#${getEffectiveBottleNo(w, i)} (${w.wineType})</b>: ${escapeHtml(w.info.wineName || "読取不明")}（${escapeHtml([w.info.country, w.info.variety, w.info.vintage, w.info.abv ? `${w.info.abv}%` : "", w.info.price ? `${w.info.price}円` : "", w.info.importer].filter(Boolean).join(" / ") || "-")}）${w.info.technicalData ? " 🔬" : ""}</div>`); }
+        for (let i = 0; i < targetLen; i++) { const w = flight.wines[i]; summaryLines.push(`<div><b>#${getEffectiveBottleNo(w, i)} (${w.wineType})</b>: ${escapeHtml(w.info.wineName || "読取不明")}（${escapeHtml([w.info.country, w.info.region, w.info.subRegion, w.info.variety, w.info.vintage, w.info.abv ? `${w.info.abv}%` : "", w.info.price ? `${w.info.price}円` : "", w.info.importer].filter(Boolean).join(" / ") || "-")}）${w.info.technicalData ? " 🔬" : ""}</div>`); }
         const overflowNote = detected.length > MAX_BOTTLES ? `<div class="text-amber-700 text-xs">※ 上限${MAX_BOTTLES}本まで反映しました。</div>` : "";
         const notFoundNote = techRes.notFoundCount > 0 ? `<div class="text-stone-600 text-xs">※ ${techRes.notFoundCount}本はテクニカルデータが見つかりませんでした。</div>` : "";
         const fallbackNote = techRes.fallbackCount > 0 ? `<div class="text-amber-800 text-xs font-bold">⚠️ Web検索不可のため一部AI知識のみ（理由: ${escapeHtml(techRes.lastFallbackReason)}）</div>` : "";
@@ -1836,14 +2026,77 @@
       catch (err) { if (!append) listEl.innerHTML = `<div class="text-center text-red-700 py-6 text-xs">❌ 読込失敗: ${escapeHtml(err.message)}</div>`; else showToast(`追加読込失敗: ${err.message}`); }
       finally { btnLoadMoreHistory.disabled = false; btnLoadMoreHistory.textContent = "📥 さらに読込"; }
     }
-    function showShareRepublishNotice(deletedSummaryMsg, deletedDate = "") {
-      const canRepublishNow = !!deletedDate && deletedDate === flight.common.date && flight.wines.some(w => !isEntryEmpty(w));
+    async function executeDeleteSharePage(targetDate, opts = {}) {
+      const gasUrl = localStorage.getItem(GAS_URL_KEY); if (!gasUrl) { showToast("GAS URLを設定してください"); openSettingsModal(); return; }
+      const st = opts.containerEl || document.getElementById("statusMsg");
+      st.className = "p-4 rounded-xl text-sm font-medium bg-stone-100 text-stone-800 border border-stone-300 space-y-2";
+      st.innerHTML = `<div>⏳ ${escapeHtml(opts.filename || targetDate)} の参加者用参照ページを削除しています...</div>`;
+      st.classList.remove("hidden");
+      enterBusy();
+      try {
+        const res = await postToGasWithRetry(gasUrl, {
+          action: "delete_share",
+          date: isStrictIsoDate(targetDate) ? targetDate : "",
+          filename: opts.filename || "",
+          deleteAllSameDay: !!opts.deleteAllSameDay
+        }, 0);
+        if (res.status === "ambiguous" && Array.isArray(res.existingFiles)) {
+          st.className = "p-4 rounded-xl text-sm font-medium bg-amber-50 text-amber-950 border border-amber-300 space-y-2";
+          st.innerHTML = `<div class="font-bold">⚠️ ${escapeHtml(targetDate)} の参加者用参照ページが複数存在します。削除するページを選択してください：</div>`;
+          const listWrap = document.createElement("div"); listWrap.className = "space-y-1.5 pt-1";
+          res.existingFiles.forEach((f, idx) => {
+            const row = document.createElement("div"); row.className = "flex flex-wrap items-center justify-between gap-2 bg-white p-2 rounded-lg border border-amber-200";
+            row.innerHTML = `<a href="${escapeHtml(f.url)}" target="_blank" class="text-xs font-mono text-blue-700 underline break-all flex-1">${idx + 1}. ${escapeHtml(f.filename)}</a>`;
+            const delOneBtn = document.createElement("button"); delOneBtn.type = "button"; delOneBtn.className = "bg-red-700 hover:bg-red-800 text-white text-xs font-bold px-2.5 py-1 rounded-lg shrink-0"; delOneBtn.textContent = "これを削除";
+            delOneBtn.onclick = () => openConfirmModal("参加者用参照ページを削除", `GitHub上の「${f.filename}」を削除しますか？`, () => executeDeleteSharePage(targetDate, { filename: f.filename, containerEl: st }), { okText: "削除する" });
+            row.appendChild(delOneBtn); listWrap.appendChild(row);
+          });
+          const delAllBtn = document.createElement("button"); delAllBtn.type = "button"; delAllBtn.className = "w-full bg-red-700 hover:bg-red-800 text-white text-xs font-bold py-2 rounded-lg mt-1"; delAllBtn.textContent = `🗑 ${targetDate} の参加者用参照ページをすべて削除（${res.existingFiles.length}件）`;
+          delAllBtn.onclick = () => openConfirmModal("参加者用参照ページを一括削除", `${targetDate} の参加者用参照ページ（全${res.existingFiles.length}件）をGitHub上から削除しますか？`, () => executeDeleteSharePage(targetDate, { deleteAllSameDay: true, containerEl: st }), { okText: "すべて削除" });
+          st.appendChild(listWrap); st.appendChild(delAllBtn);
+          return;
+        }
+        if (res.status === "not_found") {
+          st.className = "p-4 rounded-xl text-sm font-medium bg-stone-100 text-stone-700 border border-stone-300 space-y-1";
+          st.innerHTML = `<div>ℹ️ ${escapeHtml(res.message || "該当する参加者用参照ページは見つかりませんでした（未作成または削除済みです）。")}</div>`;
+          showToast("該当する参加者用参照ページは見つかりませんでした");
+          return;
+        }
+        if (res.status !== "ok") throw new Error(res.message || "参加者用参照ページの削除に失敗しました");
+        const deletedFiles = Array.isArray(res.deletedFiles) ? res.deletedFiles : [];
+        if (flight.common.shareFilename && deletedFiles.includes(flight.common.shareFilename)) {
+          flight.common.shareFilename = ""; saveDraft();
+        }
+        const failNote = (res.failedCount || 0) > 0 ? `<div class="text-xs text-red-700">※ ${res.failedCount}件の削除に失敗しました。</div>` : "";
+        st.className = "p-4 rounded-xl text-sm font-medium bg-emerald-50 text-emerald-900 border border-emerald-200 space-y-1";
+        st.innerHTML = `<div>✅ 参加者用参照ページ（${deletedFiles.length}件）を削除しました。</div><div class="text-xs font-mono break-all text-emerald-800">${escapeHtml(deletedFiles.join(", "))}</div>${failNote}`;
+        showToast(`参加者用参照ページ（${deletedFiles.length}件）を削除しました`);
+      } catch (err) {
+        st.className = "p-4 rounded-xl text-sm font-medium bg-red-50 text-red-800 border border-red-200";
+        st.textContent = `❌ 参加者用参照ページ削除エラー: ${err.message}`;
+        showToast(`削除失敗: ${err.message}`);
+      } finally { leaveBusy(); }
+    }
+    function showShareRepublishNotice(deletedSummaryMsg, deletedDate = "", isDayNowEmpty = false) {
+      const hasValidDate = isStrictIsoDate(deletedDate);
+      const canRepublishNow = !isDayNowEmpty && hasValidDate && deletedDate === flight.common.date && flight.wines.some(w => !isEntryEmpty(w));
       const st = document.getElementById("statusMsg");
       st.className = "p-4 rounded-xl text-sm font-medium bg-amber-50 text-amber-950 border border-amber-300 space-y-2";
-      st.innerHTML = `<div>🗑 ${escapeHtml(deletedSummaryMsg)}</div><div class="text-xs text-amber-900">※ 作成済みの参加者用参照ページには残っています（写真リンクも切れます）。${canRepublishNow ? "必要に応じて再公開してください。" : "該当日のリストを一括読込してから再公開してください。"}</div>`
-        + (canRepublishNow ? `<div><button type="button" id="btnRepublishAfterDelete" class="bg-emerald-700 hover:bg-emerald-800 text-white text-xs font-bold px-3 py-1.5 rounded-lg">📤 参加者用参照ページを再公開</button></div>` : "");
-      st.classList.remove("hidden");
-      if (canRepublishNow) { const reBtn = document.getElementById("btnRepublishAfterDelete"); if (reBtn) reBtn.onclick = () => executePublishShare(); }
+      if (isDayNowEmpty && hasValidDate) {
+        st.innerHTML = `<div>🗑 ${escapeHtml(deletedSummaryMsg)}</div><div class="text-xs text-amber-900">※ 作成済みの参加者用参照ページが残っている場合、アプリからの再公開はできません。不要な場合は下のボタンから削除できます。</div><div class="flex flex-wrap gap-2"><button type="button" id="btnDeleteShareAfterEmpty" class="bg-red-700 hover:bg-red-800 text-white text-xs font-bold px-3 py-1.5 rounded-lg">🗑 この日の参加者用参照ページを削除</button></div>`;
+        st.classList.remove("hidden");
+        const delShareBtn = document.getElementById("btnDeleteShareAfterEmpty");
+        if (delShareBtn) {
+          delShareBtn.onclick = () => {
+            openConfirmModal("参加者用参照ページを削除", `${deletedDate} の参加者用参照ページ（GitHub Pages）を削除しますか？\n（同日に別セッションのページが複数ある場合は選択画面が表示されます）`, () => executeDeleteSharePage(deletedDate, { containerEl: st }), { okText: "削除する" });
+          };
+        }
+      } else {
+        st.innerHTML = `<div>🗑 ${escapeHtml(deletedSummaryMsg)}</div><div class="text-xs text-amber-900">※ 作成済みの参加者用参照ページには残っています（写真リンクも切れます）。${canRepublishNow ? "必要に応じて再公開してください。" : "該当日のリストを一括読込してから再公開してください。"}</div>`
+          + (canRepublishNow ? `<div><button type="button" id="btnRepublishAfterDelete" class="bg-emerald-700 hover:bg-emerald-800 text-white text-xs font-bold px-3 py-1.5 rounded-lg">📤 参加者用参照ページを再公開</button></div>` : "");
+        st.classList.remove("hidden");
+        if (canRepublishNow) { const reBtn = document.getElementById("btnRepublishAfterDelete"); if (reBtn) reBtn.onclick = () => executePublishShare(); }
+      }
     }
     async function deleteHistoryPages(pageIds, options = {}) {
       const gasUrl = localStorage.getItem(GAS_URL_KEY);
@@ -1870,7 +2123,7 @@
     function buildDeleteStrongConfirmText({ targetDesc, showGroupNotDeletedLine }) {
       const lines = [targetDesc, "", "【ゴミ箱へ移動されるもの】", "・Notionの記録、GoogleドライブのバックアップJSON、単体ラベル写真"];
       if (showGroupNotDeletedLine) lines.push("【移動されないもの】", "・全ボトルのラベル写真（集合写真）、グラス写真");
-      lines.push("【復元について】", "・ゴミ箱へ移動されるため、Notion・Googleドライブ側で一定期間は復元できます。", "【参加者用参照ページについて】", "・参加者用参照ページには残ります（必要に応じて再公開してください）。");
+      lines.push("【復元について】", "・ゴミ箱へ移動されるため、Notion・Googleドライブ側で一定期間は復元できます。", "【参加者用参照ページについて】", "・参加者用参照ページには残ります（必要に応じて再公開または削除してください）。");
       return lines.join("\n");
     }
     function renderHistoryItems() {
@@ -1927,8 +2180,8 @@
                 setHistoryBanner(`⚠️ ${m}`, "error"); showToast(m);
               } else {
                 const msg = `${dateKey} の全${res.deleted.length}本をゴミ箱へ移動しました${driveWarn}`;
-                setHistoryBanner(`✅ ${msg}（参加者用参照ページには残っています）`, res.failedDriveCount > 0 ? "info" : "ok");
-                showToast(`${msg}（参加者用参照ページには残っています）`); showShareRepublishNotice(msg, dateKey);
+                setHistoryBanner(`✅ ${msg}（参加者用参照ページは下の保存画面から削除できます）`, res.failedDriveCount > 0 ? "info" : "ok");
+                showToast(`${msg}（参加者用参照ページには残っています）`); showShareRepublishNotice(msg, dateKey, true);
               }
             } catch (err) { setHistoryBanner(`❌ 削除失敗: ${err.message}`, "error"); showToast(`削除失敗: ${err.message}`); }
           }, { okText: "ゴミ箱へ移動", checkboxLabel: `全ボトルのラベル写真（集合写真）${hasValidDate ? "・同日グラス写真" : ""}も一緒にゴミ箱へ移す`, checkboxChecked: true });
@@ -1963,8 +2216,9 @@
                 } else {
                   const driveWarn = res.failedDriveCount > 0 ? `（※Driveファイル${res.failedDriveCount}件の削除に失敗）` : "";
                   const msg = `「${item.wineName || "無題"}」をゴミ箱へ移動しました${driveWarn}`;
+                  const dayNowEmpty = isLastOfDay && cachedHistory.filter(it => (it.date || "日付なし") === dateKey).length === 0;
                   setHistoryBanner(`✅ ${msg}（参加者用参照ページには残っています）`, res.failedDriveCount > 0 ? "info" : "ok");
-                  showToast(`${msg}（参加者用参照ページには残っています）`); showShareRepublishNotice(msg, dateKey);
+                  showToast(`${msg}（参加者用参照ページには残っています）`); showShareRepublishNotice(msg, dateKey, dayNowEmpty);
                 }
               } catch (err) { setHistoryBanner(`❌ 削除失敗: ${err.message}`, "error"); showToast(`削除失敗: ${err.message}`); }
             }, { okText: "ゴミ箱へ移動", checkboxLabel: isLastOfDay ? `この日の最後の1本です。全ボトルのラベル写真${hasValidDate ? "・グラス写真" : ""}も一緒にゴミ箱へ移す` : "", checkboxChecked: false });
@@ -2123,7 +2377,8 @@
             else {
               const driveWarn = res.failedDriveCount > 0 ? `（※Driveファイル${res.failedDriveCount}件の削除に失敗）` : "";
               const msg = `ボトル #${targetNo}（${w.info.wineName || "無題"}）をゴミ箱へ移動しました${driveWarn}`;
-              showToast(`${msg}（参加者用参照ページには残っています）`); showShareRepublishNotice(msg, currentDate);
+              const isSessionEmptyNow = !flight.wines.some(x => !isEntryEmpty(x));
+              showToast(`${msg}（参加者用参照ページには残っています）`); showShareRepublishNotice(msg, currentDate, isSessionEmptyNow);
             }
           } catch (err) { showToast(`削除エラー: ${err.message}`); } finally { b.disabled = false; }
         }, { okText: "ゴミ箱へ移動" });
@@ -2206,7 +2461,8 @@
     async function handleSend(indices, isBatchAll) {
       const gasUrl = localStorage.getItem(GAS_URL_KEY), statusEl = document.getElementById("statusMsg");
       if (!gasUrl) { showToast("GAS URLを設定してください"); openSettingsModal(); return; }
-      if (indices.length === 0 && !flight.glassPhotos.some(g => !g.saved) && getPhotoArray(flight.groupPhotos).length === 0 && flight.trashedGroupPhotoFileIds.length === 0) { showToast("未保存のデータがありません"); return; }
+      const pendingTrashWines = isBatchAll ? flight.wines.map((w, idx) => (w.saved && hasPendingPhotoTrash(w) && !indices.includes(idx) ? idx : -1)).filter(idx => idx !== -1) : [];
+      if (indices.length === 0 && pendingTrashWines.length === 0 && !flight.glassPhotos.some(g => !g.saved) && getPhotoArray(flight.groupPhotos).length === 0 && flight.trashedGroupPhotoFileIds.length === 0) { showToast("未保存のデータがありません"); return; }
       const btnOne = document.getElementById("btnSubmitOne"), btnAll = document.getElementById("btnSubmitAll");
       btnOne.disabled = true; btnAll.disabled = true; statusEl.className = "p-4 rounded-xl text-sm font-medium bg-stone-100 text-stone-800 border border-stone-300 space-y-2"; statusEl.innerHTML = "";
       enterBusy(); await acquireWakeLock();
@@ -2215,7 +2471,7 @@
         if (getPhotoArray(flight.groupPhotos).length > 0) {
           if (isBatchAll && !flight.groupAnalyzedDone && flight.wines.some(w => isPlaceholderWineName(w.info.wineName)) && hasGeminiKey) {
             const gLine = document.createElement("div"); statusEl.appendChild(gLine);
-            try { await runGroupLineupAnalysisWithTech(gLine); indices = flight.wines.map((w, idx) => (!w.saved ? idx : -1)).filter(idx => idx !== -1); }
+            try { await runGroupLineupAnalysisWithTech(gLine); indices = flight.wines.map((w, idx) => ((!w.saved || getPhotoArray(w.photos).length > 0) ? idx : -1)).filter(idx => idx !== -1); }
             catch (aiErr) { gLine.className = "text-amber-800"; gLine.textContent = `⚠️ 全ボトルAI解析に失敗しました（保存は続行します）: ${aiErr.message}`; }
           }
           const upLine = document.createElement("div"); upLine.textContent = "⏳ 全ボトル写真をGoogleドライブに保存中..."; statusEl.appendChild(upLine);
@@ -2256,6 +2512,31 @@
             line.innerHTML = `✅ ボトル #${dispNo}（${escapeHtml(result.finalWineName)}）${isUpdate ? "上書き更新完了" : "保存完了"} → <a href="${result.notionUrl}" target="_blank" class="underline font-bold">Notionを開く</a>` + (result.cleanupWarning ? ` <span class="text-xs">（⚠️ ${escapeHtml(result.cleanupWarning)}）</span>` : "");
           } catch (err) { allOk = false; line.className = "text-red-700"; line.textContent = `❌ ボトル #${dispNo} エラー: ${err.message}`; }
         }
+        if (isBatchAll && pendingTrashWines.length > 0) {
+          for (const idx of pendingTrashWines) {
+            const w = flight.wines[idx];
+            if (!w || !hasPendingPhotoTrash(w)) continue;
+            const dispNo = getEffectiveBottleNo(w, idx), trLine = document.createElement("div");
+            trLine.textContent = `⏳ ボトル #${dispNo} の削除予約写真をDriveゴミ箱へ移動中...`;
+            statusEl.appendChild(trLine);
+            try {
+              const trRes = await postToGasWithRetry(gasUrl, { action: "trash_drive_files", fileIds: w.trashedPhotoFileIds }, 0);
+              if (trRes.status === "ok" && !(trRes.failedFileIds && trRes.failedFileIds.length > 0)) {
+                w.trashedPhotoFileIds = []; saveDraft();
+                trLine.className = "text-emerald-700";
+                trLine.textContent = `✅ ボトル #${dispNo} の削除予約写真をDriveゴミ箱へ移動しました`;
+              } else {
+                w.trashedPhotoFileIds = Array.isArray(trRes.failedFileIds) && trRes.failedFileIds.length > 0 ? trRes.failedFileIds : w.trashedPhotoFileIds;
+                saveDraft();
+                trLine.className = "text-amber-800";
+                trLine.textContent = `⚠️ ボトル #${dispNo} の削除予約写真のDrive削除に失敗しました: ${trRes.message || "権限を確認してください"}`;
+              }
+            } catch (trErr) {
+              trLine.className = "text-amber-800";
+              trLine.textContent = `⚠️ ボトル #${dispNo} の削除予約写真のDrive削除に失敗しました: ${trErr.message}`;
+            }
+          }
+        }
         if (isBatchAll && allOk && Array.isArray(flight.trashedGroupPhotoFileIds) && flight.trashedGroupPhotoFileIds.length > 0) {
           const trLine = document.createElement("div"); statusEl.appendChild(trLine);
           try {
@@ -2282,7 +2563,7 @@
       finally { await releaseWakeLock(); leaveBusy(); btnOne.disabled = false; btnAll.disabled = false; renderAll(); }
     }
     document.getElementById("btnSubmitOne").addEventListener("click", () => handleSend([flight.activeIdx], false));
-    document.getElementById("btnSubmitAll").addEventListener("click", () => handleSend(flight.wines.map((w, idx) => (!w.saved ? idx : -1)).filter(idx => idx !== -1), true));
+    document.getElementById("btnSubmitAll").addEventListener("click", () => handleSend(flight.wines.map((w, idx) => ((!w.saved || getPhotoArray(w.photos).length > 0) ? idx : -1)).filter(idx => idx !== -1), true));
 
     async function initApp() {
       if (!ACCESS_GRANTED) return;
