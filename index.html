@@ -29,7 +29,7 @@
     <div class="max-w-sm w-full bg-white rounded-2xl shadow-sm border border-stone-200 p-6 text-center space-y-3">
       <div class="text-3xl">🔒</div>
       <h1 class="text-base font-bold text-stone-800">404 Not Found</h1>
-      <p class="text-xs text-stone-500 leading-relaxed">お探しのページは見つからないか、アクセス権限がありません。</p>
+      <p class="text-xs text-stone-500 leading-relaxed">お探しのページは見つからないか、アクセス権限がありません</p>
     </div>
   </div>
 
@@ -106,10 +106,7 @@
       <section id="sec-appearance" class="tasting-section space-y-4">
         <div class="flex items-center gap-2 border-l-4 border-[#722f37] pl-3"><h2 class="text-base font-bold text-[#722f37]">1. Appearance（外観）</h2></div>
         <div class="bg-white p-4 rounded-xl shadow-sm border border-stone-200 space-y-2.5">
-          <div class="flex flex-wrap justify-between items-center gap-1">
-            <h3 class="font-bold text-sm text-stone-700">ワインのタイプ</h3>
-            <span class="text-xs text-stone-500">※色・主要品種・主要国の表示が自動調整されます</span>
-          </div>
+          <h3 class="font-bold text-sm text-stone-700">ワインのタイプ</h3>
           <div id="wineTypeChips" class="flex flex-wrap gap-2"></div>
         </div>
         <div id="appearanceContainer" class="space-y-3.5"></div>
@@ -164,7 +161,7 @@
             <div><label class="block text-xs font-bold text-gray-600 mb-1">国名</label><select id="guessCountrySelect" class="w-full border border-stone-300 rounded-lg px-3 py-2 text-sm bg-white focus:outline-none focus:border-[#722f37]"></select><input type="text" id="guessCountryCustom" placeholder="国名を入力" class="hidden mt-1.5 w-full border border-stone-300 rounded-lg px-3 py-2 text-sm focus:outline-none focus:border-[#722f37]" /></div>
             <div class="sm:col-span-2 bg-stone-50/70 p-3 rounded-xl border border-stone-200/80 space-y-3">
               <div><label class="block text-xs font-bold text-gray-600 mb-1">地域（広域）</label><select id="guessRegionSelect" class="w-full border border-stone-300 rounded-lg px-3 py-2 text-sm bg-white focus:outline-none focus:border-[#722f37]"></select><input type="text" id="guessRegionCustom" placeholder="地域（広域）を入力" class="hidden mt-1.5 w-full border border-stone-300 rounded-lg px-3 py-2 text-sm bg-white focus:outline-none focus:border-[#722f37]" /></div>
-              <div class="space-y-1.5"><label class="block text-xs font-bold text-gray-600">詳細産地（任意）</label><input type="text" id="guessSubRegionInput" placeholder="アペラシオン・サブリージョンを入力（下の候補からも選択可）" class="w-full border border-stone-300 rounded-lg px-3 py-2 text-sm bg-white focus:outline-none focus:border-[#722f37]" /><div id="guessSubRegionChips" class="flex flex-wrap gap-1.5 pt-0.5"></div></div>
+              <div class="space-y-1.5"><label class="block text-xs font-bold text-gray-600">詳細産地（任意）</label><input type="text" id="guessSubRegionInput" placeholder="アペラシオン・サブリージョンを入力" class="w-full border border-stone-300 rounded-lg px-3 py-2 text-sm bg-white focus:outline-none focus:border-[#722f37]" /><div id="guessSubRegionChips" class="flex flex-wrap gap-1.5 pt-0.5"></div></div>
             </div>
             <div><label class="block text-xs font-bold text-gray-600 mb-1">アルコール度数（%）</label><select id="guessAbvSelect" class="w-full border border-stone-300 rounded-lg px-3 py-2 text-sm bg-white focus:outline-none focus:border-[#722f37]"></select><input type="number" id="guessAbvCustom" min="0.1" max="25" step="0.1" inputmode="decimal" placeholder="例:13.5" class="hidden mt-1.5 w-full border border-stone-300 rounded-lg px-3 py-2 text-sm focus:outline-none focus:border-[#722f37]" /></div>
             <div><label class="block text-xs font-bold text-gray-600 mb-1">年（ヴィンテージ）</label><select id="guessVintageSelect" class="w-full border border-stone-300 rounded-lg px-3 py-2 text-sm bg-white focus:outline-none focus:border-[#722f37]"></select><input type="number" min="0" inputmode="numeric" data-nonneg="true" id="guessVintageCustom" placeholder="西暦を入力（例: 1965）" class="hidden mt-1.5 w-full border border-stone-300 rounded-lg px-3 py-2 text-sm focus:outline-none focus:border-[#722f37]" /></div>
@@ -232,7 +229,7 @@
             <div><label class="block text-xs font-bold text-gray-600 mb-1">国名</label><select id="infoCountrySelect" class="w-full border border-stone-300 rounded-lg px-3 py-2 text-sm bg-white focus:outline-none focus:border-[#722f37]"></select><input type="text" id="infoCountryCustom" placeholder="国名を入力" class="hidden mt-1.5 w-full border border-stone-300 rounded-lg px-3 py-2 text-sm focus:outline-none focus:border-[#722f37]" /></div>
             <div class="sm:col-span-2 bg-stone-50/70 p-3 rounded-xl border border-stone-200/80 space-y-3">
               <div><label class="block text-xs font-bold text-gray-600 mb-1">地域（広域）</label><select id="infoRegionSelect" class="w-full border border-stone-300 rounded-lg px-3 py-2 text-sm bg-white focus:outline-none focus:border-[#722f37]"></select><input type="text" id="infoRegionCustom" placeholder="地域（広域）を入力" class="hidden mt-1.5 w-full border border-stone-300 rounded-lg px-3 py-2 text-sm bg-white focus:outline-none focus:border-[#722f37]" /></div>
-              <div class="space-y-1.5"><label class="block text-xs font-bold text-gray-600">詳細産地（任意）</label><input type="text" id="infoSubRegionInput" placeholder="アペラシオン・サブリージョンを入力（下の候補からも選択可）" class="w-full border border-stone-300 rounded-lg px-3 py-2 text-sm bg-white focus:outline-none focus:border-[#722f37]" /><div id="infoSubRegionChips" class="flex flex-wrap gap-1.5 pt-0.5"></div></div>
+              <div class="space-y-1.5"><label class="block text-xs font-bold text-gray-600">詳細産地（任意）</label><input type="text" id="infoSubRegionInput" placeholder="アペラシオン・サブリージョンを入力" class="w-full border border-stone-300 rounded-lg px-3 py-2 text-sm bg-white focus:outline-none focus:border-[#722f37]" /><div id="infoSubRegionChips" class="flex flex-wrap gap-1.5 pt-0.5"></div></div>
             </div>
             <div><label class="block text-xs font-bold text-gray-600 mb-1">アルコール度数（%）</label><input type="number" id="infoAbvInput" data-field="info.abv" min="0.1" max="25" step="0.1" inputmode="decimal" placeholder="例:13.5" class="w-full border border-stone-300 rounded-lg px-3 py-2 text-sm focus:outline-none focus:border-[#722f37]" /></div>
             <div><label class="block text-xs font-bold text-gray-600 mb-1">年（ヴィンテージ）</label><select id="infoVintageSelect" class="w-full border border-stone-300 rounded-lg px-3 py-2 text-sm bg-white focus:outline-none focus:border-[#722f37]"></select><input type="number" min="0" inputmode="numeric" data-nonneg="true" id="infoVintageCustom" placeholder="西暦を入力（例: 1965）" class="hidden mt-1.5 w-full border border-stone-300 rounded-lg px-3 py-2 text-sm focus:outline-none focus:border-[#722f37]" /></div>
@@ -244,7 +241,7 @@
               <div class="flex items-center gap-2"><label class="block text-xs font-bold text-[#722f37]">テクニカルデータ</label><span id="techUnverifiedBadge" class="hidden text-[11px] font-bold text-amber-800 bg-amber-100 border border-amber-300 px-2 py-0.5 rounded-full">AI生成</span></div>
               <button type="button" id="btnFetchTechOne" class="text-xs bg-stone-100 hover:bg-stone-200 text-stone-700 border border-stone-300 px-2.5 py-1 rounded-lg font-bold">🔍 このワインをAI調査</button>
             </div>
-            <textarea rows="10" id="techDataInput" data-field="info.technicalData" placeholder="ブレンド比率・発酵容器・樽材/新樽比率/樽熟成期間・瓶熟成期間・酸度/残糖/pH・畑/土壌などをAIが自動調査してまとめます" class="w-full border border-stone-300 rounded-lg px-3 py-2 text-sm leading-relaxed focus:outline-none focus:border-[#722f37]"></textarea>
+            <textarea rows="10" id="techDataInput" data-field="info.technicalData" placeholder="ブレンド比率・発酵容器・樽材/新樽比率/樽熟成期間・瓶熟成期間・酸度/残糖/pH・畑/土壌などをAIが自動入力" class="w-full border border-stone-300 rounded-lg px-3 py-2 text-sm leading-relaxed focus:outline-none focus:border-[#722f37]"></textarea>
             <div class="pt-1">
               <label class="block text-xs font-bold text-stone-500 mb-1">🔗 出典リンク</label>
               <input type="url" id="techSourceUrlInput" data-field="info.technicalSourceUrl" placeholder="https://..." class="w-full border border-stone-300 rounded-lg px-3 py-1.5 text-xs focus:outline-none focus:border-[#722f37]" />
@@ -257,7 +254,7 @@
       <section id="sec-save" class="tasting-section space-y-3.5">
         <div class="flex items-center gap-2 border-l-4 border-[#722f37] pl-3"><h2 class="text-base font-bold text-[#722f37]">6. 保存</h2></div>
         <div class="space-y-2.5">
-          <button type="button" id="btnSubmitOne" class="w-full bg-[#722f37] hover:bg-[#5c252c] text-white font-bold py-3.5 rounded-xl shadow-md transition">☁️ ボトル #1 だけ保存</button>
+          <button type="button" id="btnSubmitOne" class="w-full bg-[#722f37] hover:bg-[#5c252c] text-white font-bold py-3.5 rounded-xl shadow-md transition text-sm">☁️ ボトル #1 だけ保存</button>
           <button type="button" id="btnSubmitAll" class="w-full bg-stone-800 hover:bg-stone-900 text-white font-bold py-3.5 rounded-xl shadow-md transition text-sm">☁️ 全ボトルを一括保存</button>
           <div class="bg-emerald-50/70 border border-emerald-200 rounded-xl p-3 space-y-2">
             <button type="button" id="btnPublishShare" class="w-full bg-emerald-700 hover:bg-emerald-800 text-white font-bold py-3 rounded-xl shadow-md transition text-sm">📤 参加者用参照ページを作成</button>
@@ -388,8 +385,9 @@
 
     const MAX_BOTTLES = 20, MAX_PHOTOS_PER_SIDE = 3, MAX_GUESS_PHOTOS = 3, MAX_GLASS_PHOTOS = 12, OTHER_VAL = "__OTHER__";
     const DEFAULT_GEMINI_MODEL = "gemini-helium", GEMINI_PRESET_MODELS = ["gemini-helium", "gemini-4-hydrogen", "gemini-3.8-flash", "gemini-flash-latest"];
-    const TYPE_DOT_COLORS = { "赤": "#9f1239", "白": "#ffffff", "ロゼ": "#f472b6", "オレンジ": "#ea580c", "スパークリング": "#38bdf8", "酒精強化": "#78350f" };
+    const TYPE_DOT_COLORS = { "赤": "#9f1239", "白": "#ffffff", "ロゼ": "#f472b6", "オレンジ": "#ea580c", "スパークリング": "#38bdf8", "酒精強化・甘口": "#78350f", "酒精強化": "#78350f" };
     const escapeHtml = (s) => String(s || "").replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;").replace(/'/g, "&#39;");
+    const stripEndPeriod = (s) => String(s || "").trim().replace(/[。.]$/, "");
     const renderTypeDotHtml = (t, ex = "") => `<span style="width:9px;height:9px;border-radius:999px;background:${TYPE_DOT_COLORS[t] || "#999"};border:${t === "白" ? "1.5px solid #9ca3af" : "1px solid rgba(0,0,0,0.18)"};display:inline-block;flex-shrink:0;${ex}"></span>`;
     const ABV_PRESET_OPTIONS = Array.from({ length: 29 }, (_, i) => (8.0 + i * 0.5).toFixed(1));
     const VINTAGE_OPTIONS = ["NV", ...Array.from({ length: 38 }, (_, i) => String(2027 - i))];
@@ -450,14 +448,14 @@
       "ホワイト・ポート":["ポルトガル"],"フラッパート":["イタリア"],"ヤマ・ソーヴィニヨン":["日本"],"パロミノ":["スペイン","南アフリカ"]
     };
     const MASTER = {
-      wineTypes: ["赤", "白", "ロゼ", "オレンジ", "スパークリング", "酒精強化"],
+      wineTypes: ["赤", "白", "ロゼ", "オレンジ", "スパークリング", "酒精強化・甘口"],
       varietiesByType: {
         "赤": ["ピノ・ノワール","カベルネ・ソーヴィニヨン","シラー/シラーズ","メルロー","グルナッシュ","サンジョヴェーゼ","テンプラニーリョ","ジンファンデル","カベルネ・フラン","マルベック","ガメイ","ネッビオーロ","カルメネール","アリアニコ","マスカット・ベーリーA","ピノタージュ","コルヴィーナ","ツヴァイゲルト","バルベーラ","タナ","メンシア","クシノマヴロ","ムールヴェードル","ネレッロ・マスカレーゼ","モンテプルチアーノ","トゥーリガ・フランカ","ピノ・ムニエ","ネロ・ダーヴォラ","サンソー","ブラウフレンキッシュ","山幸","ドルチェット","ブラッククイーン","バガ","カリニャン","トゥーリガ・ナショナル","ブラウアー・ヴィルトバッハー","フラッパート","ヤマ・ソーヴィニヨン"],
         "白": ["シャルドネ","ソーヴィニヨン・ブラン","リースリング","シュナン・ブラン","甲州","アルバリーニョ","ヴィオニエ","ピノ・グリ","ミュスカデ","セミヨン","ゲヴュルツトラミネール","アリゴテ","トロンテス","ガルガーネガ","グリューナー・フェルトリーナー","アシルティコ","ミュスカ","コルテーゼ","サヴァニャン","シルヴァーナー","シャスラ","ケルナー","アルネイス","チャレッロ","ヴェルデホ","マルサンヌ","ルカツィテリ","グレーラ","ヴェルメンティーノ","ピノ・ブラン","ムツヴァネ","フルミント","クレレット","セルシアル","ロウレイロ","ペドロ・ヒメネス","ボアル","ショイレーベ","デラウェア","マカベオ","プティ・マンサン","オンダラビ・スリ","マラグジア","マルヴォワジー","信濃リースリング","パロミノ"],
         "ロゼ": ["ピノ・ノワール","カベルネ・ソーヴィニヨン","シラー/シラーズ","メルロー","グルナッシュ","サンジョヴェーゼ","テンプラニーリョ","ジンファンデル","カベルネ・フラン","マルベック","ガメイ","ピノ・グリ","マスカット・ベーリーA","ツヴァイゲルト","ムールヴェードル","ネレッロ・マスカレーゼ","モンテプルチアーノ","サンソー","デラウェア","ブラウアー・ヴィルトバッハー"],
         "オレンジ": ["シャルドネ","ソーヴィニヨン・ブラン","リースリング","シュナン・ブラン","甲州","ヴィオニエ","ピノ・グリ","セミヨン","ゲヴュルツトラミネール","グリューナー・フェルトリーナー","ミュスカ","ケルナー","ルカツィテリ","ヴェルメンティーノ","ムツヴァネ","デラウェア","マルヴォワジー"],
         "スパークリング": ["シャルドネ","ピノ・ノワール","リースリング","シュナン・ブラン","甲州","ミュスカ","ケルナー","チャレッロ","グレーラ","ピノ・ブラン","ピノ・ムニエ","クレレット","デラウェア","マカベオ","バガ"],
-        "酒精強化": ["グルナッシュ","ミュスカ","トゥーリガ・フランカ","セルシアル","ペドロ・ヒメネス","ボアル","マルヴォワジー","トゥーリガ・ナショナル","ホワイト・ポート","パロミノ"]
+        "酒精強化・甘口": ["セミヨン","ソーヴィニヨン・ブラン","リースリング","シュナン・ブラン","フルミント","ゲヴュルツトラミネール","ピノ・グリ","ミュスカ","プティ・マンサン","グルナッシュ","トゥーリガ・ナショナル","トゥーリガ・フランカ","セルシアル","ペドロ・ヒメネス","ボアル","マルヴォワジー","ホワイト・ポート","パロミノ","ガルガーネガ","コルヴィーナ"]
       },
       countriesByType: {
         "赤": ["フランス","イタリア","スペイン","アメリカ","チリ","アルゼンチン","オーストラリア","ニュージーランド","南アフリカ","ドイツ","オーストリア","ポルトガル","日本","ギリシャ","ジョージア"],
@@ -465,10 +463,10 @@
         "ロゼ": ["フランス","イタリア","スペイン","アメリカ","オーストラリア","チリ","南アフリカ","ドイツ","オーストリア","ポルトガル","日本","ギリシャ"],
         "オレンジ": ["ジョージア","イタリア","スロヴェニア","フランス","オーストリア","日本","クロアチア","オーストラリア","アメリカ","スペイン","ドイツ","ギリシャ"],
         "スパークリング": ["フランス","イタリア","スペイン","イギリス","ドイツ","オーストリア","アメリカ","オーストラリア","ニュージーランド","南アフリカ","チリ","アルゼンチン","ポルトガル","日本"],
-        "酒精強化": ["スペイン","ポルトガル","フランス","イタリア","オーストラリア","ギリシャ","南アフリカ"]
+        "酒精強化・甘口": ["フランス","スペイン","ポルトガル","ドイツ","オーストリア","ハンガリー","イタリア","カナダ","オーストラリア","ギリシャ","南アフリカ","アメリカ","ニュージーランド","チリ","日本"]
       },
       regionsByCountry: {
-        "フランス":["ボルドー","ブルゴーニュ","シャンパーニュ","ロワール","ローヌ北部","ローヌ南部","アルザス","プロヴァンス","ラングドック・ルーション","ボージョレ","ジュラ","サヴォワ","南西地方","コルシカ"],
+        "フランス":["ボルドー","ブルゴーニュ","シャンパーニュ","ロワール","ローヌ","アルザス","プロヴァンス","ラングドック・ルーション","ボージョレ","ジュラ","サヴォワ","南西地方","コルシカ"],
         "イタリア":["ピエモンテ","トスカーナ","ヴェネト","フリウリ＝ヴェネツィア・ジュリア","トレンティーノ＝アルト・アディジェ","ロンバルディア","エミリア＝ロマーニャ","シチリア","プーリア","カンパーニア","サルデーニャ","マルケ","ウンブリア","アブルッツォ","ラツィオ"],
         "スペイン":["リオハ","リベラ・デル・ドゥエロ","プリオラート","リアス・バイシャス","ルエダ","ペネデス","ヘレス","ラ・マンチャ","ナヴァーラ","フミーリャ","トロ","ビエルソ","バスク"],
         "ドイツ":["モーゼル","ラインガウ","ファルツ","ラインヘッセン","バーデン","フランケン","アール","ナーエ","ヴュルテンベルク"],
@@ -492,89 +490,128 @@
         "メキシコ":["ヴァジェ・デ・グアダルーペ"],"モルドバ":["コドゥル","シュテファン・ヴォダ","ヴァルル・ルイ・トライアン"],"インド":["ナシク","ナンディ・ヒルズ"]
       },
       subRegionsByRegion: {
-        "ボルドー":["メドック","オー・メドック","サン・テステフ","ポイヤック","サン・ジュリアン","マルゴー","ペサック・レオニャン","グラーヴ","ソーテルヌ","サン・テミリオン","ポムロール","アントル・ドゥ・メール"],
-        "ブルゴーニュ":["シャブリ","コート・ド・ニュイ","ジュヴレ・シャンベルタン","シャンボール・ミュジニー","ヴォーヌ・ロマネ","ニュイ・サン・ジョルジュ","コート・ド・ボーヌ","コルトン","ムルソー","ピュリニー・モンラッシェ","シャサーニュ・モンラッシェ","ポマール","ヴォルネイ","コート・シャロネーズ","マコネ","プイィ・フュイッセ"],
+        "ボルドー":["メドック","オー・メドック","サン・テステフ","ポイヤック","サン・ジュリアン","マルゴー","ムーリス","リストラック","ペサック・レオニャン","グラーヴ","ソーテルヌ","バルサック","サン・テミリオン","ポムロール","フロンサック","コート・ド・ブール","コート・ド・ブライ","アントル・ドゥ・メール"],
+        "ブルゴーニュ":["シャブリ","プチ・シャブリ","コート・ド・ニュイ","マルサネ","フィサン","ジュヴレ・シャンベルタン","モレ・サン・ドニ","シャンボール・ミュジニー","ヴージョ","ヴォーヌ・ロマネ","ニュイ・サン・ジョルジュ","コート・ド・ボーヌ","アロース・コルトン","コルトン","サヴィニー・レ・ボーヌ","ボーヌ","ポマール","ヴォルネイ","ムルソー","ピュリニー・モンラッシェ","シャサーニュ・モンラッシェ","サン・トーバン","サントネ","コート・シャロネーズ","リュリー","メルキュレ","ジヴリ","モンタニー","マコネ","プイィ・フュイッセ","サン・ヴェラン","ヴィレ・クレッセ"],
         "シャンパーニュ":["モンターニュ・ド・ランス","ヴァレ・ド・ラ・マルヌ","コート・デ・ブラン","コート・ド・セザンヌ","コート・デ・バール"],
-        "ロワール":["ミュスカデ・セーヴル・エ・メーヌ","アンジュー","ソミュール","サヴニエール","コトー・デュ・レイヨン","ヴーヴレ","シノン","ブルグイユ","サンセール","プイィ・フュメ"],
-        "ローヌ北部":["コート・ロティ","コンドリュー","サン・ジョセフ","エルミタージュ","クローズ・エルミタージュ","コルナス"],
-        "ローヌ南部":["シャトーヌフ・デュ・パプ","ジゴンダス","ヴァケラス","タヴェル","コート・デュ・ローヌ","コート・デュ・ローヌ・ヴィラージュ","ラストー","ボーム・ド・ヴニーズ"],
-        "アルザス":["アルザス・グラン・クリュ","コルマール","リボーヴィレ","リクヴィール","カイゼルスベルク","テュルクハイム","バール"],
-        "プロヴァンス":["コート・ド・プロヴァンス","バンドール","カシ","コトー・デクス・アン・プロヴァンス"],
-        "ラングドック・ルーション":["ラングドック","コルビエール","ミネルヴォワ","フィトゥ","フォジェール","ピック・サン・ルー","ピクプール・ド・ピネ","リムー","コート・デュ・ルーション","バニュルス","モーリ"],
+        "ロワール":["ミュスカデ・セーヴル・エ・メーヌ","アンジュー","ソミュール","ソミュール・シャンピニー","サヴニエール","コトー・デュ・レイヨン","カール・ド・ショーム","ボンヌゾー","ヴーヴレ","モンルイ","シノン","ブルグイユ","サン・ニコラ・ド・ブルグイユ","トゥーレーヌ","サンセール","プイィ・フュメ","メヌトゥー・サロン","カンシー","ルイイ"],
+        "ローヌ":["ローヌ北部","ローヌ南部","コート・ロティ","コンドリュー","サン・ジョセフ","エルミタージュ","クローズ・エルミタージュ","コルナス","シャトーヌフ・デュ・パプ","ジゴンダス","ヴァケラス","タヴェル","コート・デュ・ローヌ","コート・デュ・ローヌ・ヴィラージュ","ラストー","ボーム・ド・ヴニーズ","リラック","ヴァントゥー","リュベロン"],
+        "アルザス":["アルザス・グラン・クリュ","コルマール","リボーヴィレ","リクヴィール","カイゼルスベルク","テュルクハイム","バール","アンデルナッハ","タン"],
+        "プロヴァンス":["コート・ド・プロヴァンス","バンドール","カシ","コトー・デクス・アン・プロヴァンス","レ・ボー・ド・プロヴァンス","コトー・ヴァロワ・アン・プロヴァンス","パレット","ベレ"],
+        "ラングドック・ルーション":["ラングドック","コルビエール","ミネルヴォワ","フィトゥ","フォジェール","サン・シニアン","ピック・サン・ルー","テラス・デュ・ラルザック","ピクプール・ド・ピネ","リムー","カバルデス","コート・デュ・ルーション","コート・デュ・ルーション・ヴィラージュ","コリウール","バニュルス","モーリ","リヴザルト"],
         "ボージョレ":["モルゴン","ムーラン・ナ・ヴァン","フルーリー","ブルイィ","コート・ド・ブルイィ","サン・タムール","ジュリエナス","シェナス","シロブル","レニエ","ボージョレ・ヴィラージュ"],
         "ジュラ":["アルボワ","シャトー・シャロン","レトワール","コート・デュ・ジュラ"],
-        "サヴォワ":["ヴァン・ド・サヴォワ","ルーセット・ド・サヴォワ"],
-        "南西地方":["カオール","マディラン","ジュランソン","ベルジュラック","モンバジャック","ガスコーニュ"],
-        "コルシカ":["パトリモニオ","アジャクシオ","イル・ド・ボーテ"],
-        "ピエモンテ":["バローロ","バルバレスコ","バルベーラ・ダスティ","バルベーラ・ダルバ","ランゲ","ロエロ","ガヴィ","ドルチェット・ダルバ","ガッティナーラ","アスティ"],
-        "トスカーナ":["キャンティ","キャンティ・クラシコ","ブルネッロ・ディ・モンタルチーノ","ヴィーノ・ノービレ・ディ・モンテプルチアーノ","ボルゲリ","マレンマ","ヴェルナッチャ・ディ・サン・ジミニャーノ","モレッリーノ・ディ・スカンサーノ","トスカーナIGT"],
-        "ヴェネト":["ヴァルポリチェッラ","アマローネ・デッラ・ヴァルポリチェッラ","ソアーヴェ","ソアーヴェ・クラシコ","バルドリーノ","コネリアーノ・ヴァルドッビアーデネ","アーゾロ"],
-        "フリウリ＝ヴェネツィア・ジュリア":["コッリオ","コッリ・オリエンターリ・デル・フリウリ","フリウリ・グラーヴェ","カルソ"],
-        "トレンティーノ＝アルト・アディジェ":["アルト・アディジェ","トレンティーノ","トレントDOC"],
-        "ロンバルディア":["フランチャコルタ","ヴァルテッリーナ","オルトレポ・パヴェーゼ","ルガーナ"],
-        "エミリア＝ロマーニャ":["ランブルスコ・ディ・ソルバーラ","ランブルスコ・グラスパロッサ・ディ・カステルヴェトロ","ロマーニャ","コッリ・ピアチェンティーニ"],
-        "シチリア":["エトナ","チェラスオーロ・ディ・ヴィットーリア","マルサラ","シチリアDOC","パントレリア"],
-        "プーリア":["プリミティーヴォ・ディ・マンドゥーリア","サリチェ・サレンティーノ","カステル・デル・モンテ"],
-        "カンパーニア":["タウラージ","フィアーノ・ディ・アヴェッリーノ","グレーコ・ディ・トゥーフォ","カンピ・フレグレイ","サンニオ"],
-        "サルデーニャ":["カンノナウ・ディ・サルデーニャ","ヴェルメンティーノ・ディ・ガッルーラ"],
-        "マルケ":["ヴェルディッキオ・デイ・カステッリ・ディ・イエージ","ロッソ・コーネロ","ロッソ・ピチェーノ"],
-        "ウンブリア":["オルヴィエート","モンテファルコ・サグランティーノ","トルジャーノ"],
-        "アブルッツォ":["モンテプルチアーノ・ダブルッツォ","トレッビアーノ・ダブルッツォ","チェラスオーロ・ダブルッツォ"],
-        "ラツィオ":["フラスカーティ","チェザネーゼ・デル・ピーリオ"],
+        "サヴォワ":["ヴァン・ド・サヴォワ","ルーセット・ド・サヴォワ","セイセル","アプルモン","シニャン"],
+        "南西地方":["カオール","マディラン","ジュランソン","ベルジュラック","モンバジャック","ペシャルマン","ガイヤック","フロントン","イロレギ","ガスコーニュ"],
+        "コルシカ":["パトリモニオ","アジャクシオ","イル・ド・ボーテ","カルヴィ","フィガリ"],
+        "ピエモンテ":["バローロ","バルバレスコ","バルベーラ・ダスティ","バルベーラ・ダルバ","ランゲ","ロエロ","ガヴィ","ドルチェット・ダルバ","ドリアーニ","ガッティナーラ","ゲンメ","アルタ・ランガ","アスティ","ブラケット・ダクイ"],
+        "トスカーナ":["キャンティ","キャンティ・クラシコ","ブルネッロ・ディ・モンタルチーノ","ロッソ・ディ・モンタルチーノ","ヴィーノ・ノービレ・ディ・モンテプルチアーノ","カルミニャーノ","ボルゲリ","マレンマ","ヴェルナッチャ・ディ・サン・ジミニャーノ","モレッリーノ・ディ・スカンサーノ","コル・ディ・ヴァル・デルサ","トスカーナIGT"],
+        "ヴェネト":["ヴァルポリチェッラ","ヴァルポリチェッラ・クラシコ","アマローネ・デッラ・ヴァルポリチェッラ","リパッソ","レチョート・デッラ・ヴァルポリチェッラ","ソアーヴェ","ソアーヴェ・クラシコ","バルドリーノ","クストーザ","コネリアーノ・ヴァルドッビアーデネ","アーゾロ","コッリ・エウガネイ"],
+        "フリウリ＝ヴェネツィア・ジュリア":["コッリオ","コッリ・オリエンターリ・デル・フリウリ","フリウリ・グラーヴェ","フリウリ・イゾンツォ","カルソ","ラマンドロ"],
+        "トレンティーノ＝アルト・アディジェ":["アルト・アディジェ","ヴァッレ・イザルコ","ボルツァーノ","トレンティーノ","トレントDOC"],
+        "ロンバルディア":["フランチャコルタ","ヴァルテッリーナ","ヴァルテッリーナ・スペリオーレ","スフォルツァート","オルトレポ・パヴェーゼ","ルガーナ"],
+        "エミリア＝ロマーニャ":["ランブルスコ・ディ・ソルバーラ","ランブルスコ・グラスパロッサ・ディ・カステルヴェトロ","ロマーニャ","コッリ・ボロニェージ","コッリ・ピアチェンティーニ"],
+        "シチリア":["エトナ","チェラスオーロ・ディ・ヴィットーリア","マルサラ","シチリアDOC","パントレリア","メンフィ","ノート","ファロ"],
+        "プーリア":["プリミティーヴォ・ディ・マンドゥーリア","ジョイア・デル・コッレ","サリチェ・サレンティーノ","カステル・デル・モンテ","ブリンディジ"],
+        "カンパーニア":["タウラージ","フィアーノ・ディ・アヴェッリーノ","グレーコ・ディ・トゥーフォ","カンピ・フレグレイ","サンニオ","コスタ・ダマルフィ","イスキア"],
+        "サルデーニャ":["カンノナウ・ディ・サルデーニャ","ヴェルメンティーノ・ディ・ガッルーラ","カリニャーノ・デル・スルチス","アルゲーロ"],
+        "マルケ":["ヴェルディッキオ・デイ・カステッリ・ディ・イエージ","ヴェルディッキオ・ディ・マテリカ","ロッソ・コーネロ","コーネロ","ロッソ・ピチェーノ","オッフィーダ"],
+        "ウンブリア":["オルヴィエート","モンテファルコ・サグランティーノ","トルジャーノ","トルジャーノ・ロッソ・リゼルヴァ"],
+        "アブルッツォ":["モンテプルチアーノ・ダブルッツォ","コッリーネ・テラマーネ","トレッビアーノ・ダブルッツォ","チェラスオーロ・ダブルッツォ"],
+        "ラツィオ":["フラスカーティ","チェザネーゼ・デル・ピーリオ","カステッリ・ロマーニ"],
         "リオハ":["リオハ・アルタ","リオハ・アラベサ","リオハ・オリエンタル"],
-        "リベラ・デル・ドゥエロ":["ペニャフィエル","ロア","アランダ・デ・ドゥエロ","ペスケラ・デ・ドゥエロ","ラ・オラ"],
-        "プリオラート":["グラタヨップス","ポロレラ","エスカラデイ"],
-        "リアス・バイシャス":["ヴァル・ド・サルネス","コンダード・ド・テア","オ・ロサル"],
-        "ペネデス":["アルト・ペネデス","バイシュ・ペネデス","メディア・ペネデス"],
+        "リベラ・デル・ドゥエロ":["ペニャフィエル","ロア","アランダ・デ・ドゥエロ","ペスケラ・デ・ドゥエロ","ラ・オラ","バルブエナ・デ・ドゥエロ"],
+        "プリオラート":["グラタヨップス","ポロレラ","エスカラデイ","トロハ","ラ・ヴィレージャ・アルタ","ベルムント"],
+        "リアス・バイシャス":["ヴァル・ド・サルネス","コンダード・ド・テア","オ・ロサル","ソウトマイオール","リベイラ・ド・ウージャ"],
+        "ルエダ":["ラ・セカ","ルエダ","ナヴァ・デル・レイ","セラーダ"],
+        "ペネデス":["アルト・ペネデス","バイシュ・ペネデス","メディア・ペネデス","サン・サドゥルニ・ダノイア"],
         "ヘレス":["ヘレス・デ・ラ・フロンテーラ","サンルーカル・デ・バラメダ","エル・プエルト・デ・サンタ・マリア"],
-        "ラ・マンチャ":["バルデペーニャス","マンチュエラ"],
+        "ラ・マンチャ":["バルデペーニャス","マンチュエラ","リベラ・デル・フカル","アルマンサ"],
+        "ナヴァーラ":["バハ・モンターニャ","ヴァルディサルベ","ティエラ・エステーリャ","リベラ・アルタ","リベラ・バハ"],
+        "ビエルソ":["ヴィジャフランカ・デル・ビエルソ","コルリョン","ヴァルトゥイレ","カカベロス"],
         "バスク":["ゲタリアコ・チャコリナ","ビスカイコ・チャコリナ","アラバコ・チャコリナ"],
-        "モーゼル":["ミッテルモーゼル","ベルンカステル","ピースポート","ヴェーレン","ユルツィヒ","ザール","ルーヴァー"],
-        "ラインガウ":["リューデスハイム","ヨハニスベルク","エアバッハ","ホッホハイム"],
-        "ファルツ":["ダイデスハイム","フォルスト","ルッパーツベルク","ヴァッヘンハイム"],
-        "ラインヘッセン":["ニールシュタイン","オッペンハイム","ヴェストホーフェン"],
-        "バーデン":["カイザーシュトゥール","オルテナウ","マルクグレーフラーラント"],
-        "フランケン":["ヴュルツブルク","イプホーフェン"],
-        "ナーエ":["シュロス・ベッケルハイム","ニーダーハウゼン"],
-        "ヴァッハウ":["デュルンシュタイン","ヴァイセンキルヒェン","シュピッツ","ロイベン"],
-        "ブルゲンラント":["ノイジードラーゼー","ライタベルク","ミッテルブルゲンラント","アイゼンベルク","ルスト"],
-        "シュタイアーマルク":["ズュートシュタイアーマルク","ヴルカンラント・シュタイアーマルク"],
-        "カリフォルニア":["ナパ・ヴァレー","オークヴィル","ラザフォード","スタッグス・リープ","ハウエル・マウンテン","カーネロス","ソノマ","ソノマ・コースト","ロシアン・リヴァー・ヴァレー","ドライ・クリーク・ヴァレー","アレキサンダー・ヴァレー","メンドシーノ","アンダーソン・ヴァレー","セントラル・コースト","パソ・ロブレス","サンタ・バーバラ","サンタ・リタ・ヒルズ","サンタ・マリア・ヴァレー","サンタ・クルーズ・マウンテンズ","ローダイ"],
-        "オレゴン":["ウィラメット・ヴァレー","ダンディー・ヒルズ","リボン・リッジ","エオラ・アミティ・ヒルズ","ローグ・ヴァレー"],
-        "ワシントン":["コロンビア・ヴァレー","ヤキマ・ヴァレー","ワラワラ・ヴァレー","レッド・マウンテン","ホース・ヘヴン・ヒルズ"],
-        "ニューヨーク":["フィンガー・レイクス","ロング・アイランド","ハドソン・リヴァー"],
-        "マイポ・ヴァレー":["アルト・マイポ","プエンテ・アルト","ピルケ"],
-        "コルチャグア・ヴァレー":["アパルタ","マルティグエ"],
-        "カチャポアル・ヴァレー":["ペウモ"],
-        "セントラル・ヴァレー":["クリコ・ヴァレー","ラペル・ヴァレー"],
-        "メンドーサ":["ルハン・デ・クージョ","マイプ","ウコ・ヴァレー","トゥプンガト","グアルタジャリー","トゥヌヤン","サン・カルロス","パラヘ・アルタミラ"],
-        "サルタ":["カファジャテ"],
-        "パタゴニア":["リオ・ネグロ","ネウケン"],
-        "バロッサ・ヴァレー":["タヌンダ","ヌリオトパ","アンガストン","セペルツフィールド","マラナンガ","グリーノック"],
-        "クナワラ":["ライムストーン・コースト"],
-        "マーガレット・リヴァー":["ウィルヤブラップ"],
-        "ヤラ・ヴァレー":["アッパー・ヤラ","ヴァレー・フロア"],
-        "ハンター・ヴァレー":["ローワー・ハンター","アッパー・ハンター"],
-        "タスマニア":["テイマー・ヴァレー","コール・リヴァー・ヴァレー"],
-        "マールボロ":["ワイラウ・ヴァレー","アワテレ・ヴァレー","サザン・ヴァレーズ"],
-        "セントラル・オタゴ":["ギブストン","バノックバーン","ベンディゴ","クロムウェル"],
-        "ホークス・ベイ":["ギムレット・グラヴェルズ","ブリッジ・パ"],
+        "モーゼル":["ミッテルモーゼル","ベルンカステル","ピースポート","ヴェーレン","ユルツィヒ","エルデン","ブラウネベルク","トリッテンハイム","ザール","ルーヴァー","テラッセンモーゼル"],
+        "ラインガウ":["リューデスハイム","ヨハニスベルク","エアバッハ","ハッテンハイム","キードリッヒ","ホッホハイム","アスマンスハウゼン"],
+        "ファルツ":["ダイデスハイム","フォルスト","ルッパーツベルク","ヴァッヘンハイム","バート・デュルクハイム","カルシュタット","シュヴァイゲン"],
+        "ラインヘッセン":["ニールシュタイン","オッペンハイム","ヴェストホーフェン","ダールスハイム","フロルスハイム・ダールスハイム","インゲルハイム"],
+        "バーデン":["カイザーシュトゥール","オルテナウ","マルクグレーフラーラント","ブライスガウ","トゥーニベルク","クライヒガウ"],
+        "フランケン":["ヴュルツブルク","イプホーフェン","エッシェンドルフ","チュルゲルン","ビュルクシュタット"],
+        "アール":["マイショス","デルナウ","アルテンアール","バート・ノイェンアール","アールヴァイラー"],
+        "ナーエ":["シュロス・ベッケルハイム","ニーダーハウゼン","オーバーハウゼン","バート・クロイツナッハ","ドルスハイム"],
+        "ヴュルテンベルク":["ハイルブロン","シュトゥットガルト","レムスタール"],
+        "ヴァッハウ":["デュルンシュタイン","ヴァイセンキルヒェン","シュピッツ","ロイベン","マウテルン"],
+        "カンプタール":["ランゲンロイス","ツェービング","カメルン","シュトラス"],
+        "クレムスタール":["クレムス","シュタイン","ゼンフテンベルク","ゲッツァースドルフ"],
+        "ヴァインフィアテル":["レッツ","ポイスドルフ","マイッサウ"],
+        "ブルゲンラント":["ノイジードラーゼー","ライタベルク","ミッテルブルゲンラント","アイゼンベルク","ルスト","ゴルス","イルミッツ"],
+        "シュタイアーマルク":["ズュートシュタイアーマルク","ヴルカンラント・シュタイアーマルク","ヴェストシュタイアーマルク"],
+        "ウィーン":["ヌスベルク","グリンツィング","ビザムベルク"],
+        "カリフォルニア":["ナパ・ヴァレー","オークヴィル","ラザフォード","スタッグス・リープ","ハウエル・マウンテン","マウント・ヴィーダー","スプリング・マウンテン","ダイヤモンド・マウンテン","カリストガ","セント・ヘレナ","ヨントヴィル","クームスヴィル","カーネロス","ソノマ","ソノマ・コースト","ロシアン・リヴァー・ヴァレー","ドライ・クリーク・ヴァレー","アレキサンダー・ヴァレー","ソノマ・ヴァレー","チョーク・ヒル","メンドシーノ","アンダーソン・ヴァレー","セントラル・コースト","パソ・ロブレス","サンタ・ルシア・ハイランズ","エドナ・ヴァレー","サンタ・バーバラ","サンタ・リタ・ヒルズ","サンタ・マリア・ヴァレー","サンタ・イネズ・ヴァレー","サンタ・クルーズ・マウンテンズ","リヴァモア・ヴァレー","シエラ・フットヒルズ","ローダイ"],
+        "オレゴン":["ウィラメット・ヴァレー","ダンディー・ヒルズ","リボン・リッジ","エオラ・アミティ・ヒルズ","シュヘイラム・マウンテンズ","マクミンヴィル","ヤムヒル・カールトン","ローグ・ヴァレー","アップルゲート・ヴァレー","コロンビア・ゴージ"],
+        "ワシントン":["コロンビア・ヴァレー","ヤキマ・ヴァレー","ワラワラ・ヴァレー","レッド・マウンテン","ホース・ヘヴン・ヒルズ","ワルーク・スロープ","スナイプス・マウンテン","レイク・シェラン"],
+        "ニューヨーク":["フィンガー・レイクス","セネカ・レイク","カユガ・レイク","ロング・アイランド","ノース・フォーク","ハドソン・リヴァー"],
+        "マイポ・ヴァレー":["アルト・マイポ","プエンテ・アルト","ピルケ","マクル","イスラ・デ・マイポ"],
+        "カサブランカ・ヴァレー":["ロ・オヴァジェ","タパウィ","ラス・ディカス"],
+        "コルチャグア・ヴァレー":["アパルタ","マルティグエ","サンタ・クルス","ロリョル"],
+        "アコンカグア・ヴァレー":["アコンカグア・コスタ","パンケウエ","サン・フェリペ"],
+        "レイダ・ヴァレー":["サン・アントニオ・ヴァレー","ロ・アバルカ"],
+        "カチャポアル・ヴァレー":["ペウモ","アルト・カチャポアル","レンゴ"],
+        "マウレ・ヴァレー":["カウケネス","ロンコミージャ","サン・ハビエル"],
+        "リマリ・ヴァレー":["ケブラダ・セカ","オバジェ"],
+        "セントラル・ヴァレー":["クリコ・ヴァレー","ラペル・ヴァレー","イタタ・ヴァレー","ビオ・ビオ・ヴァレー"],
+        "メンドーサ":["ルハン・デ・クージョ","ラス・コンプエルタス","アグレロ","マイプ","ウコ・ヴァレー","トゥプンガト","グアルタジャリー","トゥヌヤン","サン・カルロス","パラヘ・アルタミラ","ロス・チャカジェス","サン・ラファエル"],
+        "サルタ":["カファジャテ","モリーノス","カッチ"],
+        "サン・ファン":["ペデルナル・ヴァレー","トゥルム・ヴァレー","カリンガスタ"],
+        "パタゴニア":["リオ・ネグロ","ネウケン","サン・パトリシオ・デル・チャニャール"],
+        "バロッサ・ヴァレー":["タヌンダ","ヌリオトパ","アンガストン","セペルツフィールド","マラナンガ","グリーノック","リンダック"],
+        "エデン・ヴァレー":["ハイ・エデン","スプリングトン","フラックスマン・ヴァレー"],
+        "マクラーレン・ヴェール":["ブルウィット・スプリングス","クラレンドン","セフトン","ウィルンガ"],
+        "クナワラ":["ライムストーン・コースト","ラットンブリー","パサウェイ"],
+        "クレア・ヴァレー":["ウォーターヴェイル","ポリッシュ・ヒル・リヴァー","セブンヒル","スキリングガリー"],
+        "アデレード・ヒルズ":["ピカデリー・ヴァレー","レンズウッド","バスケット・レンジ"],
+        "マーガレット・リヴァー":["ウィルヤブラップ","ヤリンガップ","ウォールクリフ","カリンガップ"],
+        "ヤラ・ヴァレー":["アッパー・ヤラ","ヴァレー・フロア","コールドストリーム","ディクソンズ・クリーク"],
+        "ハンター・ヴァレー":["ローワー・ハンター","ポコルビン","ブローク・フォードウィッチ","アッパー・ハンター"],
+        "モーニントン・ペニンシュラ":["レッド・ヒル","メイン・リッジ","ドリマナ","メリックス"],
+        "タスマニア":["テイマー・ヴァレー","コール・リヴァー・ヴァレー","パイパーズ・リヴァー","ダーウェント・ヴァレー","イースト・コースト"],
+        "ラザグレン":["グレンローワン","キング・ヴァレー","ビーチワース"],
+        "マールボロ":["ワイラウ・ヴァレー","アワテレ・ヴァレー","サザン・ヴァレーズ","ラパウラ","ブランクット"],
+        "セントラル・オタゴ":["ギブストン","バノックバーン","ベンディゴ","クロムウェル","ローバーン","アレクサンドラ","ワナカ"],
+        "ホークス・ベイ":["ギムレット・グラヴェルズ","ブリッジ・パ","テ・マタ","ハヴロック・ノース"],
+        "マーティンボロー":["テ・ムナ・ロード","マーティンボロー・テラス","グラッドストーン"],
+        "ネルソン":["モウテレ・ヒルズ","ワイメア・プレインズ"],
         "カンタベリー":["ノース・カンタベリー","ワイパラ・ヴァレー"],
-        "ステレンボッシュ":["シモンズバーグ","ヘルダーバーグ","デヴォン・ヴァレー"],
-        "スワートランド":["パールデバーグ","リーベック"],
-        "ウォーカー・ベイ":["ヘメル・アン・アード"],
+        "オークランド":["ワイヘキ・アイランド","クメウ","マタカナ"],
+        "ステレンボッシュ":["シモンズバーグ","ヘルダーバーグ","デヴォン・ヴァレー","ヨンカースフック","ボッテラリー","バンフック","ポルクドライ"],
+        "パール":["ウェリントン","シモンズバーグ・パール","ヴォール・パールデバーグ"],
+        "スワートランド":["パールデバーグ","リーベック","カスティールベルク","マームズベリー"],
+        "ウォーカー・ベイ":["ヘメル・アン・アード・ヴァレー","アッパー・ヘメル・アン・アード","ヘメル・アン・アード・リッジ","ボット・リヴァー"],
+        "コンスタンシア":["グルート・コンスタンシア","クライン・コンスタンシア"],
+        "エルギン":["グラボウ","ハイランズ"],
+        "フランシュック":["フランシュック・ヴァレー"],
         "ドウロ":["バイショ・コルゴ","シマ・コルゴ","ドウロ・スペリオール"],
-        "ヴィーニョ・ヴェルデ":["モンサン・エ・メルガッソ"],
-        "山梨":["勝沼","甲府","北杜","穂坂","牧丘"],
-        "長野":["塩尻","桔梗ヶ原","千曲川ワインバレー","高山村","小諸","東御","安曇野"],
-        "北海道":["余市","空知","岩見沢","三笠","十勝","富良野","函館"],
-        "山形":["上山","南陽","高畠","朝日町"],
-        "カヘティ":["ツィナンダリ","ムクザニ","キンズマラウリ"],
+        "ヴィーニョ・ヴェルデ":["モンサン・エ・メルガッソ","リマ","ソウザ","バイオン"],
+        "ダン":["セラ・ダ・エストレーラ","アルヴァ","シルゲイロス"],
+        "バイラーダ":["アナディア","メアリャーダ","カンタニェデ"],
+        "アレンテージョ":["ボルバ","レゲンゴス","ヴィディゲイラ","ポルタレグレ","エヴォラ"],
+        "山梨":["勝沼","甲府","北杜","韮崎","穂坂","牧丘","一宮","塩山","白百合","明野"],
+        "長野":["塩尻","桔梗ヶ原","千曲川ワインバレー","高山村","小諸","東御","上田","安曇野","池田町","松本","伊那谷","立科"],
+        "北海道":["余市","仁木","空知","岩見沢","三笠","栗沢","十勝","池田","富良野","函館","小樽","浦臼"],
+        "山形":["上山","南陽","高畠","朝日町","天童","鶴岡"],
+        "新潟":["角田浜","岩の原","南魚沼"],
+        "岩手":["花巻","大迫","葛巻","紫波"],
+        "カヘティ":["ツィナンダリ","ムクザニ","キンズマラウリ","ナパレウリ","クヴァレリ","マナヴィ","アカシェニ","テラヴィ"],
         "サセックス":["ウェスト・サセックス","イースト・サセックス"],
-        "トカイ":["マード","タリヤ","トカイ"],
-        "ヴァレー":["シオン","シエール"],
-        "ヴォー":["ラヴォー","ラ・コート","シャブレ"],
-        "ナイアガラ・ペニンシュラ":["ビームスヴィル・ベンチ","トゥエンティ・マイル・ベンチ","ナイアガラ・オン・ザ・レイク"]
+        "ケント":["ノース・ダウンズ","カンタベリー・ケント"],
+        "ハンプシャー":["ミオン・ヴァレー","テスト・ヴァレー"],
+        "サントリーニ":["ピルゴス","メガロホリ","イア","カマリ"],
+        "ナウサ":["ヤナコホリ","トリロフォス","フィティア"],
+        "ネメア":["クツィ","ギムノ","アスプロカンボス"],
+        "トカイ":["マード","タリヤ","トルチュヴァ","エルデーベーニェ","ボドログケレストゥール"],
+        "エゲル":["ナジ・エゲド"],
+        "ヴァレー":["シオン","シエール","マルティニ","フュリ","ヴェトロ"],
+        "ヴォー":["ラヴォー","デザレ","カラマン","ラ・コート","シャブレ"],
+        "ナイアガラ・ペニンシュラ":["ビームスヴィル・ベンチ","トゥエンティ・マイル・ベンチ","ショート・ヒルズ・ベンチ","ナイアガラ・オン・ザ・レイク","セント・デイヴィッズ・ベンチ"],
+        "オカナガン・ヴァレー":["ナラマタ・ベンチ","オカナガン・フォールズ","オリヴァー","オソヨス","ブラック・セージ・ベンチ"]
       },
       appearance: [
         { key: "intensity", label: "Intensity（濃淡）", multi: false, options: ["pale（淡い）","medium（中程度）","deep（濃い）"] },
@@ -632,11 +669,18 @@
 
     const ALL_VARIETIES = [...new Set(Object.values(MASTER.varietiesByType).flat())];
     const OFFICIAL_VARIETY_LIST = ALL_VARIETIES.join(" / "), OFFICIAL_COUNTRY_LIST = ALL_COUNTRIES.join(" / ");
+    function normalizeWineType(rawType) {
+      const s = String(rawType || "").trim();
+      if (MASTER.wineTypes.includes(s)) return s;
+      if (s === "酒精強化" || s === "甘口" || s === "甘口ワイン" || s === "貴腐ワイン" || s === "デザートワイン") return "酒精強化・甘口";
+      return "";
+    }
     function normKeyText(str) {
       if (!str) return "";
       return String(str)
         .normalize("NFD")
         .replace(/[\u0300-\u036f]/g, "")
+        .normalize("NFC")
         .replace(/ß/g, "ss")
         .toLowerCase()
         .replace(/（.*?）|\(.*?\)/g, "")
@@ -646,6 +690,20 @@
         .replace(/ニオン/g, "ニヨン")
         .replace(/[・\s　\-−ー_.,、。＝=%0-9]/g, "")
         .trim();
+    }
+    function stripRegionSuffix(raw) {
+      let s = String(raw || "").trim();
+      if (!s) return "";
+      if (s !== "南西地方") s = s.replace(/(?:地方|地区|地域|エリア|生産地|州)$/, "");
+      if (s !== "北海道") s = s.replace(/[都道府県]$/, "");
+      return s.trim();
+    }
+    function stripSubRegionSuffix(raw) {
+      let s = String(raw || "").trim();
+      if (!s) return "";
+      s = s.replace(/\s*(?:AOC|AOP|IGP|DOCG|DOC|IGT|AVA|GI|WO|VQA|DAC)$/i, "");
+      if (s.length >= 3) s = s.replace(/[市町村区]$/, "");
+      return s.trim();
     }
     const VARIETY_SYNONYM_TO_CANON = {
       "ガルナツチヤ":"グルナッシュ","ガルナチヤ":"グルナッシュ","キヤノナウ":"グルナッシュ","シラ":"シラー/シラーズ","シラズ":"シラー/シラーズ",
@@ -675,6 +733,67 @@
       "glera":"グレーラ","prosecco":"グレーラ","malvasia":"マルヴォワジー","malvoisie":"マルヴォワジー",
       "xarello":"チャレッロ","xarelo":"チャレッロ","koshu":"甲州"
     };
+    const REGION_ALIAS_TO_CANON = {
+      "bordeaux":"ボルドー","burgundy":"ブルゴーニュ","bourgogne":"ブルゴーニュ","champagne":"シャンパーニュ",
+      "loire":"ロワール","loirevalley":"ロワール","ロワル渓谷":"ロワール",
+      "rhone":"ローヌ","rhonevalley":"ローヌ","valleedurhone":"ローヌ","ロヌ渓谷":"ローヌ","ロヌバレ":"ローヌ","コトデユロヌ地方":"ローヌ",
+      "alsace":"アルザス","provence":"プロヴァンス","languedocroussillon":"ラングドック・ルーション","ラングドツク":"ラングドック・ルーション",
+      "beaujolais":"ボージョレ","jura":"ジュラ","savoie":"サヴォワ","southwestfrance":"南西地方","sudouest":"南西地方","corsica":"コルシカ",
+      "piedmont":"ピエモンテ","piemonte":"ピエモンテ","tuscany":"トスカーナ","toscana":"トスカーナ","veneto":"ヴェネト",
+      "friuli":"フリウリ＝ヴェネツィア・ジュリア","friuliveneziagiulia":"フリウリ＝ヴェネツィア・ジュリア",
+      "trentinoaltoadige":"トレンティーノ＝アルト・アディジェ","lombardy":"ロンバルディア","lombardia":"ロンバルディア",
+      "emiliaromagna":"エミリア＝ロマーニャ","sicily":"シチリア","sicilia":"シチリア","puglia":"プーリア","campania":"カンパーニア",
+      "sardinia":"サルデーニャ","sardegna":"サルデーニャ","marche":"マルケ","umbria":"ウンブリア","abruzzo":"アブルッツォ","lazio":"ラツィオ",
+      "rioja":"リオハ","riberadelduero":"リベラ・デル・ドゥエロ","priorat":"プリオラート","riasbaixas":"リアス・バイシャス",
+      "rueda":"ルエダ","penedes":"ペネデス","jerez":"ヘレス","sherry":"ヘレス","lamancha":"ラ・マンチャ","navarra":"ナヴァーラ",
+      "jumilla":"フミーリャ","toro":"トロ","bierzo":"ビエルソ","basque":"バスク","paisvasco":"バスク",
+      "mosel":"モーゼル","rheingau":"ラインガウ","pfalz":"ファルツ","rheinhessen":"ラインヘッセン","baden":"バーデン",
+      "franken":"フランケン","ahr":"アール","nahe":"ナーエ","wurttemberg":"ヴュルテンベルク",
+      "wachau":"ヴァッハウ","kamptal":"カンプタール","kremstal":"クレムスタール","weinviertel":"ヴァインフィアテル",
+      "burgenland":"ブルゲンラント","steiermark":"シュタイアーマルク","styria":"シュタイアーマルク","vienna":"ウィーン","wien":"ウィーン",
+      "california":"カリフォルニア","oregon":"オレゴン","washington":"ワシントン","newyork":"ニューヨーク",
+      "maipovalley":"マイポ・ヴァレー","casablancavalley":"カサブランカ・ヴァレー","colchaguavalley":"コルチャグア・ヴァレー",
+      "aconcaguavalley":"アコンカグア・ヴァレー","leydavalley":"レイダ・ヴァレー","cachapoalvalley":"カチャポアル・ヴァレー",
+      "maulevalley":"マウレ・ヴァレー","limarivalley":"リマリ・ヴァレー","centralvalley":"セントラル・ヴァレー",
+      "mendoza":"メンドーサ","salta":"サルタ","sanjuan":"サン・ファン","patagonia":"パタゴニア",
+      "barossavalley":"バロッサ・ヴァレー","edenvalley":"エデン・ヴァレー","mclarenvale":"マクラーレン・ヴェール","coonawarra":"クナワラ",
+      "clarevalley":"クレア・ヴァレー","adelaidehills":"アデレード・ヒルズ","margaretriver":"マーガレット・リヴァー",
+      "yarravalley":"ヤラ・ヴァレー","huntervalley":"ハンター・ヴァレー","morningtonpeninsula":"モーニントン・ペニンシュラ",
+      "tasmania":"タスマニア","rutherglen":"ラザグレン",
+      "marlborough":"マールボロ","centralotago":"セントラル・オタゴ","hawkesbay":"ホークス・ベイ","martinborough":"マーティンボロー",
+      "gisborne":"ギズボーン","nelson":"ネルソン","canterbury":"カンタベリー","カンタベリワイパラ":"カンタベリー","auckland":"オークランド",
+      "stellenbosch":"ステレンボッシュ","paarl":"パール","swartland":"スワートランド","walkerbay":"ウォーカー・ベイ",
+      "constantia":"コンスタンシア","elgin":"エルギン","franschhoek":"フランシュック","robertson":"ロバートソン",
+      "douro":"ドウロ","vinhoverde":"ヴィーニョ・ヴェルデ","dao":"ダン","bairrada":"バイラーダ","alentejo":"アレンテージョ","lisboa":"リスボア","madeira":"マデイラ",
+      "yamanashi":"山梨","nagano":"長野","hokkaido":"北海道","yamagata":"山形","niigata":"新潟","iwate":"岩手",
+      "kakheti":"カヘティ","sussex":"サセックス","kent":"ケント","hampshire":"ハンプシャー","santorini":"サントリーニ",
+      "naoussa":"ナウサ","nemea":"ネメア","tokaj":"トカイ","valais":"ヴァレー","vaud":"ヴォー",
+      "niagarapeninsula":"ナイアガラ・ペニンシュラ","okanaganvalley":"オカナガン・ヴァレー"
+    };
+    const SUBREGION_ALIAS_TO_CANON = {
+      "northernrhone":"ローヌ北部","southernrhone":"ローヌ南部",
+      "coterotie":"コート・ロティ","condrieu":"コンドリュー","saintjoseph":"サン・ジョセフ","hermitage":"エルミタージュ",
+      "crozeshermitage":"クローズ・エルミタージュ","cornas":"コルナス","chateauneufdupape":"シャトーヌフ・デュ・パプ",
+      "gigondas":"ジゴンダス","vacqueyras":"ヴァケラス","tavel":"タヴェル","cotesdurhone":"コート・デュ・ローヌ",
+      "cotesdurhonevillages":"コート・デュ・ローヌ・ヴィラージュ","rasteau":"ラストー","beaumesdevenise":"ボーム・ド・ヴニーズ",
+      "medoc":"メドック","hautmedoc":"オー・メドック","saintestephe":"サン・テステフ","pauillac":"ポイヤック",
+      "saintjulien":"サン・ジュリアン","margaux":"マルゴー","pessacleognan":"ペサック・レオニャン","graves":"グラーヴ",
+      "sauternes":"ソーテルヌ","barsac":"バルサック","saintemilion":"サン・テミリオン","pomerol":"ポムロール",
+      "chablis":"シャブリ","gevreychambertin":"ジュヴレ・シャンベルタン","chambollemusigny":"シャンボール・ミュジニー",
+      "vosneromanee":"ヴォーヌ・ロマネ","nuitsaintgeorges":"ニュイ・サン・ジョルジュ","meursault":"ムルソー",
+      "pulignymontrachet":"ピュリニー・モンラッシェ","chassagnemontrachet":"シャサーニュ・モンラッシェ",
+      "pommard":"ポマール","volnay":"ヴォルネイ","pouillyfuisse":"プイィ・フュイッセ",
+      "sancerre":"サンセール","pouillyfume":"プイィ・フュメ","vouvray":"ヴーヴレ","chinon":"シノン","savennieres":"サヴニエール",
+      "barolo":"バローロ","barbaresco":"バルバレスコ","chianti":"キャンティ","chianticlassico":"キャンティ・クラシコ",
+      "brunellodimontalcino":"ブルネッロ・ディ・モンタルチーノ","bolgheri":"ボルゲリ","soave":"ソアーヴェ",
+      "valpolicella":"ヴァルポリチェッラ","amarone":"アマローネ・デッラ・ヴァルポリチェッラ","franciacorta":"フランチャコルタ","etna":"エトナ",
+      "napa":"ナパ・ヴァレー","napavalley":"ナパ・ヴァレー","ナパ":"ナパ・ヴァレー","oakville":"オークヴィル","rutherford":"ラザフォード",
+      "sonoma":"ソノマ","sonomacounty":"ソノマ","sonomacoast":"ソノマ・コースト","russianrivervalley":"ロシアン・リヴァー・ヴァレー",
+      "pasorobles":"パソ・ロブレス","santabarbara":"サンタ・バーバラ","staritahills":"サンタ・リタ・ヒルズ",
+      "willamettevalley":"ウィラメット・ヴァレー","columbiavalley":"コロンビア・ヴァレー","wallawallavalley":"ワラワラ・ヴァレー",
+      "fingerlakes":"フィンガー・レイクス","ucovalley":"ウコ・ヴァレー","waipara":"ワイパラ・ヴァレー","ワイパラ":"ワイパラ・ヴァレー",
+      "hemelenaarde":"ヘメル・アン・アード・ヴァレー","gimblettgravels":"ギムレット・グラヴェルズ","katsunuma":"勝沼","shiojiri":"塩尻","yoichi":"余市"
+    };
     function normalizeVarietyToMaster(raw, wineType) {
       const s = String(raw || "").trim(); if (!s) return ""; if (ALL_VARIETIES.includes(s)) return s;
       const key = normKeyText(s.split(/[/／,、]/)[0].trim());
@@ -684,28 +803,51 @@
       return s;
     }
     function normalizeRegionToMaster(raw, country) {
-      const s = String(raw || "").trim(); if (!s) return ""; const key = normKeyText(s);
-      for (const r of (MASTER.regionsByCountry[country] || [])) { if (normKeyText(r) === key) return r; }
-      return s;
+      const s = String(raw || "").trim(); if (!s) return "";
+      const stripped = stripRegionSuffix(s), key = normKeyText(stripped || s);
+      const list = country && MASTER.regionsByCountry[country] ? MASTER.regionsByCountry[country] : Object.values(MASTER.regionsByCountry).flat();
+      if (REGION_ALIAS_TO_CANON[key] && list.includes(REGION_ALIAS_TO_CANON[key])) return REGION_ALIAS_TO_CANON[key];
+      for (const r of list) { if (normKeyText(r) === key) return r; }
+      if (REGION_ALIAS_TO_CANON[key] && !country) return REGION_ALIAS_TO_CANON[key];
+      return stripped || s;
     }
     function normalizeSubRegionToMaster(raw, region) {
-      const s = String(raw || "").trim(); if (!s) return ""; const key = normKeyText(s);
-      for (const sr of (MASTER.subRegionsByRegion[region] || [])) { if (normKeyText(sr) === key) return sr; }
-      return s;
+      const s = String(raw || "").trim(); if (!s) return "";
+      const stripped = stripSubRegionSuffix(s), key = normKeyText(stripped || s);
+      const cands = MASTER.subRegionsByRegion[region] || [];
+      const aliasHit = SUBREGION_ALIAS_TO_CANON[key];
+      if (aliasHit && (cands.length === 0 || cands.includes(aliasHit))) return aliasHit;
+      for (const sr of cands) { if (normKeyText(sr) === key) return sr; }
+      return aliasHit || stripped || s;
+    }
+    function findParentRegionBySubRegion(rawSub, country) {
+      const s = String(rawSub || "").trim(); if (!s) return null;
+      const stripped = stripSubRegionSuffix(stripRegionSuffix(s)), key = normKeyText(stripped || s);
+      const aliasCanon = SUBREGION_ALIAS_TO_CANON[key] || "";
+      const aliasKey = aliasCanon ? normKeyText(aliasCanon) : "";
+      const regionPool = (country && MASTER.regionsByCountry[country]) ? MASTER.regionsByCountry[country] : Object.keys(MASTER.subRegionsByRegion);
+      for (const reg of regionPool) {
+        const subs = MASTER.subRegionsByRegion[reg] || [];
+        const hit = subs.find(sr => { const sk = normKeyText(sr); return sk === key || (aliasKey && sk === aliasKey); });
+        if (hit) return { region: reg, subRegion: hit };
+      }
+      return null;
     }
     function normalizeAiRegionHierarchy(country, rawRegion, rawSubRegion) {
-      let region = normalizeRegionToMaster(rawRegion, country), subRegion = String(rawSubRegion || "").trim();
-      const countryRegions = MASTER.regionsByCountry[country] || [];
-      if (region && !countryRegions.includes(region)) {
-        const regKey = normKeyText(region);
-        for (const cr of countryRegions) {
-          const subs = MASTER.subRegionsByRegion[cr] || [];
-          const hit = subs.find(sr => normKeyText(sr) === regKey);
-          if (hit) {
-            if (!subRegion) subRegion = hit;
-            region = cr;
-            break;
-          }
+      const countryRegions = (country && MASTER.regionsByCountry[country]) ? MASTER.regionsByCountry[country] : [];
+      let region = normalizeRegionToMaster(rawRegion, country);
+      let subRegion = String(rawSubRegion || "").trim();
+
+      const regIsKnown = region && (countryRegions.length > 0 ? countryRegions.includes(region) : Object.values(MASTER.regionsByCountry).flat().includes(region));
+      if (!regIsKnown) {
+        const bySub = subRegion ? findParentRegionBySubRegion(subRegion, country) : null;
+        const byReg = region ? findParentRegionBySubRegion(region, country) : null;
+        if (bySub) {
+          region = bySub.region;
+          subRegion = bySub.subRegion;
+        } else if (byReg) {
+          region = byReg.region;
+          if (!subRegion) subRegion = byReg.subRegion;
         }
       }
       if (region && subRegion) {
@@ -724,7 +866,7 @@
       if (lower.includes("too old")) return opts[3];
       return "";
     }
-    const getAllowedColorLabels = (t) => t === "スパークリング" ? ["白","ロゼ","赤"] : (t === "酒精強化" ? ["白","赤"] : [t]);
+    const getAllowedColorLabels = (t) => (t === "スパークリング" || t === "酒精強化・甘口" || t === "酒精強化") ? ["白","ロゼ","赤"] : [t];
     const getPrimaryCountriesFor = (t, v) => (v && VARIETY_COUNTRIES[v]) ? VARIETY_COUNTRIES[v] : (MASTER.countriesByType[t] || []);
     const cleanTechnicalDataText = (text) => !text ? "" : String(text).split(/\r?\n/).filter(l => { const t = l.trim(); return t && !/[:：]\s*(確認不可|非公開|不明|情報なし|記載なし|該当なし|データなし|N\/A|null)\s*[。.]?$/i.test(t); }).join("\n").trim();
     const isValidHttpUrl = (u) => typeof u === "string" && /^https?:\/\/\S+$/i.test(u.trim());
@@ -788,7 +930,7 @@
     })();
 
     let toastTimer = null;
-    function showToast(msg) { const el = document.getElementById("toast"); el.textContent = msg; el.classList.remove("hidden"); clearTimeout(toastTimer); toastTimer = setTimeout(() => el.classList.add("hidden"), 3500); }
+    function showToast(msg) { const el = document.getElementById("toast"); el.textContent = stripEndPeriod(msg); el.classList.remove("hidden"); clearTimeout(toastTimer); toastTimer = setTimeout(() => el.classList.add("hidden"), 3500); }
     const lightboxEl = document.getElementById("imageLightbox");
     function openImageLightbox(src, caption = "") { if (!src) return; document.getElementById("lightboxImg").src = src; document.getElementById("lightboxCaption").textContent = caption; lightboxEl.classList.remove("hidden"); }
     function closeImageLightbox() { lightboxEl.classList.add("hidden"); document.getElementById("lightboxImg").src = ""; }
@@ -844,11 +986,13 @@
       el.addEventListener("input", () => { const c = el.value.replace(/[０-９]/g, s => String.fromCharCode(s.charCodeAt(0) - 0xFEE0)).replace(/[^0-9]/g, ""); if (el.value !== c) el.value = c; });
     });
 
-    async function postToGasWithRetry(gasUrl, payloadObj, retries = 0, timeoutMs = 90000) {
+    const LONG_GAS_ACTIONS = new Set(["save","upload_group_photo","upload_bottle_photos","upload_glass_photo","delete","trash_drive_files","publish_share","delete_share","sync_share_filename"]);
+    async function postToGasWithRetry(gasUrl, payloadObj, retries = 0, timeoutMs = null) {
+      const effectiveTimeout = timeoutMs || (payloadObj && LONG_GAS_ACTIONS.has(payloadObj.action) ? 180000 : 90000);
       for (let attempt = 0; attempt <= retries; attempt++) {
         let timedOut = false;
         const controller = new AbortController();
-        const tid = setTimeout(() => { timedOut = true; controller.abort(); }, timeoutMs);
+        const tid = setTimeout(() => { timedOut = true; controller.abort(); }, effectiveTimeout);
         try {
           const res = await fetch(gasUrl, { method: "POST", headers: { "Content-Type": "text/plain;charset=utf-8" }, body: JSON.stringify(payloadObj), signal: controller.signal });
           const rawText = await res.text();
@@ -880,8 +1024,19 @@
     }
     function parsePositiveIntPrice(val) {
       if (val === null || val === undefined) return "";
-      const ascii = String(val).replace(/[０-９．，]/g, s => String.fromCharCode(s.charCodeAt(0) - 0xFEE0)).replace(/[,円¥￥\s]/g, "");
-      const m = ascii.match(/(\d+(?:\.\d+)?)/);
+      const s = String(val).replace(/[０-９．，]/g, ch => String.fromCharCode(ch.charCodeAt(0) - 0xFEE0)).replace(/[,円¥￥\s　]/g, "");
+      if (!s) return "";
+      if (s.includes("万") || s.includes("千")) {
+        let total = 0, rest = s;
+        const manM = rest.match(/(\d+(?:\.\d+)?)万/);
+        if (manM) { total += Number(manM[1]) * 10000; rest = rest.slice(rest.indexOf("万") + 1); }
+        const senM = rest.match(/(\d+(?:\.\d+)?)千/);
+        if (senM) { total += Number(senM[1]) * 1000; rest = rest.slice(rest.indexOf("千") + 1); }
+        const tailM = rest.match(/^(\d+(?:\.\d+)?)/);
+        if (tailM) total += Number(tailM[1]);
+        return (Number.isFinite(total) && total > 0) ? String(Math.round(total)) : "";
+      }
+      const m = s.match(/(\d+(?:\.\d+)?)/);
       if (!m) return "";
       const n = Number(m[1]);
       return (Number.isFinite(n) && n > 0) ? String(Math.round(n)) : "";
@@ -951,8 +1106,9 @@
               wines: parsed.wines.slice(0, MAX_BOTTLES).map((w, idx) => {
                 const def = createWineEntry(idx + 1), cn = { ...def.conclusions, ...(w.conclusions || {}) };
                 cn.readiness = migrateReadinessValue(cn.readiness || cn.ageing); delete cn.ageing;
+                const migratedType = normalizeWineType(w.wineType) || "赤";
                 return {
-                  ...def, ...w, bottleNo: Number.isInteger(w.bottleNo) && w.bottleNo > 0 ? w.bottleNo : (idx + 1), originalDate: "",
+                  ...def, ...w, wineType: migratedType, bottleNo: Number.isInteger(w.bottleNo) && w.bottleNo > 0 ? w.bottleNo : (idx + 1), originalDate: "",
                   appearance: { ...def.appearance, ...(w.appearance || {}) }, aroma: { ...def.aroma, ...(w.aroma || {}) },
                   palate: { ...def.palate, ...(w.palate || {}), sameAsNose: false }, conclusions: cn, guess: { ...def.guess, ...(w.guess || {}) }, info: { ...def.info, ...(w.info || {}) },
                   photos: { front: [], back: [] }, existingSavedPhotos: dedupePhotoMetaList((w.existingSavedPhotos || []).filter(p => p && !p.isGroup)),
@@ -973,9 +1129,10 @@
     function markWineDirty(w) { if (!w) return; if (w.saved) w.saved = false; if (w.notionPageId) w.pendingSaveId = ""; }
     function markAllNonEmptyWinesDirty() { flight.wines.forEach(w => { if (!isEntryEmpty(w)) markWineDirty(w); }); }
     function setWineTypeWithCleanup(w, newType, markTouched = false) {
-      if (!w || !MASTER.wineTypes.includes(newType)) return;
-      w.wineType = newType; if (markTouched) w.wineTypeTouched = true;
-      const allowed = getAllowedColorLabels(newType);
+      const normalized = normalizeWineType(newType);
+      if (!w || !normalized) return;
+      w.wineType = normalized; if (markTouched) w.wineTypeTouched = true;
+      const allowed = getAllowedColorLabels(normalized);
       w.colors = (w.colors || []).filter(c => allowed.some(lbl => c.startsWith(`${lbl}:`)));
       markWineDirty(w);
     }
@@ -1036,7 +1193,7 @@
 
     async function fetchCurrentLocation(manual = false) {
       const statusEl = document.getElementById("geoStatus");
-      if (!navigator.geolocation) { if (manual) { statusEl.textContent = "位置情報取得に未対応のブラウザです。"; statusEl.classList.remove("hidden"); } return; }
+      if (!navigator.geolocation) { if (manual) { statusEl.textContent = "位置情報取得に未対応のブラウザです"; statusEl.classList.remove("hidden"); } return; }
       statusEl.textContent = "📡 現在地（町名まで）を取得しています..."; statusEl.classList.remove("hidden");
       navigator.geolocation.getCurrentPosition(async (pos) => {
         const lat = Number(pos.coords.latitude.toFixed(6)), lng = Number(pos.coords.longitude.toFixed(6)), prevLoc = flight.common.locationName, prevMap = flight.common.mapUrl;
@@ -1494,7 +1651,7 @@
     document.getElementById("guessPhotoInput").addEventListener("change", async (e) => {
       if (isAppBusy()) { e.target.value = ""; return; }
       const files = Array.from(e.target.files || []); e.target.value = "";
-      for (const f of files) { if (flight.guessPhotos.length >= MAX_GUESS_PHOTOS) { showToast(`最大${MAX_GUESS_PHOTOS}枚までです`); break; } try { flight.guessPhotos.push(await resizeImageToJpeg(f, 1600, 0.84)); } catch { showToast("読込失敗"); } }
+      for (const f of files) { if (flight.guessPhotos.length >= MAX_GUESS_PHOTOS) { showToast(`最大${MAX_GUESS_PHOTOS}枚までです`); break; } try { flight.guessPhotos.push(await resizeImageToJpeg(f, 1600, 0.84)); } catch { showToast("❌ 画像の読込に失敗しました"); } }
       persistMediaNow(); renderGuessPhotoSlots();
     });
     function renderGroupPhotoSlots() {
@@ -1559,7 +1716,7 @@
         let added = 0;
         for (const f of files) {
           if (flight.groupPhotos[key].length >= MAX_PHOTOS_PER_SIDE) { showToast(`各面最大${MAX_PHOTOS_PER_SIDE}枚までです`); break; }
-          try { flight.groupPhotos[key].push(await resizeImageToJpeg(f, 2400, 0.85)); flight.groupAnalyzedDone = false; added++; } catch { showToast("読込失敗"); }
+          try { flight.groupPhotos[key].push(await resizeImageToJpeg(f, 2400, 0.85)); flight.groupAnalyzedDone = false; added++; } catch { showToast("❌ 画像の読込に失敗しました"); }
         }
         if (added > 0) { markAllNonEmptyWinesDirty(); saveDraft(); }
         persistMediaNow(); renderGroupPhotoSlots(); renderBottleBar();
@@ -1567,7 +1724,7 @@
       document.getElementById(`single${cap}Input`).addEventListener("change", async (e) => {
         if (isAppBusy()) { e.target.value = ""; return; }
         const files = Array.from(e.target.files || []); e.target.value = ""; const w = currentWine(), arr = w.photos[key];
-        for (const f of files) { if (arr.length >= MAX_PHOTOS_PER_SIDE) { showToast(`各面最大${MAX_PHOTOS_PER_SIDE}枚までです`); break; } try { arr.push(await resizeImageToJpeg(f, 1400, 0.82)); markWineDirty(w); } catch { showToast("読込失敗"); } }
+        for (const f of files) { if (arr.length >= MAX_PHOTOS_PER_SIDE) { showToast(`各面最大${MAX_PHOTOS_PER_SIDE}枚までです`); break; } try { arr.push(await resizeImageToJpeg(f, 1400, 0.82)); markWineDirty(w); } catch { showToast("❌ 画像の読込に失敗しました"); } }
         saveDraft(); persistMediaNow(); renderSinglePhotoSlots(); renderBottleBar();
       });
     });
@@ -1598,7 +1755,7 @@
                 if (res.status !== "ok" || (res.trashedCount || 0) < 1) throw new Error(res.message || "Googleドライブ上の削除に失敗しました");
                 rm(res.alreadyGoneCount > 0 ? "すでにDrive上から削除されていたため画面から外しました" : "グラス写真をゴミ箱へ移動しました");
               } catch (err) {
-                showToast(`削除失敗: ${err.message}`);
+                showToast(`❌ 削除失敗: ${stripEndPeriod(err.message)}`);
               } finally { leaveBusy(); }
             }, { okText: "ゴミ箱へ移動" });
           } else {
@@ -1611,7 +1768,7 @@
     document.getElementById("glassPhotoInput").addEventListener("change", async (e) => {
       if (isAppBusy()) { e.target.value = ""; return; }
       const files = Array.from(e.target.files || []); e.target.value = "";
-      for (const f of files) { if (flight.glassPhotos.length >= MAX_GLASS_PHOTOS) { showToast(`グラス写真は最大${MAX_GLASS_PHOTOS}枚までです`); break; } try { flight.glassPhotos.push({ ...(await resizeImageToJpeg(f, 1400, 0.82)), saved: false }); } catch { showToast("読込失敗"); } }
+      for (const f of files) { if (flight.glassPhotos.length >= MAX_GLASS_PHOTOS) { showToast(`グラス写真は最大${MAX_GLASS_PHOTOS}枚までです`); break; } try { flight.glassPhotos.push({ ...(await resizeImageToJpeg(f, 1400, 0.82)), saved: false }); } catch { showToast("❌ 画像の読込に失敗しました"); } }
       persistMediaNow(); renderGlassPhotos();
     });
     async function uploadUnsavedGlassPhotos(gasUrl, statusEl) {
@@ -1633,10 +1790,18 @@
       const gasUrl = localStorage.getItem(GAS_URL_KEY); if (!gasUrl) { showToast("GAS URLを設定してください"); openSettingsModal(); return; }
       const st = document.getElementById("glassStatusMsg"); enterBusy();
       try { const u = await uploadUnsavedGlassPhotos(gasUrl, st); st.classList.remove("hidden"); st.innerHTML = `✅ 日別フォルダに保存しました` + (u ? ` → <a href="${escapeHtml(u)}" target="_blank" rel="noopener noreferrer" class="underline text-blue-700">Googleドライブを開く</a>` : ""); showToast("グラス写真を保存しました"); }
-      catch (err) { st.classList.remove("hidden"); st.textContent = `❌ エラー: ${err.message}`; }
+      catch (err) { st.classList.remove("hidden"); st.textContent = `❌ エラー: ${stripEndPeriod(err.message)}`; }
       finally { leaveBusy(); renderGlassPhotos(); }
     });
 
+    const TECH_LOOP_WAIT_MS = 13000;
+    const OFFICIAL_REGION_PROMPT_GUIDE = [
+      "フランス: ボルドー / ブルゴーニュ / シャンパーニュ / ロワール / ローヌ / アルザス / プロヴァンス / ラングドック・ルーション / ボージョレ / ジュラ / サヴォワ / 南西地方 / コルシカ",
+      "イタリア: ピエモンテ / トスカーナ / ヴェネト / フリウリ＝ヴェネツィア・ジュリア / トレンティーノ＝アルト・アディジェ / ロンバルディア / エミリア＝ロマーニャ / シチリア / プーリア / カンパーニア / サルデーニャ / マルケ / ウンブリア / アブルッツォ / ラツィオ",
+      "スペイン: リオハ / リベラ・デル・ドゥエロ / プリオラート / リアス・バイシャス / ルエダ / ペネデス / ヘレス / ラ・マンチャ / ナヴァーラ / フミーリャ / トロ / ビエルソ / バスク",
+      "アメリカ: カリフォルニア / オレゴン / ワシントン / ニューヨーク",
+      "日本: 山梨 / 長野 / 北海道 / 山形 / 新潟 / 岩手 / 栃木 / 大阪 / 島根 / 広島 / 宮崎"
+    ].join(" ; ");
     function simpleHashStr(str) {
       let h1 = 0x811c9dc5, h2 = 0x01000193;
       for (let i = 0; i < str.length; i++) {
@@ -1706,7 +1871,7 @@
           if (!res.ok) {
             const errText = await res.text(); let msg = errText;
             try { const j = JSON.parse(errText); if (j.error && j.error.message) msg = j.error.message; } catch {}
-            lastError = `Gemini API Error (${res.status}): ${msg}`;
+            lastError = stripEndPeriod(`Gemini API Error (${res.status}): ${msg}`);
             if (res.status === 503 && attempt === 0) continue;
             const err = new Error(lastError); err.httpStatus = res.status; err.errorRaw = errText; throw err;
           }
@@ -1741,19 +1906,20 @@
           if (parsed !== null) return opt.returnMeta ? { data: parsed, groundingChunks, supportedChunkCounts } : parsed;
           lastError = `AIからの応答が空でした（理由: ${finishReason || "不明"}）`;
         } catch (fetchErr) {
-          if (timedOut) throw new Error("AI解析が5分以内に完了せずタイムアウトしました。");
+          if (timedOut) throw new Error("AI解析が5分以内に完了せずタイムアウトしました");
           const isAbort = fetchErr && (fetchErr.name === "AbortError" || /abort|load failed/i.test(String(fetchErr.message || "")));
           if (isAbort && attempt === 0) { lastError = "通信中断・再試行中..."; if (onProgress) onProgress(Math.floor((Date.now() - startedAt) / 1000), "通信再試行中..."); continue; }
-          if (isAbort) throw new Error("通信が中断されました（解析中は画面を開いたままにしてください）。");
+          if (isAbort) throw new Error("通信が中断されました（解析中は画面を開いたままにしてください）");
           throw fetchErr;
         } finally { clearTimeout(timeoutId); clearInterval(timer); }
       }
-      throw new Error(lastError || "AIからの応答が空でした。");
+      throw new Error(lastError || "AIからの応答が空でした");
     }
 
     function applyAiResultToWine(w, ai, overwriteEmptyOnly = true) {
       if (!ai) return; markWineDirty(w);
-      if (ai.wineType && MASTER.wineTypes.includes(ai.wineType) && (!overwriteEmptyOnly || !w.wineTypeTouched)) setWineTypeWithCleanup(w, ai.wineType, false);
+      const normType = normalizeWineType(ai.wineType);
+      if (normType && (!overwriteEmptyOnly || !w.wineTypeTouched)) setWineTypeWithCleanup(w, normType, false);
       if (ai.wineName && (!overwriteEmptyOnly || isPlaceholderWineName(w.info.wineName))) { w.info.wineName = String(ai.wineName).trim(); w.info.technicalTriedName = ""; }
       if (ai.vintage && (!overwriteEmptyOnly || !w.info.vintage)) w.info.vintage = String(ai.vintage).trim();
       if (ai.country && (!overwriteEmptyOnly || !w.info.country)) w.info.country = normalizeCountryName(ai.country);
@@ -1778,9 +1944,9 @@
         "添付された写真から各ワインのブラインド予想情報を順番どおり最大20本まで抽出し、JSONで出力してください。",
         `国名は可能な限り次から選択してください: ${OFFICIAL_COUNTRY_LIST}`,
         `品種は可能な限り次の一覧の表記そのままで返すこと（一覧に無ければ一般的な日本語表記）: ${OFFICIAL_VARIETY_LIST}`,
-        "産地は2階層で出力すること：region は地域（広域）（例: ボルドー / ブルゴーニュ / カリフォルニア / ピエモンテ / リオハ）、subRegion は詳細産地・アペラシオン（例: ポイヤック / シャブリ / ナパ・ヴァレー / バローロ、未記載なら null）。アメリカは region に カリフォルニア / オレゴン / ワシントン / ニューヨーク を使うこと。",
+        `産地は2階層で出力すること：region は地域（広域）（例: ${OFFICIAL_REGION_PROMPT_GUIDE}。末尾に「地方・県・府・州」は付けないこと）、subRegion は詳細産地・アペラシオン（例: ポイヤック / シャブリ / クローズ・エルミタージュ / ナパ・ヴァレー / バローロ / 塩尻、未記載なら null）。フランス・ローヌ系は region を必ず「ローヌ」とし、北部・南部や村名は subRegion に入れること。`,
         "ノンヴィンテージは vintage を \"NV\"、不明な項目は null にしてください。",
-        '{"guesses":[{"number":1,"wineType":"赤|白|ロゼ|オレンジ|スパークリング|酒精強化","variety":"品種","country":"国名","region":"地域（広域）","subRegion":"詳細産地・アペラシオン","vintage":"2021またはNV","abv":13.5,"price":4000,"memo":"根拠メモ"}]}'
+        '{"guesses":[{"number":1,"wineType":"赤|白|ロゼ|オレンジ|スパークリング|酒精強化・甘口","variety":"品種","country":"国名","region":"地域（広域）","subRegion":"詳細産地・アペラシオン","vintage":"2021またはNV","abv":13.5,"price":4000,"memo":"根拠メモ"}]}'
       ].join("\n");
       const parts = [{ text: prompt }]; photos.forEach((p, idx) => { parts.push({ text: `【メモ写真 #${idx + 1}】` }); parts.push({ inline_data: { mime_type: "image/jpeg", data: p.base64 } }); });
       const parsed = await callGeminiDirectStream(cfg.apiKey, cfg.model, parts, { jsonMode: true, thinkingLevel: cfg.thinkingLevel }, onProgress);
@@ -1798,7 +1964,8 @@
         const summary = [];
         for (let i = 0; i < targetLen; i++) {
           const g = detected[i] || {}, w = flight.wines[i]; markWineDirty(w);
-          if (g.wineType && MASTER.wineTypes.includes(g.wineType) && !w.wineTypeTouched) setWineTypeWithCleanup(w, g.wineType, false);
+          const normType = normalizeWineType(g.wineType);
+          if (normType && !w.wineTypeTouched) setWineTypeWithCleanup(w, normType, false);
           if (g.country) w.guess.country = normalizeCountryName(g.country);
           if (g.variety) w.guess.variety = normalizeVarietyToMaster(g.variety, w.wineType);
           if (g.region || g.subRegion) {
@@ -1812,8 +1979,8 @@
           if (g.memo) w.guess.memo = String(g.memo);
           summary.push(`<div><b>#${getEffectiveBottleNo(w, i)} (${w.wineType})</b>: ${escapeHtml([w.guess.variety, w.guess.country, w.guess.region, w.guess.subRegion, w.guess.vintage, w.guess.abv ? `${w.guess.abv}%` : ""].filter(Boolean).join(" / ") || "-")}</div>`);
         }
-        saveDraft(); renderAll(); st.innerHTML = `<div class="font-bold text-emerald-700">✅ ${targetLen}本分のブラインド予想を読取完了しました！</div>` + summary.join(""); showToast(`${targetLen}本分の予想を読取しました`);
-      } catch (err) { st.textContent = `❌ 読取エラー: ${err.message}`; }
+        saveDraft(); renderAll(); st.innerHTML = `<div class="font-bold text-emerald-700">✅ ${targetLen}本分のブラインド予想を読取完了しました</div>` + summary.join(""); showToast(`${targetLen}本分の予想を読取しました`);
+      } catch (err) { st.textContent = `❌ 読取エラー: ${stripEndPeriod(err.message)}`; }
       finally { await releaseWakeLock(); btn.textContent = "✨ 写真からブラインド予想を一括読取"; leaveBusy(); }
     });
 
@@ -1823,9 +1990,9 @@
         "あなたはWSET Diploma保持者かつワインラベル解析の専門家です。添付の表・裏ラベル（ズーム・日本語シール・値札含む）を総合解析してJSONで抽出してください。",
         `国名は可能な限り次から選択してください: ${OFFICIAL_COUNTRY_LIST}`,
         `品種は可能な限り次の一覧の表記そのままで返すこと（一覧に無ければ一般的な日本語表記・ブレンド比率は含めない）: ${OFFICIAL_VARIETY_LIST}`,
-        "産地は2階層で出力すること：region は地域（広域）（例: ボルドー / ブルゴーニュ / カリフォルニア / ピエモンテ / トスカーナ）、subRegion は詳細産地・アペラシオン（例: ポイヤック / ムルソー / ナパ・ヴァレー / バローロ、無ければ null）。アメリカは region に カリフォルニア / オレゴン / ワシントン / ニューヨーク を使い、ナパ・ヴァレーやソノマ等は subRegion に入れること。",
+        `産地は2階層で出力すること：region は地域（広域）（主要国の公式表記: ${OFFICIAL_REGION_PROMPT_GUIDE}。末尾に「地方・県・府・州」は付けないこと）、subRegion は詳細産地・アペラシオン（例: ポイヤック / ムルソー / クローズ・エルミタージュ / ナパ・ヴァレー / バローロ / 塩尻、無ければ null）。フランス・ローヌ系は region を必ず「ローヌ」とし、ローヌ北部・南部や個別アペラシオンは subRegion に入れること。`,
         "ノンヴィンテージは vintage を \"NV\" とすること。price は値札シール等の価格表示が写真に写っている場合のみ日本円の整数を入れ、写っていなければ推測せず必ず null にすること。不明な項目は null にしてください。",
-        '{"wineName":"生産者名＋キュヴェ名","wineType":"赤|白|ロゼ|オレンジ|スパークリング|酒精強化","vintage":"2021またはNV","country":"国名","region":"地域（広域）","subRegion":"詳細産地・アペラシオン","variety":"品種","abv":13.5,"price":null,"importer":"輸入元"}'
+        '{"wineName":"生産者名＋キュヴェ名","wineType":"赤|白|ロゼ|オレンジ|スパークリング|酒精強化・甘口","vintage":"2021またはNV","country":"国名","region":"地域（広域）","subRegion":"詳細産地・アペラシオン","variety":"品種","abv":13.5,"price":null,"importer":"輸入元"}'
       ].join("\n");
       const res = await callGeminiDirectStream(cfg.apiKey, cfg.model, buildDirectPhotoParts(prompt, photos), { jsonMode: true, thinkingLevel: cfg.thinkingLevel }, onProgress);
       return Array.isArray(res) ? res[0] : (res && Array.isArray(res.wines) ? res.wines[0] : res);
@@ -1840,9 +2007,9 @@
         "3. 各ボトルについて最も鮮明な表ラベル写真の photoIndex（1始まり）とバウンディングボックス box_2d: [ymin, xmin, ymax, xmax]（0〜1000整数）を必ず返すこと。",
         `4. 国名は可能な限り次から選択すること: ${OFFICIAL_COUNTRY_LIST}`,
         `5. 品種は可能な限り次の一覧の表記そのままで返すこと（一覧に無ければ一般的な日本語表記・比率なし）: ${OFFICIAL_VARIETY_LIST}`,
-        "6. 産地は2階層で出力すること：region は地域（広域）（例: ボルドー / ブルゴーニュ / カリフォルニア / ピエモンテ）、subRegion は詳細産地・アペラシオン（例: ポイヤック / シャブリ / ナパ・ヴァレー / バローロ、無ければ null）。アメリカは region に カリフォルニア / オレゴン / ワシントン / ニューヨーク を使うこと。",
+        `6. 産地は2階層で出力すること：region は地域（広域）（主要国の公式表記: ${OFFICIAL_REGION_PROMPT_GUIDE}。末尾に「地方・県・府・州」は付けないこと）、subRegion は詳細産地・アペラシオン（例: ポイヤック / シャブリ / クローズ・エルミタージュ / ナパ・ヴァレー / バローロ / 塩尻、無ければ null）。フランス・ローヌ系は region を必ず「ローヌ」とし、北部・南部や個別アペラシオンは subRegion に入れること。`,
         "7. ノンヴィンテージは vintage を \"NV\" とすること。price は値札シール等の価格表示が写真に写っている場合のみ日本円の整数を入れ、写っていなければ推測せず必ず null にすること。不明は null にすること。",
-        '{"wines":[{"position":1,"photoIndex":1,"box_2d":[100,50,920,220],"wineName":"生産者名＋キュヴェ名","wineType":"赤|白|ロゼ|オレンジ|スパークリング|酒精強化","vintage":"2021またはNV","country":"国名","region":"地域（広域）","subRegion":"詳細産地・アペラシオン","variety":"品種","abv":13.5,"price":null,"importer":"輸入元"}]}'
+        '{"wines":[{"position":1,"photoIndex":1,"box_2d":[100,50,920,220],"wineName":"生産者名＋キュヴェ名","wineType":"赤|白|ロゼ|オレンジ|スパークリング|酒精強化・甘口","vintage":"2021またはNV","country":"国名","region":"地域（広域）","subRegion":"詳細産地・アペラシオン","variety":"品種","abv":13.5,"price":null,"importer":"輸入元"}]}'
       ].join("\n");
       const parsed = await callGeminiDirectStream(cfg.apiKey, cfg.model, buildDirectPhotoParts(prompt, photos), { jsonMode: true, thinkingLevel: cfg.thinkingLevel }, onProgress);
       return Array.isArray(parsed) ? parsed : (parsed.wines || []);
@@ -1876,12 +2043,19 @@
       }
       return { canFallback: false };
     }
+    function formatWineDescForTech(wine) {
+      return [wine.info.wineName ? `ワイン名: ${wine.info.wineName}` : "", wine.info.vintage ? `ヴィンテージ: ${wine.info.vintage}` : "", wine.wineType ? `タイプ: ${wine.wineType}` : "", wine.info.country ? `国: ${wine.info.country}` : "", wine.info.region ? `地域(広域): ${wine.info.region}` : "", wine.info.subRegion ? `詳細産地: ${wine.info.subRegion}` : "", wine.info.variety ? `品種: ${wine.info.variety}` : "", wine.info.importer ? `輸入元: ${wine.info.importer}` : ""].filter(Boolean).join(" / ");
+    }
 
     async function fetchTechnicalDataSingleDirect(wine, onProgress) {
       const cfg = getGeminiConfigOrPrompt(); if (!cfg) throw new Error("Gemini APIキーが未設定です");
-      const desc = [wine.info.wineName ? `ワイン名: ${wine.info.wineName}` : "", wine.info.vintage ? `ヴィンテージ: ${wine.info.vintage}` : "", wine.wineType ? `タイプ: ${wine.wineType}` : "", wine.info.country ? `国: ${wine.info.country}` : "", wine.info.region ? `地域(広域): ${wine.info.region}` : "", wine.info.subRegion ? `詳細産地: ${wine.info.subRegion}` : "", wine.info.variety ? `品種: ${wine.info.variety}` : "", wine.info.importer ? `輸入元: ${wine.info.importer}` : ""].filter(Boolean).join(" / ");
+      const desc = formatWineDescForTech(wine);
       const needCountryList = !String(wine.info.country || "").trim();
       const needVarietyList = !String(wine.info.variety || "").trim();
+      const countryRegs = wine.info.country && MASTER.regionsByCountry[wine.info.country] ? MASTER.regionsByCountry[wine.info.country].join(" / ") : "";
+      const regionGuideLine = countryRegs
+        ? `region（地域（広域））は次から選択すること: ${countryRegs}`
+        : `region（地域（広域））は末尾に「地方・県・府・州」を付けず公式名を使うこと（主要例: ${OFFICIAL_REGION_PROMPT_GUIDE}）`;
       const basePromptLines = [
         "以下のワイン1本について公式テクニカルシートや生産者・日本正規輸入元の資料に基づき定量テクニカルデータを調査し、JSONのみで出力してください。",
         "【最重要ルール（捏造・推測の厳禁）】",
@@ -1889,7 +2063,7 @@
         "・対象ワインの実在が確認できない場合、類似名しか見つからない場合、または該当銘柄そのものの信頼できる資料が見つからない場合は、絶対に推測・創作・別銘柄へのすり替え・一般的な産地傾向での補完を行わず、必ず {\"found\":false,\"abv\":null,\"price\":null,\"importer\":null,\"variety\":null,\"country\":null,\"region\":null,\"subRegion\":null,\"vintage\":null,\"sourceTitle\":null,\"technicalData\":\"\"} を返すこと。",
         "【実在が確認できた場合の出力ルール】",
         "1. foundをtrueにし、technicalDataは確認できた項目だけを「・」の箇条書き（プレーンテキスト、**なし）でまとめる（候補: 品種/ブレンド比率、発酵容器と比率、樽熟成、瓶熟成期間、分析値、畑/土壌/樹齢、醸造特記事項）。確認不可・非公開の項目は行ごと省略すること。",
-        `2. 確実に確認できたabv・price（日本円の参考小売価格または希望小売価格の整数）・importer・variety・country${needCountryList ? `（${OFFICIAL_COUNTRY_LIST}）` : ""}・region（地域（広域））・subRegion（詳細産地・アペラシオン）・vintageのみ返すこと（不明なら必ずnull）。アメリカは region に カリフォルニア / オレゴン / ワシントン / ニューヨーク を使い、ナパ・ヴァレー等は subRegion に入れること。`,
+        `2. 確実に確認できたabv・price（日本円の参考小売価格または希望小売価格の整数）・importer・variety・country${needCountryList ? `（${OFFICIAL_COUNTRY_LIST}）` : ""}・region・subRegion（詳細産地・アペラシオン）・vintageのみ返すこと（不明なら必ずnull）。${regionGuideLine}。フランス・ローヌ系は region を必ず「ローヌ」とし、北部・南部や個別アペラシオンは subRegion に入れること。`,
         needVarietyList ? `3. 品種は可能な限り次の一覧の表記そのままで返すこと（一覧に無ければ一般的な日本語表記・比率なし）: ${OFFICIAL_VARIETY_LIST}` : "3. 品種は一般的な日本語表記（比率なし）で返すこと。",
         "4. 実際に検索参照した最も信頼性の高い公式サイト・インポーター等のサイト名をsourceTitleに返すこと。",
         `対象ワイン: ${desc}`,
@@ -1917,8 +2091,8 @@
             usedSearchFallback = true; fallbackReason = cls.reason;
             if (cls.immediateRecord) recordSearchSkip(cfg, cls.ttlMs, cls.reason);
             console.warn("[WebSearch Fallback]", err.message);
-            showToast(`⚠️ Web検索不可(${cls.reason})→AI知識モードで実行`);
-            if (onProgress) onProgress(0, `⚠️ Web検索不可(${cls.reason})→AI知識モードで生成中...`);
+            showToast(`⚠️ Web検索不可（${cls.reason}）のためAI知識モードで実行`);
+            if (onProgress) onProgress(0, `⚠️ Web検索不可（${cls.reason}）→AI知識モードで生成中...`);
             const fallbackPrompt = basePromptLines.concat(["【追加厳守】現在Web検索が利用できません。確実に実在を確信できる既知の銘柄でない限り、絶対に推測せず found: false を返してください。"]).join("\n");
             try {
               respObj = await callGeminiDirectStream(cfg.apiKey, cfg.model, [{ text: fallbackPrompt }], { jsonMode: true, useSearch: false, thinkingLevel: cfg.thinkingLevel, returnMeta: true }, onProgress);
@@ -1960,6 +2134,51 @@
       };
     }
 
+    async function fetchTechnicalDataBatchKnowledgeDirect(batchItems, cfg, fallbackReason, onProgress) {
+      const needCountryList = batchItems.some(it => !String(it.wine.info.country || "").trim());
+      const needVarietyList = batchItems.some(it => !String(it.wine.info.variety || "").trim());
+      const targetLines = batchItems.map(it => `[bottleNo=${it.dispNo}] ${formatWineDescForTech(it.wine)}`).join("\n");
+      const promptLines = [
+        `以下のワイン${batchItems.length}本それぞれについて、公式テクニカルシートや生産者・日本正規輸入元の資料に基づく定量テクニカルデータをJSONで出力してください。`,
+        "【最重要ルール（捏造・推測・銘柄混同の厳禁）】",
+        "・各ボトルは必ず bottleNo で厳密に区別し、別ボトルの情報を絶対に混ぜないこと。",
+        "・現在Web検索は利用できません。確実に実在を確信できる既知の銘柄でない限り、絶対に推測・創作・一般的な産地傾向での補完を行わず、そのボトルは found: false, technicalData: \"\" を返すこと。",
+        "【出力ルール】",
+        "1. foundがtrueのボトルは、technicalDataに確認できた項目だけを「・」の箇条書き（プレーンテキスト、**なし）でまとめる（候補: 品種/ブレンド比率、発酵容器と比率、樽熟成、瓶熟成期間、分析値、畑/土壌/樹齢、醸造特記事項）。確認不可・非公開の項目は行ごと省略すること。",
+        `2. 確実に確認できたabv・price（日本円整数）・importer・variety・country${needCountryList ? `（${OFFICIAL_COUNTRY_LIST}）` : ""}・region（地域（広域）、主要例: ${OFFICIAL_REGION_PROMPT_GUIDE}。末尾に地方・県・府・州を付けない）・subRegion（詳細産地・アペラシオン）・vintageのみ返すこと（不明ならnull）。フランス・ローヌ系は region を必ず「ローヌ」とすること。`,
+        needVarietyList ? `3. 品種は可能な限り次の一覧の表記そのままで返すこと: ${OFFICIAL_VARIETY_LIST}` : "3. 品種は一般的な日本語表記（比率なし）で返すこと。",
+        "対象ワイン一覧:",
+        targetLines,
+        '{"items":[{"bottleNo":1,"found":true,"abv":13.5,"price":5500,"importer":"輸入元","variety":"品種","country":"国名","region":"地域（広域）","subRegion":"詳細産地・アペラシオン","vintage":"2021またはNV","technicalData":"・品種/ブレンド比率: ...\\n・樽熟成: ..."}]}'
+      ];
+      let respObj;
+      try {
+        respObj = await callGeminiDirectStream(cfg.apiKey, cfg.model, [{ text: promptLines.join("\n") }], { jsonMode: true, useSearch: false, thinkingLevel: cfg.thinkingLevel, returnMeta: true }, onProgress);
+      } catch (err) {
+        if (err && err.httpStatus === 429) err.isRateLimit = true;
+        throw err;
+      }
+      const rawData = respObj && respObj.data;
+      const arr = Array.isArray(rawData) ? rawData : (rawData && Array.isArray(rawData.items) ? rawData.items : []);
+      const byNo = new Map();
+      arr.forEach(ent => { if (ent && typeof ent === "object" && ent.bottleNo !== undefined && ent.bottleNo !== null) byNo.set(Number(ent.bottleNo), ent); });
+      return batchItems.map(it => {
+        const entry = byNo.get(Number(it.dispNo));
+        if (!entry || entry.found === false || String(entry.found).toLowerCase() === "false") {
+          return { item: it, result: { notFound: true, technicalData: "", sourceUrl: "", sourceTitle: "", unverified: false, usedSearchFallback: true, fallbackReason, meta: null } };
+        }
+        return {
+          item: it,
+          result: {
+            notFound: false,
+            technicalData: cleanTechnicalDataText(entry.technicalData || entry.technical_data || entry.summary || "").slice(0, 1900),
+            sourceUrl: "", sourceTitle: "", unverified: true, usedSearchFallback: true, fallbackReason,
+            meta: { abv: entry.abv, price: entry.price, importer: entry.importer, variety: entry.variety, country: entry.country, region: entry.region, subRegion: entry.subRegion, vintage: entry.vintage, wineType: entry.wineType }
+          }
+        };
+      });
+    }
+
     function applyTechEntryToWine(w, techEntry) {
       if (!techEntry || techEntry.notFound) return false;
       const cleaned = cleanTechnicalDataText(techEntry.technicalData), hasNewTech = !!cleaned, hasNewUrl = !!(techEntry.sourceUrl && isValidHttpUrl(techEntry.sourceUrl));
@@ -1981,31 +2200,60 @@
     }
 
     async function fetchTechnicalDataForIndicesSequentially(indices, onStatusUpdate) {
-      if (!getGeminiConfigOrPrompt()) return { fetched: 0, notFoundCount: 0, errors: ["Gemini APIキー未設定"], fallbackCount: 0, lastFallbackReason: "" };
-      const targets = indices.map(idx => ({ idx, wine: flight.wines[idx] })).filter(item => {
+      const cfg = getGeminiConfigOrPrompt();
+      if (!cfg) return { fetched: 0, notFoundCount: 0, errors: ["Gemini APIキー未設定"], fallbackCount: 0, lastFallbackReason: "" };
+      const targets = indices.map(idx => ({ idx, dispNo: getEffectiveBottleNo(flight.wines[idx], idx), wine: flight.wines[idx] })).filter(item => {
         if (!item.wine) return false;
         const wn = String(item.wine.info.wineName || "").trim();
         return !isPlaceholderWineName(wn) && !item.wine.info.technicalData.trim() && item.wine.info.technicalTriedName !== wn;
       });
       if (targets.length === 0) return { fetched: 0, notFoundCount: 0, errors: [], fallbackCount: 0, lastFallbackReason: "" };
-      let fetched = 0, notFoundCount = 0, fallbackCount = 0, lastFallbackReason = ""; const errors = [];
-      for (let t = 0; t < targets.length; t++) {
-        if (t > 0) {
-          if (onStatusUpdate) onStatusUpdate(`⏳ [2/2] レート制限回避のため待機中... (${t + 1}/${targets.length})`);
-          await new Promise(r => setTimeout(r, 3000));
+      let fetched = 0, notFoundCount = 0, fallbackCount = 0, lastFallbackReason = "", pos = 0, reqCount = 0; const errors = [];
+      while (pos < targets.length) {
+        if (reqCount > 0) {
+          if (onStatusUpdate) onStatusUpdate(`⏳ [2/2] レート制限回避のため待機中（13秒）... (${pos + 1}/${targets.length})`);
+          await new Promise(r => setTimeout(r, TECH_LOOP_WAIT_MS));
         }
-        const item = targets[t], dispNo = getEffectiveBottleNo(item.wine, item.idx), triedName = String(item.wine.info.wineName || "").trim(); let lastPhase = "調査中...";
-        if (onStatusUpdate) onStatusUpdate(`⏳ [2/2] テクニカルデータを取得中... (${t + 1}/${targets.length}：#${dispNo} ${triedName})`);
-        try {
-          const entry = await fetchTechnicalDataSingleDirect(item.wine, (s, p) => { if (p) lastPhase = p; if (onStatusUpdate) onStatusUpdate(`⏳ [2/2] テクニカルデータを取得中... (${t + 1}/${targets.length}：#${dispNo}・${s}秒・${lastPhase})`); });
-          if (entry.usedSearchFallback) { fallbackCount++; lastFallbackReason = entry.fallbackReason || ""; }
-          if (entry.notFound) { item.wine.info.technicalTriedName = triedName; notFoundCount++; saveDraft(); continue; }
-          if (applyTechEntryToWine(item.wine, entry)) fetched++;
-          else item.wine.info.technicalTriedName = triedName;
-          saveDraft(); renderAll();
-        } catch (techErr) {
-          errors.push(`#${dispNo}: ${techErr.message}`);
-          if (techErr.isRateLimit || techErr.httpStatus === 429 || String(techErr.message || "").includes("429")) break;
+        const activeSkip = getActiveSearchSkip(cfg);
+        if (activeSkip && (targets.length - pos) >= 2) {
+          const batch = targets.slice(pos, pos + 2), labelNos = batch.map(b => `#${b.dispNo}`).join("・");
+          let lastPhase = "AI知識モードでまとめ取得中...";
+          if (onStatusUpdate) onStatusUpdate(`⏳ [2/2] テクニカルデータを取得中... (${pos + 1}〜${pos + batch.length}/${targets.length}：${labelNos})`);
+          try {
+            const results = await fetchTechnicalDataBatchKnowledgeDirect(batch, cfg, activeSkip.reason || "検索スキップ中", (s, p) => {
+              if (p) lastPhase = p;
+              if (onStatusUpdate) onStatusUpdate(`⏳ [2/2] テクニカルデータを取得中... (${pos + 1}〜${pos + batch.length}/${targets.length}：${labelNos}・${s}秒・${lastPhase})`);
+            });
+            results.forEach(({ item, result }) => {
+              const triedName = String(item.wine.info.wineName || "").trim();
+              fallbackCount++; lastFallbackReason = result.fallbackReason || "";
+              if (result.notFound) { item.wine.info.technicalTriedName = triedName; notFoundCount++; }
+              else if (applyTechEntryToWine(item.wine, result)) fetched++;
+              else { item.wine.info.technicalTriedName = triedName; notFoundCount++; }
+            });
+            saveDraft(); renderAll();
+          } catch (batchErr) {
+            errors.push(`${labelNos}: ${stripEndPeriod(batchErr.message)}`);
+            if (batchErr.isRateLimit || batchErr.httpStatus === 429 || String(batchErr.message || "").includes("429")) break;
+          }
+          pos += batch.length; reqCount++;
+        } else {
+          const item = targets[pos], dispNo = item.dispNo, triedName = String(item.wine.info.wineName || "").trim(); let lastPhase = "調査中...";
+          if (onStatusUpdate) onStatusUpdate(`⏳ [2/2] テクニカルデータを取得中... (${pos + 1}/${targets.length}：#${dispNo} ${triedName})`);
+          try {
+            const entry = await fetchTechnicalDataSingleDirect(item.wine, (s, p) => { if (p) lastPhase = p; if (onStatusUpdate) onStatusUpdate(`⏳ [2/2] テクニカルデータを取得中... (${pos + 1}/${targets.length}：#${dispNo}・${s}秒・${lastPhase})`); });
+            if (entry.usedSearchFallback) { fallbackCount++; lastFallbackReason = entry.fallbackReason || ""; }
+            if (entry.notFound) { item.wine.info.technicalTriedName = triedName; notFoundCount++; saveDraft(); }
+            else {
+              if (applyTechEntryToWine(item.wine, entry)) fetched++;
+              else { item.wine.info.technicalTriedName = triedName; notFoundCount++; }
+              saveDraft(); renderAll();
+            }
+          } catch (techErr) {
+            errors.push(`#${dispNo}: ${stripEndPeriod(techErr.message)}`);
+            if (techErr.isRateLimit || techErr.httpStatus === 429 || String(techErr.message || "").includes("429")) break;
+          }
+          pos += 1; reqCount++;
         }
       }
       return { fetched, notFoundCount, errors, fallbackCount, lastFallbackReason };
@@ -2039,11 +2287,11 @@
         flight.groupAnalyzedDone = true; saveDraft(); renderAll();
         const summaryLines = [];
         for (let i = 0; i < targetLen; i++) { const w = flight.wines[i]; summaryLines.push(`<div><b>#${getEffectiveBottleNo(w, i)} (${w.wineType})</b>: ${escapeHtml(w.info.wineName || "読取不明")}（${escapeHtml([w.info.country, w.info.region, w.info.subRegion, w.info.variety, w.info.vintage, w.info.abv ? `${w.info.abv}%` : "", w.info.price ? `${w.info.price}円` : "", w.info.importer].filter(Boolean).join(" / ") || "-")}）${w.info.technicalData ? " 🔬" : ""}</div>`); }
-        const overflowNote = detected.length > MAX_BOTTLES ? `<div class="text-amber-700 text-xs">※ 上限${MAX_BOTTLES}本まで反映しました。</div>` : "";
-        const notFoundNote = techRes.notFoundCount > 0 ? `<div class="text-stone-600 text-xs">※ ${techRes.notFoundCount}本はテクニカルデータが見つかりませんでした。</div>` : "";
+        const overflowNote = detected.length > MAX_BOTTLES ? `<div class="text-amber-700 text-xs">⚠️ 上限${MAX_BOTTLES}本まで反映しました</div>` : "";
+        const notFoundNote = techRes.notFoundCount > 0 ? `<div class="text-stone-600 text-xs">${techRes.notFoundCount}本はテクニカルデータが見つかりませんでした</div>` : "";
         const fallbackNote = techRes.fallbackCount > 0 ? `<div class="text-amber-800 text-xs font-bold">⚠️ Web検索不可のため一部AI知識のみ（理由: ${escapeHtml(techRes.lastFallbackReason)}）</div>` : "";
-        const techErrNote = techRes.errors.length > 0 ? `<div class="text-red-700 text-xs font-bold">⚠️ テクニカルデータの取得に失敗しました: ${escapeHtml(techRes.errors.join(" / "))}</div>` : "";
-        targetEl.innerHTML = `<div class="font-bold text-emerald-700">✅ ${targetLen}本の読取・切り出し（${croppedCount}本）・テクニカルデータ取得（${techRes.fetched}本）が完了しました！</div>` + overflowNote + notFoundNote + fallbackNote + techErrNote + summaryLines.join("");
+        const techErrNote = techRes.errors.length > 0 ? `<div class="text-red-700 text-xs font-bold">❌ テクニカルデータの取得に失敗しました: ${escapeHtml(techRes.errors.join(" / "))}</div>` : "";
+        targetEl.innerHTML = `<div class="font-bold text-emerald-700">✅ ${targetLen}本の読取・切り出し（${croppedCount}本）・テクニカルデータ取得（${techRes.fetched}本）が完了しました</div>` + overflowNote + notFoundNote + fallbackNote + techErrNote + summaryLines.join("");
         return detected;
       } finally { await releaseWakeLock(); leaveBusy(); }
     }
@@ -2052,7 +2300,7 @@
       if (!getGeminiConfigOrPrompt()) return;
       const btn = document.getElementById("btnAnalyzeGroupPhoto"); btn.textContent = "⏳ 全ボトルの一括読取中...";
       try { await runGroupLineupAnalysisWithTech(document.getElementById("groupAnalyzeStatus")); showToast("全ボトルの一括読取＆切り出しが完了しました"); }
-      catch (err) { const st = document.getElementById("groupAnalyzeStatus"); st.classList.remove("hidden"); st.textContent = `❌ 全ボトル写真解析エラー: ${err.message}`; }
+      catch (err) { const st = document.getElementById("groupAnalyzeStatus"); st.classList.remove("hidden"); st.textContent = `❌ 全ボトル写真解析エラー: ${stripEndPeriod(err.message)}`; }
       finally { btn.textContent = "✨ 全ボトルの一括読取"; updateBusyUiState(); }
     });
     document.getElementById("btnAnalyzePhoto").addEventListener("click", async () => {
@@ -2073,12 +2321,12 @@
           if (entry.notFound) { w.info.technicalTriedName = wn; warn = "（テクニカルデータが見つかりませんでした）"; }
           else {
             applyTechEntryToWine(w, entry);
-            if (entry.usedSearchFallback) warn = `（⚠️ Web検索不可: ${entry.fallbackReason}）`;
+            if (entry.usedSearchFallback) warn = `（Web検索不可: ${entry.fallbackReason}）`;
             else if (!entry.sourceUrl) warn = "（出典URLを取得できませんでした）";
           }
         }
-        saveDraft(); renderAll(); st.textContent = `✅ ラベル情報を自動入力しました！${warn}`; showToast("自動入力が完了しました");
-      } catch (err) { st.textContent = `❌ AI解析エラー: ${err.message}`; }
+        saveDraft(); renderAll(); st.textContent = `${warn ? "⚠️" : "✅"} ラベル情報を自動入力しました${warn}`; showToast("自動入力が完了しました");
+      } catch (err) { st.textContent = `❌ AI解析エラー: ${stripEndPeriod(err.message)}`; }
       finally { await releaseWakeLock(); btn.textContent = "✨ このボトルの写真からAIによる自動入力・テクニカルデータ取得"; leaveBusy(); }
     });
     async function runFetchTechOne() {
@@ -2089,10 +2337,10 @@
         if (entry.notFound) { w.info.technicalTriedName = String(w.info.wineName || "").trim(); saveDraft(); showToast("該当するワインの情報が見つかりませんでした"); return; }
         const applied = applyTechEntryToWine(w, entry); saveDraft(); renderAll();
         if (!applied) { w.info.technicalTriedName = String(w.info.wineName || "").trim(); saveDraft(); showToast("テクニカルデータが見つかりませんでした"); }
-        else if (entry.usedSearchFallback) showToast(`テクニカルデータを取得しました（※Web検索不可: ${entry.fallbackReason})`);
-        else if (!entry.sourceUrl) showToast("テクニカルデータを取得しました（※出典URLを取得できませんでした）");
+        else if (entry.usedSearchFallback) showToast(`⚠️ テクニカルデータを取得しました（Web検索不可: ${entry.fallbackReason}）`);
+        else if (!entry.sourceUrl) showToast("⚠️ テクニカルデータを取得しました（出典URLを取得できませんでした）");
         else showToast("テクニカルデータを取得しました");
-      } catch (err) { showToast(`テクニカルデータの取得に失敗しました: ${err.message}`); }
+      } catch (err) { showToast(`❌ テクニカルデータの取得に失敗しました: ${stripEndPeriod(err.message)}`); }
       finally { await releaseWakeLock(); btn.textContent = "🔍 このワインをAI調査"; leaveBusy(); }
     }
     document.getElementById("btnFetchTechOne").addEventListener("click", () => {
@@ -2110,7 +2358,7 @@
       if (!msg) { historyStatusBanner.classList.add("hidden"); historyStatusBanner.textContent = ""; return; }
       const cls = tone === "error" ? "bg-red-50 text-red-800 border-red-200" : (tone === "ok" ? "bg-emerald-50 text-emerald-900 border-emerald-200" : "bg-amber-50 text-amber-950 border-amber-200");
       historyStatusBanner.className = `px-3 py-2 text-xs font-semibold border-b shrink-0 ${cls}`;
-      historyStatusBanner.textContent = msg; historyStatusBanner.classList.remove("hidden");
+      historyStatusBanner.textContent = stripEndPeriod(msg); historyStatusBanner.classList.remove("hidden");
     }
     function normalizeSearchQuery(s) {
       return String(s || "").trim().replace(/[０-９]/g, ch => String.fromCharCode(ch.charCodeAt(0) - 0xFEE0)).replace(/[／]/g, "/").replace(/[－ー―]/g, "-").toLowerCase();
@@ -2160,10 +2408,10 @@
     async function loadHistoryList(append = false) {
       const gasUrl = localStorage.getItem(GAS_URL_KEY); if (!gasUrl) { showToast("GAS URLを設定してください"); openSettingsModal(); return; }
       const listEl = document.getElementById("historyList");
-      if (!append) { setHistoryBanner(""); cachedHistory = []; historyNextCursor = ""; historyHasMore = false; btnLoadMoreHistory.classList.add("hidden"); listEl.innerHTML = `<div class="text-center text-stone-500 py-8 text-xs">⏳ Notionから登録済データを一括読込中...</div>`; }
+      if (!append) { setHistoryBanner(""); cachedHistory = []; historyNextCursor = ""; historyHasMore = false; btnLoadMoreHistory.classList.add("hidden"); listEl.innerHTML = `<div class="text-center text-stone-500 py-8 text-xs">⏳ 登録済データを一括読込中...</div>`; }
       else { btnLoadMoreHistory.disabled = true; btnLoadMoreHistory.textContent = "⏳ 読込中..."; }
       try { await fetchHistoryPageRaw(gasUrl, append); renderHistoryItems(); }
-      catch (err) { if (!append) listEl.innerHTML = `<div class="text-center text-red-700 py-6 text-xs">❌ 読込失敗: ${escapeHtml(err.message)}</div>`; else showToast(`追加読込失敗: ${err.message}`); }
+      catch (err) { if (!append) listEl.innerHTML = `<div class="text-center text-red-700 py-6 text-xs">❌ 読込失敗: ${escapeHtml(stripEndPeriod(err.message))}</div>`; else showToast(`❌ 追加読込失敗: ${stripEndPeriod(err.message)}`); }
       finally { btnLoadMoreHistory.disabled = false; btnLoadMoreHistory.textContent = "📥 さらに読込"; }
     }
     async function syncShareFilenameToDrive(gasUrl, shareFilename) {
@@ -2188,23 +2436,23 @@
         }, 0);
         if (res.status === "ambiguous" && Array.isArray(res.existingFiles)) {
           st.className = "p-4 rounded-xl text-sm font-medium bg-amber-50 text-amber-950 border border-amber-300 space-y-2";
-          st.innerHTML = `<div class="font-bold">⚠️ ${escapeHtml(targetDate)} の参加者用参照ページが複数存在します。削除するページを選択してください：</div>`;
+          st.innerHTML = `<div class="font-bold">⚠️ ${escapeHtml(targetDate)} の参加者用参照ページが複数存在します。削除するページを選択してください</div>`;
           const listWrap = document.createElement("div"); listWrap.className = "space-y-1.5 pt-1";
           res.existingFiles.forEach((f, idx) => {
             const row = document.createElement("div"); row.className = "flex flex-wrap items-center justify-between gap-2 bg-white p-2 rounded-lg border border-amber-200";
             row.innerHTML = `<a href="${escapeHtml(f.url)}" target="_blank" rel="noopener noreferrer" class="text-xs font-mono text-blue-700 underline break-all flex-1">${idx + 1}. ${escapeHtml(f.filename)}</a>`;
             const delOneBtn = document.createElement("button"); delOneBtn.type = "button"; delOneBtn.className = "bg-red-700 hover:bg-red-800 text-white text-xs font-bold px-2.5 py-1 rounded-lg shrink-0"; delOneBtn.textContent = "これを削除";
-            delOneBtn.onclick = () => openConfirmModal("参加者用参照ページを削除", `GitHub上の「${f.filename}」を削除しますか？\n※この日付の別の記録がNotionに残っていないか確認のうえ削除してください。`, () => executeDeleteSharePage(targetDate, { filename: f.filename, containerEl: st }), { okText: "削除する" });
+            delOneBtn.onclick = () => openConfirmModal("参加者用参照ページを削除", `GitHub上の「${f.filename}」を削除しますか？\nこの日付の別の記録がNotionに残っていないか確認のうえ削除してください`, () => executeDeleteSharePage(targetDate, { filename: f.filename, containerEl: st }), { okText: "削除する" });
             row.appendChild(delOneBtn); listWrap.appendChild(row);
           });
           const delAllBtn = document.createElement("button"); delAllBtn.type = "button"; delAllBtn.className = "w-full bg-red-700 hover:bg-red-800 text-white text-xs font-bold py-2 rounded-lg mt-1"; delAllBtn.textContent = `🗑 ${targetDate} の参加者用参照ページをすべて削除（${res.existingFiles.length}件）`;
-          delAllBtn.onclick = () => openConfirmModal("参加者用参照ページを一括削除", `${targetDate} の参加者用参照ページ（全${res.existingFiles.length}件）をGitHub上から削除しますか？\n※この日付の別の記録がNotionに残っていないか確認のうえ削除してください。`, () => executeDeleteSharePage(targetDate, { deleteAllSameDay: true, containerEl: st }), { okText: "すべて削除" });
+          delAllBtn.onclick = () => openConfirmModal("参加者用参照ページを一括削除", `${targetDate} の参加者用参照ページ（全${res.existingFiles.length}件）をGitHub上から削除しますか？\nこの日付の別の記録がNotionに残っていないか確認のうえ削除してください`, () => executeDeleteSharePage(targetDate, { deleteAllSameDay: true, containerEl: st }), { okText: "すべて削除" });
           st.appendChild(listWrap); st.appendChild(delAllBtn);
           return;
         }
         if (res.status === "not_found") {
           st.className = "p-4 rounded-xl text-sm font-medium bg-stone-100 text-stone-700 border border-stone-300 space-y-1";
-          st.innerHTML = `<div>ℹ️ ${escapeHtml(res.message || "該当する参加者用参照ページは見つかりませんでした（未作成または削除済です）。")}</div>`;
+          st.innerHTML = `<div>${escapeHtml(stripEndPeriod(res.message || "該当する参加者用参照ページは見つかりませんでした（未作成または削除済です）"))}</div>`;
           showToast("該当する参加者用参照ページは見つかりませんでした");
           return;
         }
@@ -2214,14 +2462,14 @@
           flight.common.shareFilename = ""; saveDraft();
           await syncShareFilenameToDrive(gasUrl, "");
         }
-        const failNote = (res.failedCount || 0) > 0 ? `<div class="text-xs text-red-700">※ ${res.failedCount}件の削除に失敗しました。</div>` : "";
+        const failNote = (res.failedCount || 0) > 0 ? `<div class="text-xs text-red-700">⚠️ ${res.failedCount}件の削除に失敗しました</div>` : "";
         st.className = "p-4 rounded-xl text-sm font-medium bg-emerald-50 text-emerald-900 border border-emerald-200 space-y-1";
-        st.innerHTML = `<div>✅ 参加者用参照ページ（${deletedFiles.length}件）を削除しました。</div><div class="text-xs font-mono break-all text-emerald-800">${escapeHtml(deletedFiles.join(", "))}</div>${failNote}`;
+        st.innerHTML = `<div>✅ 参加者用参照ページ（${deletedFiles.length}件）を削除しました</div><div class="text-xs font-mono break-all text-emerald-800">${escapeHtml(deletedFiles.join(", "))}</div>${failNote}`;
         showToast(`参加者用参照ページ（${deletedFiles.length}件）を削除しました`);
       } catch (err) {
         st.className = "p-4 rounded-xl text-sm font-medium bg-red-50 text-red-800 border border-red-200";
-        st.textContent = `❌ 参加者用参照ページ削除エラー: ${err.message}`;
-        showToast(`削除失敗: ${err.message}`);
+        st.textContent = `❌ 参加者用参照ページ削除エラー: ${stripEndPeriod(err.message)}`;
+        showToast(`❌ 削除失敗: ${stripEndPeriod(err.message)}`);
       } finally { leaveBusy(); }
     }
     function showShareRepublishNotice(deletedSummaryMsg, deletedDate = "", isDayNowEmpty = false) {
@@ -2230,16 +2478,16 @@
       const st = document.getElementById("statusMsg");
       st.className = "p-4 rounded-xl text-sm font-medium bg-amber-50 text-amber-950 border border-amber-300 space-y-2";
       if (isDayNowEmpty && hasValidDate) {
-        st.innerHTML = `<div>🗑 ${escapeHtml(deletedSummaryMsg)}</div><div class="text-xs text-amber-900">※ 作成済の参加者用参照ページが残っている場合、アプリからの再公開はできません。不要な場合は下のボタンから削除できます（同日の別記録がNotionに残っていないか確認してください）。</div><div class="flex flex-wrap gap-2"><button type="button" id="btnDeleteShareAfterEmpty" class="bg-red-700 hover:bg-red-800 text-white text-xs font-bold px-3 py-1.5 rounded-lg">🗑 この日の参加者用参照ページを削除</button></div>`;
+        st.innerHTML = `<div>🗑 ${escapeHtml(stripEndPeriod(deletedSummaryMsg))}</div><div class="text-xs text-amber-900">⚠️ 作成済の参加者用参照ページが残っている場合、アプリからの再公開はできません。不要な場合は下のボタンから削除できます（同日の別記録がNotionに残っていないか確認してください）</div><div class="flex flex-wrap gap-2"><button type="button" id="btnDeleteShareAfterEmpty" class="bg-red-700 hover:bg-red-800 text-white text-xs font-bold px-3 py-1.5 rounded-lg">🗑 この日の参加者用参照ページを削除</button></div>`;
         st.classList.remove("hidden");
         const delShareBtn = document.getElementById("btnDeleteShareAfterEmpty");
         if (delShareBtn) {
           delShareBtn.onclick = () => {
-            openConfirmModal("参加者用参照ページを削除", `${deletedDate} の参加者用参照ページ（GitHub Pages）を削除しますか？\n\n※この日付の別の記録がNotionに残っていないか確認のうえ削除してください。\n（同日に別セッションのページが複数ある場合は選択画面が表示されます）`, () => executeDeleteSharePage(deletedDate, { containerEl: st }), { okText: "削除する" });
+            openConfirmModal("参加者用参照ページを削除", `${deletedDate} の参加者用参照ページ（GitHub Pages）を削除しますか？\n\nこの日付の別の記録がNotionに残っていないか確認のうえ削除してください\n（同日に別セッションのページが複数ある場合は選択画面が表示されます）`, () => executeDeleteSharePage(deletedDate, { containerEl: st }), { okText: "削除する" });
           };
         }
       } else {
-        st.innerHTML = `<div>🗑 ${escapeHtml(deletedSummaryMsg)}</div><div class="text-xs text-amber-900">※ 作成済の参加者用参照ページには残っています（写真リンクも切れます）。${canRepublishNow ? "必要に応じて再公開してください。" : "該当日のリストを一括読込してから再公開してください。"}</div>`
+        st.innerHTML = `<div>🗑 ${escapeHtml(stripEndPeriod(deletedSummaryMsg))}</div><div class="text-xs text-amber-900">⚠️ 作成済の参加者用参照ページには残っています（写真リンクも切れます）。${canRepublishNow ? "必要に応じて再公開してください" : "該当日のリストを一括読込してから再公開してください"}</div>`
           + (canRepublishNow ? `<div><button type="button" id="btnRepublishAfterDelete" class="bg-emerald-700 hover:bg-emerald-800 text-white text-xs font-bold px-3 py-1.5 rounded-lg">📤 参加者用参照ページを再公開</button></div>` : "");
         st.classList.remove("hidden");
         if (canRepublishNow) { const reBtn = document.getElementById("btnRepublishAfterDelete"); if (reBtn) reBtn.onclick = () => executePublishShare(); }
@@ -2277,7 +2525,7 @@
     function buildDeleteStrongConfirmText({ targetDesc, showGroupNotDeletedLine }) {
       const lines = [targetDesc, "", "【ゴミ箱へ移動されるもの】", "・Notionの記録、GoogleドライブのバックアップJSON、単体ラベル写真"];
       if (showGroupNotDeletedLine) lines.push("【移動されないもの】", "・全ボトルのラベル写真（集合写真）、グラス写真");
-      lines.push("【復元について】", "・ゴミ箱へ移動されるため、Notion・Googleドライブ側で一定期間は復元できます。", "【参加者用参照ページについて】", "・参加者用参照ページには残ります（必要に応じて再公開または削除してください）。");
+      lines.push("【復元について】", "・ゴミ箱へ移動されるため、Notion・Googleドライブ側で一定期間は復元できます", "【参加者用参照ページについて】", "・参加者用参照ページには残ります（必要に応じて再公開または削除してください）");
       return lines.join("\n");
     }
     function renderHistoryItems() {
@@ -2303,7 +2551,7 @@
         batchBtn.onclick = async () => {
           if (isAppBusy()) { showToast("処理中のため完了までお待ちください"); return; }
           setHistoryBanner(`⏳ ${dateKey} の全件を確認中...`, "info");
-          try { await ensureDateFullyLoaded(dateKey); } catch (err) { setHistoryBanner(`❌ 追加読込失敗: ${err.message}`, "error"); showToast(`追加読込失敗: ${err.message}`); return; }
+          try { await ensureDateFullyLoaded(dateKey); } catch (err) { setHistoryBanner(`❌ 追加読込失敗: ${stripEndPeriod(err.message)}`, "error"); showToast(`❌ 追加読込失敗: ${stripEndPeriod(err.message)}`); return; }
           const fullDay = sortAllHistoryItems(cachedHistory.filter(it => (it.date || "日付なし") === dateKey));
           setHistoryBanner("");
           const run = () => loadSameDayRecords(dateKey, fullDay.slice(0, MAX_BOTTLES));
@@ -2316,11 +2564,11 @@
           setHistoryBanner(`⏳ ${dateKey} の全件を確認中...`, "info");
           let complete = true;
           try { complete = await ensureDateFullyLoaded(dateKey); } catch (err) {
-            setHistoryBanner(`❌ 全件確認に失敗したため一括削除を中止しました: ${err.message}`, "error");
-            showToast(`全件確認失敗: ${err.message}`); return;
+            setHistoryBanner(`❌ 全件確認に失敗したため一括削除を中止しました: ${stripEndPeriod(err.message)}`, "error");
+            showToast(`❌ 全件確認失敗: ${stripEndPeriod(err.message)}`); return;
           }
           setHistoryBanner("");
-          if (!complete) { setHistoryBanner("❌ この日の記録を全件読込できなかったため一括削除を実行できません", "error"); showToast("全件読込できなかったため一括削除を中止しました"); return; }
+          if (!complete) { setHistoryBanner("❌ この日の記録を全件読込できなかったため一括削除を実行できません", "error"); showToast("❌ 全件読込できなかったため一括削除を中止しました"); return; }
           const fullDay = sortAllHistoryItems(cachedHistory.filter(it => (it.date || "日付なし") === dateKey)); if (fullDay.length === 0) { renderHistoryItems(); return; }
           const hasValidDate = isStrictIsoDate(dateKey);
           openConfirmModal("この日の保存データを一括削除", buildDeleteStrongConfirmText({ targetDesc: `${dateKey} の全 ${fullDay.length} 本をゴミ箱へ移動しますか？`, showGroupNotDeletedLine: false }), async (withGroupPhotos) => {
@@ -2329,16 +2577,16 @@
               const res = await deleteHistoryPages(fullDay.map(x => x.pageId), { deleteGroupPhotos: !!withGroupPhotos, deleteGlassDate: (withGroupPhotos && hasValidDate) ? dateKey : "" });
               renderHistoryItems();
               if (res.deleted.length === 0 && res.failed.length === 0) { setHistoryBanner("❌ 削除対象を処理できませんでした", "error"); return; }
-              const driveWarn = res.failedDriveCount > 0 ? `（※Driveファイル${res.failedDriveCount}件の削除に失敗）` : "";
+              const driveWarn = res.failedDriveCount > 0 ? `（Driveファイル${res.failedDriveCount}件の削除に失敗）` : "";
               if (res.failed.length > 0) {
-                const m = `${res.deleted.length}件をゴミ箱へ移動／${res.failed.length}件失敗${driveWarn}`;
-                setHistoryBanner(`⚠️ ${m}`, "error"); showToast(m);
+                const m = `⚠️ ${res.deleted.length}件をゴミ箱へ移動／${res.failed.length}件失敗${driveWarn}`;
+                setHistoryBanner(m, "error"); showToast(m);
               } else {
                 const msg = `${dateKey} の全${res.deleted.length}本をゴミ箱へ移動しました${driveWarn}`;
-                setHistoryBanner(`✅ ${msg}（参加者用参照ページは下の保存画面から削除できます）`, res.failedDriveCount > 0 ? "info" : "ok");
-                showToast(`${msg}（参加者用参照ページには残っています）`); showShareRepublishNotice(msg, dateKey, true);
+                setHistoryBanner(`${res.failedDriveCount > 0 ? "⚠️" : "✅"} ${msg}（参加者用参照ページは下の保存画面から削除できます）`, res.failedDriveCount > 0 ? "info" : "ok");
+                showToast(`${res.failedDriveCount > 0 ? "⚠️ " : ""}${msg}（参加者用参照ページには残っています）`); showShareRepublishNotice(msg, dateKey, true);
               }
-            } catch (err) { setHistoryBanner(`❌ 削除失敗: ${err.message}`, "error"); showToast(`削除失敗: ${err.message}`); }
+            } catch (err) { setHistoryBanner(`❌ 削除失敗: ${stripEndPeriod(err.message)}`, "error"); showToast(`❌ 削除失敗: ${stripEndPeriod(err.message)}`); }
           }, { okText: "ゴミ箱へ移動", checkboxLabel: `全ボトルのラベル写真（集合写真）${hasValidDate ? "・同日グラス写真" : ""}も一緒にゴミ箱へ移す`, checkboxChecked: true });
         };
         hdrBtns.appendChild(batchBtn); hdrBtns.appendChild(delDayBtn); header.appendChild(hdrBtns); groupCard.appendChild(header);
@@ -2354,10 +2602,10 @@
               setHistoryBanner(`⏳ ${dateKey} の件数を確認中...`, "info");
               try {
                 const ok = await ensureDateFullyLoaded(dateKey);
-                if (!ok) { setHistoryBanner("❌ 履歴の全件確認ができなかったため削除を中止しました", "error"); showToast("履歴の追加読込が完了しませんでした"); return; }
+                if (!ok) { setHistoryBanner("❌ 履歴の全件確認ができなかったため削除を中止しました", "error"); showToast("❌ 履歴の追加読込が完了しませんでした"); return; }
                 dayCount = cachedHistory.filter(it => (it.date || "日付なし") === dateKey).length;
                 setHistoryBanner("");
-              } catch (err) { setHistoryBanner(`❌ 追加読込失敗のため削除を中止しました: ${err.message}`, "error"); showToast(`追加読込失敗: ${err.message}`); return; }
+              } catch (err) { setHistoryBanner(`❌ 追加読込失敗のため削除を中止しました: ${stripEndPeriod(err.message)}`, "error"); showToast(`❌ 追加読込失敗: ${stripEndPeriod(err.message)}`); return; }
             }
             const isLastOfDay = dayCount <= 1, hasValidDate = isStrictIsoDate(dateKey);
             openConfirmModal("この保存データを削除", buildDeleteStrongConfirmText({ targetDesc: `「${item.wineName || "無題"}」をゴミ箱へ移動しますか？`, showGroupNotDeletedLine: !isLastOfDay }), async (withGroupPhotos) => {
@@ -2366,16 +2614,16 @@
                 const res = await deleteHistoryPages([item.pageId], { deleteGroupPhotos: isLastOfDay && !!withGroupPhotos, deleteGlassDate: (isLastOfDay && withGroupPhotos && hasValidDate) ? dateKey : "" });
                 renderHistoryItems();
                 if (res.failed.length > 0 || res.deleted.length === 0) {
-                  const errMsg = (res.failed[0] && res.failed[0].message) || "削除できませんでした";
-                  setHistoryBanner(`❌ 削除失敗: ${errMsg}`, "error"); showToast(`削除失敗: ${errMsg}`);
+                  const errMsg = stripEndPeriod((res.failed[0] && res.failed[0].message) || "削除できませんでした");
+                  setHistoryBanner(`❌ 削除失敗: ${errMsg}`, "error"); showToast(`❌ 削除失敗: ${errMsg}`);
                 } else {
-                  const driveWarn = res.failedDriveCount > 0 ? `（※Driveファイル${res.failedDriveCount}件の削除に失敗）` : "";
+                  const driveWarn = res.failedDriveCount > 0 ? `（Driveファイル${res.failedDriveCount}件の削除に失敗）` : "";
                   const msg = `「${item.wineName || "無題"}」をゴミ箱へ移動しました${driveWarn}`;
                   const dayNowEmpty = isLastOfDay && cachedHistory.filter(it => (it.date || "日付なし") === dateKey).length === 0;
-                  setHistoryBanner(`✅ ${msg}（参加者用参照ページには残っています）`, res.failedDriveCount > 0 ? "info" : "ok");
-                  showToast(`${msg}（参加者用参照ページには残っています）`); showShareRepublishNotice(msg, dateKey, dayNowEmpty);
+                  setHistoryBanner(`${res.failedDriveCount > 0 ? "⚠️" : "✅"} ${msg}（参加者用参照ページには残っています）`, res.failedDriveCount > 0 ? "info" : "ok");
+                  showToast(`${res.failedDriveCount > 0 ? "⚠️ " : ""}${msg}（参加者用参照ページには残っています）`); showShareRepublishNotice(msg, dateKey, dayNowEmpty);
                 }
-              } catch (err) { setHistoryBanner(`❌ 削除失敗: ${err.message}`, "error"); showToast(`削除失敗: ${err.message}`); }
+              } catch (err) { setHistoryBanner(`❌ 削除失敗: ${stripEndPeriod(err.message)}`, "error"); showToast(`❌ 削除失敗: ${stripEndPeriod(err.message)}`); }
             }, { okText: "ゴミ箱へ移動", checkboxLabel: isLastOfDay ? `この日の最後の1本です。全ボトルのラベル写真${hasValidDate ? "・グラス写真" : ""}も一緒にゴミ箱へ移す` : "", checkboxChecked: false });
           });
           body.appendChild(row);
@@ -2387,7 +2635,7 @@
       const rec = result.record || {}, def = createWineEntry(fallbackNo);
       const ownPhotos = dedupePhotoMetaList((Array.isArray(rec.savedPhotos) ? rec.savedPhotos : []).filter(p => p && !p.isGroup));
       const cn = { ...def.conclusions, ...(rec.conclusions || {}) }; cn.readiness = migrateReadinessValue(cn.readiness || cn.ageing); delete cn.ageing;
-      const loadedType = MASTER.wineTypes.includes(rec.wineType) ? rec.wineType : "赤", allowedColors = getAllowedColorLabels(loadedType);
+      const loadedType = normalizeWineType(rec.wineType) || "赤", allowedColors = getAllowedColorLabels(loadedType);
       const parsedNo = Number.isInteger(rec.bottleNumber) && rec.bottleNumber > 0 ? rec.bottleNumber : (item && Number.isInteger(item.bottleNo) && item.bottleNo > 0 ? item.bottleNo : fallbackNo);
       return {
         ...def, bottleNo: parsedNo, originalDate: "", wineType: loadedType, wineTypeTouched: true,
@@ -2404,11 +2652,11 @@
       if (!isStrictIsoDate(dateStr)) return { ok: true, photos: [], error: "" };
       try {
         const res = await postToGasWithRetry(gasUrl, { action: "list_glass_photos", date: dateStr }, 1);
-        if (res.status !== "ok") return { ok: false, photos: [], error: res.message || "取得エラー" };
+        if (res.status !== "ok") return { ok: false, photos: [], error: stripEndPeriod(res.message || "取得エラー") };
         const photos = (Array.isArray(res.photos) ? res.photos : []).slice(0, MAX_GLASS_PHOTOS).map(p => ({ fileId: p.fileId, driveUrl: p.driveUrl, directImageUrl: p.directImageUrl, previewUrl: p.directImageUrl, saved: true }));
         return { ok: true, photos, error: "" };
       } catch (err) {
-        return { ok: false, photos: [], error: err.message || "通信エラー" };
+        return { ok: false, photos: [], error: stripEndPeriod(err.message || "通信エラー") };
       }
     }
     async function loadSameDayRecords(dateKey, items) {
@@ -2438,10 +2686,10 @@
           flight.wines = loadedEntries; flight.activeIdx = 0; flight.groupPhotos = { front: [], back: [] }; flight.existingGroupPhotos = dedupGroup; flight.trashedGroupPhotoFileIds = []; flight.groupAnalyzedDone = false; flight.glassPhotos = glassRes.photos;
           clearSessionResultBoxes();
           saveDraft(); persistMediaNow(); renderAll(); setHistoryBanner(""); historyModal.classList.add("hidden"); window.scrollTo({ top: 0, behavior: "smooth" });
-          if (!glassRes.ok) showToast(`${dateKey} の全${loadedEntries.length}本を読込完了（※グラス写真の読込失敗: ${glassRes.error}）`);
+          if (!glassRes.ok) showToast(`⚠️ ${dateKey} の全${loadedEntries.length}本を読込完了（グラス写真の読込失敗: ${glassRes.error}）`);
           else showToast(`${dateKey} の全${loadedEntries.length}本を一括読込しました`);
         }
-      } catch (err) { setHistoryBanner(`❌ 一括読込エラー: ${err.message}`, "error"); showToast(`一括読込エラー: ${err.message}`); }
+      } catch (err) { setHistoryBanner(`❌ 一括読込エラー: ${stripEndPeriod(err.message)}`, "error"); showToast(`❌ 一括読込エラー: ${stripEndPeriod(err.message)}`); }
       finally { leaveBusy(); }
     }
     async function reloadSavedBottleFromServer(slotIdx) {
@@ -2457,7 +2705,7 @@
         restored.existingSavedPhotos = restored.existingSavedPhotos.filter(p => !gKeySet.has(p.fileId ? `id:${p.fileId}` : p.directImageUrl));
         flight.wines[slotIdx] = restored;
         saveDraft(); persistMediaNow(); renderAll(); showToast(`ボトル #${no} の変更を破棄し、保存済の状態に戻しました`);
-      } catch (err) { showToast(`再読込失敗: ${err.message}`); }
+      } catch (err) { showToast(`❌ 再読込失敗: ${stripEndPeriod(err.message)}`); }
       finally { leaveBusy(); }
     }
     document.getElementById("btnHistory").addEventListener("click", () => { if (isAppBusy()) { showToast("処理中のため完了までお待ちください"); return; } historySearchInput.value = ""; updateHistoryClearBtn(); historyModal.classList.remove("hidden"); loadHistoryList(false); });
@@ -2496,7 +2744,7 @@
         }
         const result = await postToGasWithRetry(gasUrl, { action: "publish_share", common: { date: flight.common.date || getTodayString(), locationName: flight.common.locationName || "", mapUrl: flight.common.mapUrl || "" }, shareFilename: forceNew ? "" : (overrideFilename || flight.common.shareFilename || ""), forceNewFile: forceNew, groupPhotoUrls: groupUrlList, wines: shareWines }, 0);
         if (result.status === "ambiguous" && Array.isArray(result.existingFiles)) {
-          box.innerHTML = `<div class="font-bold text-amber-900">⚠️ この日付の参加者用参照ページが複数存在します。上書き先を選ぶか、新規URLで公開してください：</div>`;
+          box.innerHTML = `<div class="font-bold text-amber-900">⚠️ この日付の参加者用参照ページが複数存在します。上書き先を選ぶか、新規URLで公開してください</div>`;
           const listWrap = document.createElement("div"); listWrap.className = "space-y-1.5 pt-1";
           result.existingFiles.forEach((f, idx) => {
             const row = document.createElement("div"); row.className = "flex flex-wrap items-center justify-between gap-2 bg-white p-2 rounded-lg border border-amber-200";
@@ -2516,9 +2764,9 @@
         const sep = String(result.shareUrl || "").includes("?") ? "&" : "?";
         const previewUrl = `${result.shareUrl}${sep}v=${Date.now()}`;
         box.innerHTML = `<div class="font-bold text-emerald-800">✅ 参加者用参照ページ（全${result.wineCount || shareWines.length}本）を${result.overwritten ? "上書き更新しました" : "新規作成しました"}</div><div class="break-all bg-white p-2 rounded border border-emerald-200 font-mono text-xs">${escapeHtml(result.shareUrl)}</div><div class="flex flex-wrap gap-2"><a href="${escapeHtml(previewUrl)}" target="_blank" rel="noopener noreferrer" class="bg-emerald-700 text-white px-3 py-1.5 rounded-lg text-xs font-bold">🔗 ページを開く（最新確認）</a><button type="button" id="btnCopyShareUrl" class="bg-white border border-emerald-400 text-emerald-800 px-3 py-1.5 rounded-lg text-xs font-bold">📋 URLをコピー</button></div>`;
-        document.getElementById("btnCopyShareUrl").onclick = () => navigator.clipboard.writeText(result.shareUrl).then(() => showToast("参加者用参照ページのURLをコピーしました")).catch(() => showToast("クリップボードへのコピーに失敗しました"));
+        document.getElementById("btnCopyShareUrl").onclick = () => navigator.clipboard.writeText(result.shareUrl).then(() => showToast("参加者用参照ページのURLをコピーしました")).catch(() => showToast("❌ クリップボードへのコピーに失敗しました"));
         saveDraft(); renderAll();
-      } catch (err) { box.innerHTML = `<div class="text-red-700 font-bold">❌ 参加者用参照ページ作成エラー: ${escapeHtml(err.message)}</div>`; }
+      } catch (err) { box.innerHTML = `<div class="text-red-700 font-bold">❌ 参加者用参照ページ作成エラー: ${escapeHtml(stripEndPeriod(err.message))}</div>`; }
       finally { btn.textContent = "📤 参加者用参照ページを作成"; leaveBusy(); }
     }
     document.getElementById("btnPublishShare").addEventListener("click", () => executePublishShare());
@@ -2536,14 +2784,14 @@
           try {
             showToast("Notion・Driveのゴミ箱へ移動中...");
             const res = await deleteHistoryPages([w.notionPageId], { deleteGroupPhotos: false });
-            if (res.failed.length > 0 || res.deleted.length === 0) showToast(`削除エラー: ${(res.failed[0] && res.failed[0].message) || "失敗"}`);
+            if (res.failed.length > 0 || res.deleted.length === 0) showToast(`❌ 削除エラー: ${stripEndPeriod((res.failed[0] && res.failed[0].message) || "失敗")}`);
             else {
-              const driveWarn = res.failedDriveCount > 0 ? `（※Driveファイル${res.failedDriveCount}件の削除に失敗）` : "";
+              const driveWarn = res.failedDriveCount > 0 ? `（Driveファイル${res.failedDriveCount}件の削除に失敗）` : "";
               const msg = `ボトル #${targetNo}（${w.info.wineName || "無題"}）をゴミ箱へ移動しました${driveWarn}`;
               const isSessionEmptyNow = !flight.wines.some(x => !isEntryEmpty(x));
-              showToast(`${msg}（参加者用参照ページには残っています）`); showShareRepublishNotice(msg, currentDate, isSessionEmptyNow);
+              showToast(`${res.failedDriveCount > 0 ? "⚠️ " : ""}${msg}（参加者用参照ページには残っています）`); showShareRepublishNotice(msg, currentDate, isSessionEmptyNow);
             }
-          } catch (err) { showToast(`削除エラー: ${err.message}`); }
+          } catch (err) { showToast(`❌ 削除エラー: ${stripEndPeriod(err.message)}`); }
         }, { okText: "ゴミ箱へ移動" });
       } else if (flight.wines.length > 1) {
         openConfirmModal("未保存のボトルを削除", `未保存のボトル #${targetNo} の枠を画面から削除しますか？\n（Notion・Driveのデータは削除しません）`, () => {
@@ -2581,7 +2829,7 @@
     }
     document.getElementById("btnCopyAccessUrl").addEventListener("click", () => {
       const base = window.location.origin + window.location.pathname;
-      navigator.clipboard.writeText(ACCESS_PASSKEY ? `${base}?k=${encodeURIComponent(ACCESS_PASSKEY)}` : base).then(() => showToast("本人専用アクセスURLをコピーしました")).catch(() => showToast("クリップボードへのコピーに失敗しました"));
+      navigator.clipboard.writeText(ACCESS_PASSKEY ? `${base}?k=${encodeURIComponent(ACCESS_PASSKEY)}` : base).then(() => showToast("本人専用アクセスURLをコピーしました")).catch(() => showToast("❌ クリップボードへのコピーに失敗しました"));
     });
     document.getElementById("btnSettings").addEventListener("click", openSettingsModal);
     document.getElementById("btnCloseSettings").addEventListener("click", () => modal.classList.add("hidden"));
@@ -2643,7 +2891,7 @@
           if (isBatchAll && !flight.groupAnalyzedDone && flight.wines.some(w => isPlaceholderWineName(w.info.wineName)) && hasGeminiKey) {
             const gLine = document.createElement("div"); statusEl.appendChild(gLine);
             try { await runGroupLineupAnalysisWithTech(gLine); didGroupTech = true; indices = flight.wines.map((w, idx) => ((!w.saved || getPhotoArray(w.photos).length > 0) ? idx : -1)).filter(idx => idx !== -1); }
-            catch (aiErr) { gLine.className = "text-amber-800"; gLine.textContent = `⚠️ 全ボトルAI解析に失敗しました（保存は続行します）: ${aiErr.message}`; }
+            catch (aiErr) { gLine.className = "text-amber-800"; gLine.textContent = `⚠️ 全ボトルAI解析に失敗しました（保存は続行します）: ${stripEndPeriod(aiErr.message)}`; }
           }
           const upLine = document.createElement("div"); upLine.textContent = "⏳ 全ボトル写真をGoogleドライブに保存中..."; statusEl.appendChild(upLine);
           try {
@@ -2654,7 +2902,7 @@
             }
             upLine.className = "text-emerald-700"; upLine.textContent = "✅ 全ボトル写真をGoogleドライブに保存しました";
           }
-          catch (upErr) { groupUploadFailed = true; upLine.className = "text-red-700 font-bold"; upLine.textContent = `⚠️ 全ボトル写真アップロード失敗（写真は未保存のまま残っています）: ${upErr.message}`; }
+          catch (upErr) { groupUploadFailed = true; upLine.className = "text-red-700 font-bold"; upLine.textContent = `❌ 全ボトル写真アップロード失敗（写真は未保存のまま残っています）: ${stripEndPeriod(upErr.message)}`; }
         }
         if (hasGeminiKey) {
           for (const idx of indices) {
@@ -2662,7 +2910,7 @@
             if (ownPhotos.length > 0 && isPlaceholderWineName(w.info.wineName)) {
               const aLine = document.createElement("div"); statusEl.appendChild(aLine);
               try { aLine.textContent = `⏳ ボトル #${dispNo} のラベルをAI解析中...`; const analyzed = await analyzeSingleWineDirect(ownPhotos, (s, p) => { aLine.textContent = `⏳ ボトル #${dispNo} ラベル解析中（${s}秒${p ? "・" + p : ""}）`; }); applyAiResultToWine(w, analyzed, true); aLine.className = "text-emerald-700"; aLine.textContent = `✅ ボトル #${dispNo}（${w.info.wineName}）ラベル解析完了`; }
-              catch (singleErr) { aLine.className = "text-amber-800"; aLine.textContent = `⚠️ ボトル #${dispNo} AI解析失敗（保存続行）: ${singleErr.message}`; }
+              catch (singleErr) { aLine.className = "text-amber-800"; aLine.textContent = `⚠️ ボトル #${dispNo} AI解析失敗（保存続行）: ${stripEndPeriod(singleErr.message)}`; }
             }
           }
           const needTechNow = !didGroupTech && indices.some(idx => {
@@ -2674,8 +2922,8 @@
             try {
               const techRes = await fetchTechnicalDataForIndicesSequentially(indices, (msg) => { tLine.textContent = msg; });
               tLine.className = techRes.errors.length > 0 ? "text-amber-700" : "text-emerald-700";
-              tLine.textContent = techRes.errors.length > 0 ? `⚠️ テクニカルデータの取得に失敗しました（${techRes.fetched}本成功 / エラー: ${techRes.errors.join(", ")}）` : `✅ テクニカルデータを取得しました（${techRes.fetched}本${techRes.notFoundCount > 0 ? `・情報が見つかりませんでした ${techRes.notFoundCount}本` : ""}）${techRes.fallbackCount > 0 ? ` ※Web検索不可(${techRes.lastFallbackReason})` : ""}`;
-            } catch (techErr) { tLine.className = "text-amber-800"; tLine.textContent = `⚠️ テクニカルデータの取得に失敗しました（保存続行）: ${techErr.message}`; }
+              tLine.textContent = techRes.errors.length > 0 ? `⚠️ テクニカルデータの取得に失敗しました（${techRes.fetched}本成功 / エラー: ${techRes.errors.join(", ")}）` : `${techRes.fallbackCount > 0 ? "⚠️" : "✅"} テクニカルデータを取得しました（${techRes.fetched}本${techRes.notFoundCount > 0 ? `・情報が見つかりませんでした ${techRes.notFoundCount}本` : ""}）${techRes.fallbackCount > 0 ? `（Web検索不可: ${techRes.lastFallbackReason}）` : ""}`;
+            } catch (techErr) { tLine.className = "text-amber-800"; tLine.textContent = `⚠️ テクニカルデータの取得に失敗しました（保存続行）: ${stripEndPeriod(techErr.message)}`; }
           }
         }
         let allOk = true;
@@ -2691,8 +2939,8 @@
             if (Array.isArray(result.savedPhotos)) { w.existingSavedPhotos = dedupePhotoMetaList(result.savedPhotos.filter(p => p && !p.isGroup)); w.photos = { front: [], back: [] }; }
             saveDraft(); persistMediaNow();
             line.className = result.cleanupWarning ? "text-amber-800" : "text-emerald-700";
-            line.innerHTML = `✅ ボトル #${dispNo}（${escapeHtml(result.finalWineName)}）${isUpdate ? "上書き更新完了" : "保存完了"} → <a href="${escapeHtml(result.notionUrl)}" target="_blank" rel="noopener noreferrer" class="underline font-bold">Notionを開く</a>` + (result.cleanupWarning ? ` <span class="text-xs">（⚠️ ${escapeHtml(result.cleanupWarning)}）</span>` : "");
-          } catch (err) { allOk = false; line.className = "text-red-700"; line.textContent = `❌ ボトル #${dispNo} エラー: ${err.message}`; }
+            line.innerHTML = `${result.cleanupWarning ? "⚠️" : "✅"} ボトル #${dispNo}（${escapeHtml(result.finalWineName)}）${isUpdate ? "上書き更新完了" : "保存完了"} → <a href="${escapeHtml(result.notionUrl)}" target="_blank" rel="noopener noreferrer" class="underline font-bold">Notionを開く</a>` + (result.cleanupWarning ? ` <span class="text-xs">（${escapeHtml(stripEndPeriod(result.cleanupWarning))}）</span>` : "");
+          } catch (err) { allOk = false; line.className = "text-red-700"; line.textContent = `❌ ボトル #${dispNo} エラー: ${stripEndPeriod(err.message)}`; }
         }
         if (isBatchAll && pendingTrashWines.length > 0) {
           for (const idx of pendingTrashWines) {
@@ -2711,11 +2959,11 @@
                 w.trashedPhotoFileIds = Array.isArray(trRes.failedFileIds) && trRes.failedFileIds.length > 0 ? trRes.failedFileIds : w.trashedPhotoFileIds;
                 saveDraft();
                 trLine.className = "text-amber-800";
-                trLine.textContent = `⚠️ ボトル #${dispNo} の削除予約写真のDrive削除に失敗しました: ${trRes.message || "権限を確認してください"}`;
+                trLine.textContent = `⚠️ ボトル #${dispNo} の削除予約写真のDrive削除に失敗しました: ${stripEndPeriod(trRes.message || "権限を確認してください")}`;
               }
             } catch (trErr) {
               trLine.className = "text-amber-800";
-              trLine.textContent = `⚠️ ボトル #${dispNo} の削除予約写真のDrive削除に失敗しました: ${trErr.message}`;
+              trLine.textContent = `⚠️ ボトル #${dispNo} の削除予約写真のDrive削除に失敗しました: ${stripEndPeriod(trErr.message)}`;
             }
           }
         }
@@ -2727,21 +2975,21 @@
               flight.trashedGroupPhotoFileIds = []; saveDraft(); trLine.remove();
             } else {
               flight.trashedGroupPhotoFileIds = Array.isArray(trRes.failedFileIds) && trRes.failedFileIds.length > 0 ? trRes.failedFileIds : flight.trashedGroupPhotoFileIds;
-              saveDraft(); trLine.className = "text-amber-800"; trLine.textContent = `⚠️ 削除予約していた全ボトル写真のDrive削除に失敗しました: ${trRes.message || "権限を確認してください"}`;
+              saveDraft(); trLine.className = "text-amber-800"; trLine.textContent = `⚠️ 削除予約していた全ボトル写真のDrive削除に失敗しました: ${stripEndPeriod(trRes.message || "権限を確認してください")}`;
             }
-          } catch (trErr) { trLine.className = "text-amber-800"; trLine.textContent = `⚠️ 削除予約していた全ボトル写真のDrive削除に失敗しました: ${trErr.message}`; }
+          } catch (trErr) { trLine.className = "text-amber-800"; trLine.textContent = `⚠️ 削除予約していた全ボトル写真のDrive削除に失敗しました: ${stripEndPeriod(trErr.message)}`; }
         }
         if (isBatchAll && flight.glassPhotos.some(g => !g.saved)) {
           const glLine = document.createElement("div"); statusEl.appendChild(glLine);
           try { const u = await uploadUnsavedGlassPhotos(gasUrl, glLine); glLine.className = "text-emerald-700"; glLine.innerHTML = `✅ グラス写真を日別フォルダに保存しました` + (u ? ` → <a href="${escapeHtml(u)}" target="_blank" rel="noopener noreferrer" class="underline">フォルダを開く</a>` : ""); }
-          catch (glErr) { glLine.className = "text-red-700"; glLine.textContent = `❌ グラス写真エラー: ${glErr.message}`; }
+          catch (glErr) { glLine.className = "text-red-700"; glLine.textContent = `❌ グラス写真エラー: ${stripEndPeriod(glErr.message)}`; }
         }
         if (groupUploadFailed) {
           const warnLine = document.createElement("div"); warnLine.className = "text-amber-900 bg-amber-100 border border-amber-300 p-2 rounded-lg text-xs font-bold";
-          warnLine.textContent = "⚠️ 全ボトルのラベル写真が未保存のまま残っています。通信環境を確認のうえ再度「全ボトルを一括保存」を実行してください。";
+          warnLine.textContent = "⚠️ 全ボトルのラベル写真が未保存のまま残っています。通信環境を確認のうえ再度「全ボトルを一括保存」を実行してください";
           statusEl.appendChild(warnLine);
         }
-      } catch (topErr) { const d = document.createElement("div"); d.className = "text-red-700"; d.textContent = `❌ 処理エラー: ${topErr.message}`; statusEl.appendChild(d); }
+      } catch (topErr) { const d = document.createElement("div"); d.className = "text-red-700"; d.textContent = `❌ 処理エラー: ${stripEndPeriod(topErr.message)}`; statusEl.appendChild(d); }
       finally { await releaseWakeLock(); leaveBusy(); renderAll(); }
     }
     document.getElementById("btnSubmitOne").addEventListener("click", () => handleSend([flight.activeIdx], false));
