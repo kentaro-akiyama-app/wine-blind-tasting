@@ -1074,6 +1074,23 @@
       const hasPhotos = getPhotoArray(w.photos).length > 0 || (w.existingSavedPhotos && w.existingSavedPhotos.length > 0);
       return !(hasInfo || hasGuess || hasApp || hasAroma || hasPalate || hasConc || hasPhotos || w.notionPageId);
     }
+    const isBatchSaveTarget = (w) => !!w && !isEntryEmpty(w) && (!w.saved || getPhotoArray(w.photos).length > 0);
+    function snapshotWineForSave(w) {
+      return JSON.stringify({
+        wineType: w.wineType,
+        appearance: w.appearance,
+        colors: w.colors,
+        aroma: w.aroma,
+        aromaNotes: w.aromaNotes,
+        palate: w.palate,
+        conclusions: w.conclusions,
+        guess: w.guess,
+        info: w.info,
+        date: flight.common.date || "",
+        locationName: flight.common.locationName || "",
+        mapUrl: flight.common.mapUrl || ""
+      });
+    }
     function getUnsavedSummary() {
       let unsavedWines = 0, unsavedPhotos = getPhotoArray(flight.groupPhotos).length + flight.glassPhotos.filter(g => !g.saved).length;
       flight.wines.forEach(w => { const ownNew = getPhotoArray(w.photos).length; unsavedPhotos += ownNew; if ((!w.saved && !isEntryEmpty(w)) || ownNew > 0 || hasPendingPhotoTrash(w)) unsavedWines++; });
@@ -1163,7 +1180,7 @@
       const sum = getUnsavedSummary();
       if (sum.hasUnsaved) {
         const detail = [sum.unsavedWines > 0 ? `未保存のボトル ${sum.unsavedWines}本` : "", sum.unsavedPhotos > 0 ? `未保存の写真 ${sum.unsavedPhotos}枚` : ""].filter(Boolean).join("・");
-        openConfirmModal("新規セッションを開始", `すべてのボトルの入力データをクリアしますか？\n\n${detail ? `${detail} が失われます。\n` : ""}（Notion・Driveのデータは削除しません）`, () => { resetToFreshTodaySession(true); showToast("今日の新規セッションを開始しました"); }, { okText: "クリアして新規開始", okClass: "bg-red-700 hover:bg-red-800", extraBtnText: "💾 先にJSONを保存", onExtraClick: () => { downloadFlightJson(); showToast("JSONをダウンロードしました"); } });
+        openConfirmModal("新規セッションを開始", `すべてのボトルの入力データをクリアしますか？\n\n${detail ? `${detail} が失われます。\n` : ""}（Notion・Driveのデータは削除しません）`, () => { resetToFreshTodaySession(true); showToast("今日の新規セッションを開始しました"); }, { okText: "クリアして新規開始", okClass: "bg-red-700 hover:bg-red-800" });
       } else {
         openConfirmModal("新規セッションを開始", "画面を初期化して新規セッションを開始しますか？\n（Notion・Driveのデータは削除しません）", () => { resetToFreshTodaySession(true); showToast("今日の新規セッションを開始しました"); }, { okText: "新規開始", okClass: "bg-[#722f37] hover:bg-[#5c252c]" });
       }
@@ -1411,7 +1428,7 @@
       document.getElementById("techUnverifiedBadge").classList.toggle("hidden", !showAiBadge);
       document.getElementById("guessTypeHint").textContent = `タイプ: ${w.wineType}`;
       document.getElementById("infoTypeHint").textContent = `タイプ: ${w.wineType}`;
-      const batchTargetCount = flight.wines.filter(x => !x.saved || hasPendingPhotoTrash(x) || getPhotoArray(x.photos).length > 0).length;
+      const batchTargetCount = flight.wines.filter(x => !isEntryEmpty(x) && (!x.saved || hasPendingPhotoTrash(x) || getPhotoArray(x.photos).length > 0)).length;
       document.getElementById("btnSubmitOne").textContent = isEdit ? `✏️ ボトル #${curNo} を上書き更新` : `☁️ ボトル #${curNo} だけ保存`;
       document.getElementById("btnSubmitAll").textContent = `☁️ 全ボトルを一括保存（対象: ${batchTargetCount} / ${flight.wines.length} 本）`;
     }
@@ -2810,7 +2827,7 @@
         openConfirmModal("この1本をクリア", `ボトル #${no} の入力データをクリアしますか？（Notion・Driveのデータは削除しません）`, () => {
           flight.wines[flight.activeIdx] = createWineEntry(no); document.getElementById("statusMsg").classList.add("hidden"); document.getElementById("aiAnalyzeStatus").classList.add("hidden");
           saveDraft(); persistMediaNow(); renderAll(); window.scrollTo({ top: 0, behavior: "smooth" }); showToast(`ボトル #${no} をクリアしました`);
-        }, { okText: "クリアする", okClass: "bg-stone-700 hover:bg-stone-800" });
+        }, { okText: "クリアする", okClass: "bg-red-700 hover:bg-red-800" });
       }
     });
     document.getElementById("btnResetAll").addEventListener("click", requestStartNewSession);
@@ -2890,7 +2907,7 @@
         if (getPhotoArray(flight.groupPhotos).length > 0) {
           if (isBatchAll && !flight.groupAnalyzedDone && flight.wines.some(w => isPlaceholderWineName(w.info.wineName)) && hasGeminiKey) {
             const gLine = document.createElement("div"); statusEl.appendChild(gLine);
-            try { await runGroupLineupAnalysisWithTech(gLine); didGroupTech = true; indices = flight.wines.map((w, idx) => ((!w.saved || getPhotoArray(w.photos).length > 0) ? idx : -1)).filter(idx => idx !== -1); }
+            try { await runGroupLineupAnalysisWithTech(gLine); didGroupTech = true; indices = flight.wines.map((w, idx) => (isBatchSaveTarget(w) ? idx : -1)).filter(idx => idx !== -1); }
             catch (aiErr) { gLine.className = "text-amber-800"; gLine.textContent = `⚠️ 全ボトルAI解析に失敗しました（保存は続行します）: ${stripEndPeriod(aiErr.message)}`; }
           }
           const upLine = document.createElement("div"); upLine.textContent = "⏳ 全ボトル写真をGoogleドライブに保存中..."; statusEl.appendChild(upLine);
@@ -2898,7 +2915,7 @@
             const upRes = await ensureGroupPhotoUploaded(gasUrl);
             groupSavedPhotos = upRes.photos;
             if (isBatchAll && upRes.uploadedCount > 0) {
-              indices = flight.wines.map((w, idx) => ((!w.saved || getPhotoArray(w.photos).length > 0) ? idx : -1)).filter(idx => idx !== -1);
+              indices = flight.wines.map((w, idx) => (isBatchSaveTarget(w) ? idx : -1)).filter(idx => idx !== -1);
             }
             upLine.className = "text-emerald-700"; upLine.textContent = "✅ 全ボトル写真をGoogleドライブに保存しました";
           }
@@ -2931,15 +2948,21 @@
           const idx = indices[i], w = flight.wines[idx], dispNo = getEffectiveBottleNo(w, idx), line = document.createElement("div"); statusEl.appendChild(line);
           try {
             const isUpdate = !!w.notionPageId; line.textContent = `⏳ ボトル #${dispNo} を${isUpdate ? "上書き更新" : "保存"}中... (${i + 1}/${indices.length})`;
+            const beforeSnap = snapshotWineForSave(w);
             const result = await sendSingleBottle(gasUrl, w, dispNo, groupSavedPhotos);
-            w.saved = true; w.notionUrl = result.notionUrl; w.bottleNo = dispNo;
+            const changedDuringSave = snapshotWineForSave(w) !== beforeSnap;
+            w.saved = !changedDuringSave; w.notionUrl = result.notionUrl; w.bottleNo = dispNo;
             w.trashedPhotoFileIds = Array.isArray(result.failedTrashIds) ? result.failedTrashIds : [];
             w.pendingSaveId = "";
             if (result.notionPageId) w.notionPageId = result.notionPageId; if (result.driveJsonFileId) w.driveJsonFileId = result.driveJsonFileId;
             if (Array.isArray(result.savedPhotos)) { w.existingSavedPhotos = dedupePhotoMetaList(result.savedPhotos.filter(p => p && !p.isGroup)); w.photos = { front: [], back: [] }; }
             saveDraft(); persistMediaNow();
-            line.className = result.cleanupWarning ? "text-amber-800" : "text-emerald-700";
-            line.innerHTML = `${result.cleanupWarning ? "⚠️" : "✅"} ボトル #${dispNo}（${escapeHtml(result.finalWineName)}）${isUpdate ? "上書き更新完了" : "保存完了"} → <a href="${escapeHtml(result.notionUrl)}" target="_blank" rel="noopener noreferrer" class="underline font-bold">Notionを開く</a>` + (result.cleanupWarning ? ` <span class="text-xs">（${escapeHtml(stripEndPeriod(result.cleanupWarning))}）</span>` : "");
+            const notes = [];
+            if (result.cleanupWarning) notes.push(stripEndPeriod(result.cleanupWarning));
+            if (changedDuringSave) notes.push("保存中に変更された内容があるため未保存のままにしました");
+            const hasWarn = notes.length > 0;
+            line.className = hasWarn ? "text-amber-800" : "text-emerald-700";
+            line.innerHTML = `${hasWarn ? "⚠️" : "✅"} ボトル #${dispNo}（${escapeHtml(result.finalWineName)}）${isUpdate ? "上書き更新完了" : "保存完了"} → <a href="${escapeHtml(result.notionUrl)}" target="_blank" rel="noopener noreferrer" class="underline font-bold">Notionを開く</a>` + (hasWarn ? ` <span class="text-xs">（${escapeHtml(notes.join(" / "))}）</span>` : "");
           } catch (err) { allOk = false; line.className = "text-red-700"; line.textContent = `❌ ボトル #${dispNo} エラー: ${stripEndPeriod(err.message)}`; }
         }
         if (isBatchAll && pendingTrashWines.length > 0) {
@@ -2992,8 +3015,12 @@
       } catch (topErr) { const d = document.createElement("div"); d.className = "text-red-700"; d.textContent = `❌ 処理エラー: ${stripEndPeriod(topErr.message)}`; statusEl.appendChild(d); }
       finally { await releaseWakeLock(); leaveBusy(); renderAll(); }
     }
-    document.getElementById("btnSubmitOne").addEventListener("click", () => handleSend([flight.activeIdx], false));
-    document.getElementById("btnSubmitAll").addEventListener("click", () => handleSend(flight.wines.map((w, idx) => ((!w.saved || getPhotoArray(w.photos).length > 0) ? idx : -1)).filter(idx => idx !== -1), true));
+    document.getElementById("btnSubmitOne").addEventListener("click", () => {
+      if (isAppBusy()) { showToast("処理中のため完了までお待ちください"); return; }
+      if (isEntryEmpty(currentWine())) { showToast("保存するデータがありません"); return; }
+      handleSend([flight.activeIdx], false);
+    });
+    document.getElementById("btnSubmitAll").addEventListener("click", () => handleSend(flight.wines.map((w, idx) => (isBatchSaveTarget(w) ? idx : -1)).filter(idx => idx !== -1), true));
 
     async function initApp() {
       if (!ACCESS_GRANTED) return;
