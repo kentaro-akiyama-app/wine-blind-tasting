@@ -824,6 +824,7 @@
       "fingerlakes":"フィンガー・レイクス","ucovalley":"ウコ・ヴァレー","waipara":"ワイパラ・ヴァレー","ワイパラ":"ワイパラ・ヴァレー",
       "hemelenaarde":"ヘメル・アン・アード・ヴァレー","gimblettgravels":"ギムレット・グラヴェルズ","katsunuma":"勝沼","shiojiri":"塩尻","yoichi":"余市"
     };
+
     function normalizeVarietyToMaster(raw, wineType) {
       const s = String(raw || "").trim(); if (!s) return ""; if (ALL_VARIETIES.includes(s)) return s;
       const key = normKeyText(s.split(/[/／,、]/)[0].trim());
@@ -2432,7 +2433,12 @@
       historyStatusBanner.textContent = stripEndPeriod(msg); historyStatusBanner.classList.remove("hidden");
     }
     function normalizeSearchQuery(s) {
-      return String(s || "").trim().replace(/[０-９]/g, ch => String.fromCharCode(ch.charCodeAt(0) - 0xFEE0)).replace(/[／]/g, "/").replace(/[－ー―]/g, "-").toLowerCase();
+      return String(s || "").trim()
+        .replace(/[０-９]/g, ch => String.fromCharCode(ch.charCodeAt(0) - 0xFEE0))
+        .replace(/[／]/g, "/")
+        .replace(/[－―‐‑‒–—]/g, "-")
+        .replace(/(\d)ー(?=\d)/g, "$1-")
+        .toLowerCase();
     }
     function buildSearchableDateVariants(dateStr) {
       const s = String(dateStr || "").trim(); if (!s) return "";
@@ -2600,10 +2606,11 @@
       return lines.join("\n");
     }
     function renderHistoryItems() {
-      const listEl = document.getElementById("historyList"), q = normalizeSearchQuery(historySearchInput.value);
+      const listEl = document.getElementById("historyList"), qTokens = normalizeSearchQuery(historySearchInput.value).split(/[\s　]+/).filter(Boolean);
       const filtered = cachedHistory.filter(it => {
-        if (!q) return true;
-        return `${it.wineName} ${buildSearchableDateVariants(it.date)} ${it.country} ${it.variety} ${it.wineType}`.toLowerCase().includes(q);
+        if (qTokens.length === 0) return true;
+        const hay = normalizeSearchQuery(`${it.wineName} ${buildSearchableDateVariants(it.date)} ${it.country} ${it.variety} ${it.wineType}`);
+        return qTokens.every(t => hay.includes(t));
       });
       if (filtered.length === 0) { listEl.innerHTML = `<div class="text-center text-stone-400 py-8 text-xs">該当する記録がありません</div>`; return; }
       const dateKeys = [], dateSeen = new Set();
@@ -3070,7 +3077,6 @@
       } catch (topErr) { const d = document.createElement("div"); d.className = "text-red-700"; d.textContent = `❌ 処理エラー: ${stripEndPeriod(topErr.message)}`; statusEl.appendChild(d); }
       finally { await releaseWakeLock(); leaveBusy(); renderAll(); }
     }
-
     document.getElementById("btnSubmitOne").addEventListener("click", () => {
       if (isAppBusy()) { showToast("処理中のため完了までお待ちください"); return; }
       if (isEntryEmpty(currentWine())) { showToast("保存するデータがありません"); return; }
