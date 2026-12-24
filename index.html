@@ -105,10 +105,15 @@
 
       <section id="sec-appearance" class="tasting-section space-y-4">
         <div class="flex items-center gap-2 border-l-4 border-[#722f37] pl-3"><h2 class="text-base font-bold text-[#722f37]">1. Appearance（外観）</h2></div>
-        <div class="bg-white p-4 rounded-xl shadow-sm border border-stone-200 space-y-2.5">
-          <h3 class="font-bold text-sm text-stone-700">ワインのタイプ</h3>
-          <div id="wineTypeChips" class="flex flex-wrap gap-2"></div>
-        </div>
+        <details open id="wineTypeDetails" class="group bg-white rounded-xl shadow-sm border border-stone-200 overflow-hidden">
+          <summary class="px-4 py-3 font-bold text-sm text-[#722f37] cursor-pointer flex justify-between items-center bg-stone-50/80">
+            <span>ワインのタイプ</span>
+            <span class="flex items-center gap-1.5 shrink-0"><span id="wineTypeBadge" class="text-xs bg-[#722f37] text-white px-2.5 py-0.5 rounded-full">1</span><span class="text-xs text-stone-400 group-open:hidden">開く</span><span class="text-xs text-stone-400 hidden group-open:inline">閉じる</span></span>
+          </summary>
+          <div class="p-4">
+            <div id="wineTypeChips" class="flex flex-wrap gap-2"></div>
+          </div>
+        </details>
         <div id="appearanceContainer" class="space-y-3.5"></div>
         <div id="colorContainer"></div>
       </section>
@@ -116,10 +121,15 @@
       <section id="sec-aroma" class="tasting-section space-y-3">
         <div class="flex items-center gap-2 border-l-4 border-[#722f37] pl-3"><h2 class="text-base font-bold text-[#722f37]">2. Nose（香り）</h2></div>
         <div id="aromaContainer" class="space-y-2.5"></div>
-        <div class="bg-white p-4 rounded-xl shadow-sm border border-stone-200 space-y-1.5">
-          <label class="block text-xs font-bold text-stone-700">Aroma notes（自由記述・その他の香り）</label>
-          <input type="text" data-field="aromaNotes" placeholder="例: crushed gravel, white pepper, ripe dark cherry..." class="w-full border border-stone-300 rounded-lg px-3 py-2 text-sm focus:outline-none focus:border-[#722f37]" />
-        </div>
+        <details open id="aromaNotesDetails" class="group bg-white rounded-xl shadow-sm border border-stone-200 overflow-hidden">
+          <summary class="px-4 py-3 font-bold text-sm text-stone-800 cursor-pointer flex justify-between items-center bg-stone-50/80">
+            <span>Aroma notes（自由記述・その他の香り）</span>
+            <span class="flex items-center gap-1.5 shrink-0"><span id="aromaNotesBadge" class="hidden text-xs bg-[#722f37] text-white px-2.5 py-0.5 rounded-full">1</span><span class="text-xs text-stone-400 group-open:hidden">開く</span><span class="text-xs text-stone-400 hidden group-open:inline">閉じる</span></span>
+          </summary>
+          <div class="p-4">
+            <input type="text" data-field="aromaNotes" placeholder="例: crushed gravel, white pepper, ripe dark cherry..." class="w-full border border-stone-300 rounded-lg px-3 py-2 text-sm focus:outline-none focus:border-[#722f37]" />
+          </div>
+        </details>
       </section>
 
       <section id="sec-palate" class="tasting-section space-y-3.5">
@@ -163,9 +173,9 @@
               <div><label class="block text-xs font-bold text-gray-600 mb-1">地域（広域）</label><select id="guessRegionSelect" class="w-full border border-stone-300 rounded-lg px-3 py-2 text-sm bg-white focus:outline-none focus:border-[#722f37]"></select><input type="text" id="guessRegionCustom" placeholder="地域（広域）を入力" class="hidden mt-1.5 w-full border border-stone-300 rounded-lg px-3 py-2 text-sm bg-white focus:outline-none focus:border-[#722f37]" /></div>
               <div class="space-y-1.5"><label class="block text-xs font-bold text-gray-600">詳細産地</label><input type="text" id="guessSubRegionInput" placeholder="アペラシオン・サブリージョンを入力" class="w-full border border-stone-300 rounded-lg px-3 py-2 text-sm bg-white focus:outline-none focus:border-[#722f37]" /><div id="guessSubRegionChips" class="flex flex-wrap gap-1.5 pt-0.5"></div></div>
             </div>
-            <div><label class="block text-xs font-bold text-gray-600 mb-1">アルコール度数（%）</label><select id="guessAbvSelect" class="w-full border border-stone-300 rounded-lg px-3 py-2 text-sm bg-white focus:outline-none focus:border-[#722f37]"></select><input type="number" id="guessAbvCustom" min="0.1" max="25" step="0.1" inputmode="decimal" placeholder="例:13.5" class="hidden mt-1.5 w-full border border-stone-300 rounded-lg px-3 py-2 text-sm focus:outline-none focus:border-[#722f37]" /></div>
+            <div><label class="block text-xs font-bold text-gray-600 mb-1">アルコール度数（%）</label><select id="guessAbvSelect" class="w-full border border-stone-300 rounded-lg px-3 py-2 text-sm bg-white focus:outline-none focus:border-[#722f37]"></select><input type="number" id="guessAbvCustom" min="0.1" max="25" step="0.1" inputmode="decimal" placeholder="例: 13.5" class="hidden mt-1.5 w-full border border-stone-300 rounded-lg px-3 py-2 text-sm focus:outline-none focus:border-[#722f37]" /></div>
             <div><label class="block text-xs font-bold text-gray-600 mb-1">年（ヴィンテージ）</label><select id="guessVintageSelect" class="w-full border border-stone-300 rounded-lg px-3 py-2 text-sm bg-white focus:outline-none focus:border-[#722f37]"></select><input type="number" min="0" inputmode="numeric" data-nonneg="true" id="guessVintageCustom" placeholder="西暦を入力（例: 1965）" class="hidden mt-1.5 w-full border border-stone-300 rounded-lg px-3 py-2 text-sm focus:outline-none focus:border-[#722f37]" /></div>
-            <div><label class="block text-xs font-bold text-gray-600 mb-1">価格帯（円）</label><input type="number" min="0" inputmode="numeric" data-nonneg="true" data-field="guess.price" placeholder="例: 5000" class="w-full border border-stone-300 rounded-lg px-3 py-2 text-sm focus:outline-none focus:border-[#722f37]" /></div>
+            <div><label class="block text-xs font-bold text-gray-600 mb-1">価格（円）</label><input type="number" min="0" inputmode="numeric" data-nonneg="true" data-field="guess.price" placeholder="例: 5000" class="w-full border border-stone-300 rounded-lg px-3 py-2 text-sm focus:outline-none focus:border-[#722f37]" /></div>
           </div>
           <div><label class="block text-xs font-bold text-gray-600 mb-1">根拠・醸造法推測（Method of production / Reasons）</label><textarea rows="3" data-field="guess.memo" placeholder="例: High acidity, med+ fine-grained tannin, sour cherry + dried herbs + oak..." class="w-full border border-stone-300 rounded-lg px-3 py-2 text-sm focus:outline-none focus:border-[#722f37]"></textarea></div>
         </div>
@@ -173,7 +183,7 @@
 
       <section id="sec-reveal" class="tasting-section space-y-4">
         <div class="flex items-center justify-between border-l-4 border-[#722f37] pl-3">
-          <h2 class="text-base font-bold text-[#722f37]">5. 正解</h2>
+          <h2 class="text-base font-bold text-[#722f37]">5. Actual（正解）</h2>
           <span id="infoTypeHint" class="text-xs bg-stone-200/80 text-stone-700 px-2.5 py-0.5 rounded-full font-semibold"></span>
         </div>
 
@@ -235,7 +245,7 @@
         </details>
 
         <div class="bg-white p-4 sm:p-5 rounded-xl shadow-sm border border-stone-200 space-y-4">
-          <div><label class="block text-xs font-bold text-gray-600 mb-1">ワイン名（写真のみの場合はAI自動入力）</label><input type="text" data-field="info.wineName" placeholder="ワイン名" class="w-full border border-stone-300 rounded-lg px-3 py-2 text-sm focus:outline-none focus:border-[#722f37]" /></div>
+          <div><label class="block text-xs font-bold text-gray-600 mb-1">ワイン名（写真のみの場合はAI生成）</label><input type="text" data-field="info.wineName" placeholder="ワイン名" class="w-full border border-stone-300 rounded-lg px-3 py-2 text-sm focus:outline-none focus:border-[#722f37]" /></div>
           <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
             <div><label class="block text-xs font-bold text-gray-600 mb-1">品種</label><select id="infoVarietySelect" class="w-full border border-stone-300 rounded-lg px-3 py-2 text-sm bg-white focus:outline-none focus:border-[#722f37]"></select><input type="text" id="infoVarietyCustom" placeholder="主要品種名を入力（ブレンド比率はテクニカルデータ欄へ）" class="hidden mt-1.5 w-full border border-stone-300 rounded-lg px-3 py-2 text-sm focus:outline-none focus:border-[#722f37]" /></div>
             <div><label class="block text-xs font-bold text-gray-600 mb-1">国名</label><select id="infoCountrySelect" class="w-full border border-stone-300 rounded-lg px-3 py-2 text-sm bg-white focus:outline-none focus:border-[#722f37]"></select><input type="text" id="infoCountryCustom" placeholder="国名を入力" class="hidden mt-1.5 w-full border border-stone-300 rounded-lg px-3 py-2 text-sm focus:outline-none focus:border-[#722f37]" /></div>
@@ -243,7 +253,7 @@
               <div><label class="block text-xs font-bold text-gray-600 mb-1">地域（広域）</label><select id="infoRegionSelect" class="w-full border border-stone-300 rounded-lg px-3 py-2 text-sm bg-white focus:outline-none focus:border-[#722f37]"></select><input type="text" id="infoRegionCustom" placeholder="地域（広域）を入力" class="hidden mt-1.5 w-full border border-stone-300 rounded-lg px-3 py-2 text-sm bg-white focus:outline-none focus:border-[#722f37]" /></div>
               <div class="space-y-1.5"><label class="block text-xs font-bold text-gray-600">詳細産地</label><input type="text" id="infoSubRegionInput" placeholder="アペラシオン・サブリージョンを入力" class="w-full border border-stone-300 rounded-lg px-3 py-2 text-sm bg-white focus:outline-none focus:border-[#722f37]" /><div id="infoSubRegionChips" class="flex flex-wrap gap-1.5 pt-0.5"></div></div>
             </div>
-            <div><label class="block text-xs font-bold text-gray-600 mb-1">アルコール度数（%）</label><input type="number" id="infoAbvInput" data-field="info.abv" min="0.1" max="25" step="0.1" inputmode="decimal" placeholder="例:13.5" class="w-full border border-stone-300 rounded-lg px-3 py-2 text-sm focus:outline-none focus:border-[#722f37]" /></div>
+            <div><label class="block text-xs font-bold text-gray-600 mb-1">アルコール度数（%）</label><input type="number" id="infoAbvInput" data-field="info.abv" min="0.1" max="25" step="0.1" inputmode="decimal" placeholder="例: 13.5" class="w-full border border-stone-300 rounded-lg px-3 py-2 text-sm focus:outline-none focus:border-[#722f37]" /></div>
             <div><label class="block text-xs font-bold text-gray-600 mb-1">年（ヴィンテージ）</label><select id="infoVintageSelect" class="w-full border border-stone-300 rounded-lg px-3 py-2 text-sm bg-white focus:outline-none focus:border-[#722f37]"></select><input type="number" min="0" inputmode="numeric" data-nonneg="true" id="infoVintageCustom" placeholder="西暦を入力（例: 1965）" class="hidden mt-1.5 w-full border border-stone-300 rounded-lg px-3 py-2 text-sm focus:outline-none focus:border-[#722f37]" /></div>
             <div><label class="block text-xs font-bold text-gray-600 mb-1">価格（円）</label><input type="number" min="0" inputmode="numeric" data-nonneg="true" data-field="info.price" placeholder="例: 5000" class="w-full border border-stone-300 rounded-lg px-3 py-2 text-sm" /></div>
             <div><label class="block text-xs font-bold text-gray-600 mb-1">輸入元（インポーター）</label><input type="text" data-field="info.importer" autocomplete="off" placeholder="インポーター名" class="w-full border border-stone-300 rounded-lg px-3 py-2 text-sm" /></div>
@@ -253,7 +263,7 @@
               <div class="flex items-center gap-2"><label class="block text-xs font-bold text-[#722f37]">テクニカルデータ</label><span id="techUnverifiedBadge" class="hidden text-[11px] font-bold text-amber-800 bg-amber-100 border border-amber-300 px-2 py-0.5 rounded-full">AI生成</span></div>
               <button type="button" id="btnFetchTechOne" class="text-xs bg-stone-100 hover:bg-stone-200 text-stone-700 border border-stone-300 px-2.5 py-1 rounded-lg font-bold">🔍 このワインをAI調査</button>
             </div>
-            <textarea rows="10" id="techDataInput" data-field="info.technicalData" placeholder="ブレンド比率・発酵容器・樽材/新樽比率/樽熟成期間・瓶熟成期間・総酸度(g/L)/残糖(g/L)/pH・畑/土壌などをAIが自動入力" class="w-full border border-stone-300 rounded-lg px-3 py-2 text-sm leading-relaxed focus:outline-none focus:border-[#722f37]"></textarea>
+            <textarea rows="10" id="techDataInput" data-field="info.technicalData" placeholder="品種/ブレンド比率、発酵容器、樽材・新樽比率・樽熟成期間、瓶熟成期間、総酸度(g/L)・残糖(g/L)・pH、畑・土壌などをAIが自動入力" class="w-full border border-stone-300 rounded-lg px-3 py-2 text-sm leading-relaxed focus:outline-none focus:border-[#722f37]"></textarea>
             <div class="pt-1">
               <label class="block text-xs font-bold text-stone-500 mb-1">🔗 出典リンク</label>
               <input type="url" id="techSourceUrlInput" data-field="info.technicalSourceUrl" placeholder="https://..." class="w-full border border-stone-300 rounded-lg px-3 py-1.5 text-xs focus:outline-none focus:border-[#722f37]" />
@@ -264,7 +274,7 @@
       </section>
 
       <section id="sec-save" class="tasting-section space-y-3.5">
-        <div class="flex items-center gap-2 border-l-4 border-[#722f37] pl-3"><h2 class="text-base font-bold text-[#722f37]">6. 保存</h2></div>
+        <div class="flex items-center gap-2 border-l-4 border-[#722f37] pl-3"><h2 class="text-base font-bold text-[#722f37]">6. Save（保存）</h2></div>
         <div class="space-y-2.5">
           <button type="button" id="btnSubmitOne" class="w-full bg-[#722f37] hover:bg-[#5c252c] text-white font-bold py-3.5 rounded-xl shadow-md transition text-sm">☁️ ボトル #1 だけ保存</button>
           <button type="button" id="btnSubmitAll" class="w-full bg-stone-800 hover:bg-stone-900 text-white font-bold py-3.5 rounded-xl shadow-md transition text-sm">☁️ 全ボトルを一括保存</button>
@@ -284,7 +294,7 @@
           <span class="text-xs font-bold text-stone-600"><span id="glassCount">0</span> / 12 枚</span>
         </div>
         <div class="flex flex-wrap items-center gap-2">
-          <label id="glassAddLbl" class="cursor-pointer inline-flex items-center gap-1.5 bg-stone-100 hover:bg-stone-200 text-stone-800 border border-stone-300 px-3 py-2 rounded-lg text-xs font-bold"><span>📷 グラス写真を追加</span><input type="file" id="glassPhotoInput" accept="image/*" multiple class="hidden" /></label>
+          <label id="glassAddLbl" class="cursor-pointer inline-flex items-center gap-1.5 bg-stone-100 hover:bg-stone-200 text-stone-800 border border-stone-300 px-3 py-2 rounded-lg text-xs font-bold"><span>📸 グラス写真を追加</span><input type="file" id="glassPhotoInput" accept="image/*" multiple class="hidden" /></label>
           <button type="button" id="btnSaveGlassPhotos" class="hidden inline-flex items-center gap-1.5 bg-stone-700 hover:bg-stone-800 text-white px-3 py-2 rounded-lg text-xs font-bold"><span>☁️ グラス写真をGoogleドライブへ保存</span></button>
         </div>
         <div id="glassPhotoPreview" class="flex flex-wrap gap-2"></div>
@@ -310,7 +320,7 @@
         <div class="bg-[#722f37] text-white px-4 py-3 flex items-center justify-between shrink-0"><h3 class="font-bold text-sm sm:text-base">🔍 検索</h3><button type="button" id="btnCloseHistory" class="bg-white/20 hover:bg-white/30 text-white rounded-full w-8 h-8 flex items-center justify-center text-lg font-bold shrink-0">×</button></div>
         <div class="p-3 border-b border-stone-200 flex gap-2 bg-stone-50 shrink-0">
           <div class="relative flex-1 min-w-0">
-            <input type="text" id="historySearchInput" name="wine_history_filter_no_autofill" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" placeholder="日付・ワイン名・国名・品種..." class="w-full border border-stone-300 rounded-lg pl-3 pr-8 py-1.5 text-sm bg-white focus:outline-none focus:border-[#722f37]" />
+            <input type="text" id="historySearchInput" name="wine_history_filter_no_autofill" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" placeholder="日付・ワイン名・国名・品種・ヴィンテージ..." class="w-full border border-stone-300 rounded-lg pl-3 pr-8 py-1.5 text-sm bg-white focus:outline-none focus:border-[#722f37]" />
             <button type="button" id="btnClearHistorySearch" title="検索文字をクリア" class="hidden absolute right-2 top-1/2 -translate-y-1/2 w-6 h-6 rounded-full bg-stone-200 hover:bg-stone-300 text-stone-700 text-xs font-bold flex items-center justify-center">×</button>
           </div>
           <button type="button" id="btnReloadHistory" class="text-xs bg-white hover:bg-stone-100 border border-stone-300 px-2.5 py-1.5 rounded-lg font-semibold shrink-0">🔄 更新</button>
@@ -397,7 +407,7 @@
 
     const MAX_BOTTLES = 20, MAX_PHOTOS_PER_SIDE = 3, MAX_GUESS_PHOTOS = 3, MAX_GLASS_PHOTOS = 12, OTHER_VAL = "__OTHER__";
     const DEFAULT_GEMINI_MODEL = "gemini-helium", GEMINI_PRESET_MODELS = ["gemini-helium", "gemini-4-hydrogen", "gemini-3.8-flash", "gemini-flash-latest"];
-    const TYPE_DOT_COLORS = { "赤": "#9f1239", "白": "#ffffff", "ロゼ": "#f472b6", "オレンジ": "#ea580c", "スパークリング": "#38bdf8", "酒精強化・甘口": "#78350f", "酒精強化": "#78350f" };
+    const TYPE_DOT_COLORS = { "赤": "#9f1239", "白": "#ffffff", "ロゼ": "#f472b6", "オレンジ": "#ea580c", "スパークリング": "#38bdf8", "酒精強化・甘口": "#78350f" };
     const escapeHtml = (s) => String(s || "").replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;").replace(/'/g, "&#39;");
     const stripEndPeriod = (s) => String(s || "").trim().replace(/[。.]$/, "");
     const renderTypeDotHtml = (t, ex = "") => `<span style="width:9px;height:9px;border-radius:999px;background:${TYPE_DOT_COLORS[t] || "#999"};border:${t === "白" ? "1.5px solid #9ca3af" : "1px solid rgba(0,0,0,0.18)"};display:inline-block;flex-shrink:0;${ex}"></span>`;
@@ -706,7 +716,7 @@
     function normalizeWineType(rawType) {
       const s = String(rawType || "").trim();
       if (MASTER.wineTypes.includes(s)) return s;
-      if (s === "酒精強化" || s === "甘口" || s === "甘口ワイン" || s === "貴腐ワイン" || s === "デザートワイン") return "酒精強化・甘口";
+      if (s === "甘口" || s === "甘口ワイン" || s === "貴腐ワイン" || s === "デザートワイン") return "酒精強化・甘口";
       return "";
     }
     function normKeyText(str) {
@@ -924,7 +934,7 @@
       if (lower.includes("too old")) return opts[3];
       return "";
     }
-    const getAllowedColorLabels = (t) => (t === "スパークリング" || t === "酒精強化・甘口" || t === "酒精強化") ? ["白","ロゼ","赤"] : [t];
+    const getAllowedColorLabels = (t) => (t === "スパークリング" || t === "酒精強化・甘口") ? ["白","ロゼ","赤"] : [t];
     const getPrimaryCountriesFor = (t, v) => (v && VARIETY_COUNTRIES[v]) ? VARIETY_COUNTRIES[v] : (MASTER.countriesByType[t] || []);
     const cleanTechnicalDataText = (text) => !text ? "" : String(text).split(/\r?\n/).filter(l => { const t = l.trim(); return t && !/[:：]\s*(確認不可|非公開|不明|情報なし|記載なし|該当なし|データなし|N\/A|null)\s*[。.]?$/i.test(t); }).join("\n").trim();
     const isValidHttpUrl = (u) => typeof u === "string" && /^https?:\/\/\S+$/i.test(u.trim());
@@ -1451,6 +1461,12 @@
     infoAbvInputEl.addEventListener("change", () => { const w = currentWine(), norm = normalizeExactAbv(infoAbvInputEl.value); infoAbvInputEl.value = norm; w.info.abv = norm; markWineDirty(w); saveDraft(); renderBottleBar(); });
 
     let colorOpenState = true, conclusionsOpenState = false;
+    const appearanceOpenStates = { intensity: true, other: true };
+    const palateOpenStates = { sweetness: true, acidity: true, tanninLevel: true, tanninNature: true, alcohol: true, body: true, flavourIntensity: true, flavourNotes: true, otherObservations: true, finish: true };
+    function updateAromaNotesBadge() {
+      const badge = document.getElementById("aromaNotesBadge");
+      if (badge) badge.classList.toggle("hidden", !(currentWine().aromaNotes || "").trim());
+    }
     function renderAll() {
       renderCommonBar(); renderBottleBar(); renderWineType(); renderAppearance(); renderColors();
       renderAroma(); renderPalate(); renderConclusions(); renderLinkedDropdowns("guess"); renderLinkedDropdowns("info");
@@ -1501,6 +1517,8 @@
     }
     function renderWineType() {
       const w = currentWine(), wrap = document.getElementById("wineTypeChips"); wrap.innerHTML = "";
+      const badge = document.getElementById("wineTypeBadge");
+      if (badge) badge.classList.toggle("hidden", !w.wineType);
       MASTER.wineTypes.forEach(type => {
         const btn = document.createElement("button"); btn.type = "button"; btn.className = `chip ${w.wineType === type ? "selected" : ""}`;
         btn.innerHTML = `${renderTypeDotHtml(type, "margin-right:6px;")}${type}`;
@@ -1509,10 +1527,20 @@
       });
     }
     function renderAppearance() {
-      const w = currentWine(), wrap = document.getElementById("appearanceContainer"); wrap.innerHTML = "";
+      const w = currentWine(), wrap = document.getElementById("appearanceContainer");
+      wrap.querySelectorAll("details[data-app-key]").forEach(d => { appearanceOpenStates[d.dataset.appKey] = d.open; });
+      wrap.innerHTML = "";
       MASTER.appearance.forEach(item => {
-        const card = document.createElement("div"); card.className = "bg-white p-4 rounded-xl shadow-sm border border-stone-200 space-y-2.5";
-        card.innerHTML = `<h3 class="font-bold text-sm text-stone-700">${item.label}</h3>`;
+        const cur = w.appearance[item.key], cnt = item.multi ? (cur || []).length : (cur ? 1 : 0);
+        const details = document.createElement("details");
+        details.dataset.appKey = item.key;
+        details.className = "group bg-white rounded-xl shadow-sm border border-stone-200 overflow-hidden";
+        details.open = appearanceOpenStates[item.key] !== undefined ? appearanceOpenStates[item.key] : true;
+        details.addEventListener("toggle", () => { appearanceOpenStates[item.key] = details.open; });
+        const summary = document.createElement("summary");
+        summary.className = "px-4 py-3 font-bold text-sm text-[#722f37] cursor-pointer flex justify-between items-center bg-stone-50/80";
+        summary.innerHTML = `<span>${item.label}</span><span class="flex items-center gap-1.5 shrink-0">${cnt > 0 ? `<span class="text-xs bg-[#722f37] text-white px-2.5 py-0.5 rounded-full">${cnt}</span>` : ""}<span class="text-xs text-stone-400 group-open:hidden">開く</span><span class="text-xs text-stone-400 hidden group-open:inline">閉じる</span></span>`;
+        const body = document.createElement("div"); body.className = "p-4";
         const list = document.createElement("div"); list.className = "flex flex-wrap gap-2";
         item.options.forEach(opt => {
           const isSel = item.multi ? (w.appearance[item.key] || []).includes(opt) : w.appearance[item.key] === opt;
@@ -1520,7 +1548,7 @@
           btn.onclick = () => { markWineDirty(w); if (item.multi) { const a = w.appearance[item.key] || []; w.appearance[item.key] = a.includes(opt) ? a.filter(x => x !== opt) : [...a, opt]; } else { w.appearance[item.key] = isSel ? "" : opt; } saveDraft(); renderAppearance(); renderBottleBar(); };
           list.appendChild(btn);
         });
-        card.appendChild(list); wrap.appendChild(card);
+        body.appendChild(list); details.appendChild(summary); details.appendChild(body); wrap.appendChild(details);
       });
     }
     function renderColors() {
@@ -1578,10 +1606,20 @@
       });
     }
     function renderPalate() {
-      const w = currentWine(), wrap = document.getElementById("palateContainer"); wrap.innerHTML = "";
+      const w = currentWine(), wrap = document.getElementById("palateContainer");
+      wrap.querySelectorAll("details[data-palate-key]").forEach(d => { palateOpenStates[d.dataset.palateKey] = d.open; });
+      wrap.innerHTML = "";
       MASTER.palate.forEach(item => {
-        const cur = w.palate[item.key], card = document.createElement("div"); card.className = "bg-white p-4 rounded-xl shadow-sm border border-stone-200 space-y-2.5";
-        card.innerHTML = `<h3 class="font-bold text-sm text-[#722f37]">${item.label}</h3>`;
+        const cur = w.palate[item.key], cnt = item.multi ? (cur || []).length : (cur ? 1 : 0);
+        const details = document.createElement("details");
+        details.dataset.palateKey = item.key;
+        details.className = "group bg-white rounded-xl shadow-sm border border-stone-200 overflow-hidden";
+        details.open = palateOpenStates[item.key] !== undefined ? palateOpenStates[item.key] : true;
+        details.addEventListener("toggle", () => { palateOpenStates[item.key] = details.open; });
+        const summary = document.createElement("summary");
+        summary.className = "px-4 py-3 font-bold text-sm text-[#722f37] cursor-pointer flex justify-between items-center bg-stone-50/80";
+        summary.innerHTML = `<span>${item.label}</span><span class="flex items-center gap-1.5 shrink-0">${cnt > 0 ? `<span class="text-xs bg-[#722f37] text-white px-2.5 py-0.5 rounded-full">${cnt}</span>` : ""}<span class="text-xs text-stone-400 group-open:hidden">開く</span><span class="text-xs text-stone-400 hidden group-open:inline">閉じる</span></span>`;
+        const body = document.createElement("div"); body.className = "p-4";
         const list = document.createElement("div"); list.className = "flex flex-wrap gap-2";
         item.options.forEach(opt => {
           const isSel = item.multi ? (cur || []).includes(opt) : cur === opt, btn = document.createElement("button");
@@ -1589,14 +1627,23 @@
           btn.onclick = () => { markWineDirty(w); if (item.multi) { const a = w.palate[item.key] || []; w.palate[item.key] = isSel ? a.filter(x => x !== opt) : [...a, opt]; } else { w.palate[item.key] = isSel ? "" : opt; } saveDraft(); renderPalate(); renderBottleBar(); };
           list.appendChild(btn);
         });
-        card.appendChild(list); wrap.appendChild(card);
+        body.appendChild(list); details.appendChild(summary); details.appendChild(body); wrap.appendChild(details);
         if (item.key === "flavourIntensity") {
-          const fCard = document.createElement("div"); fCard.className = "bg-white p-4 rounded-xl shadow-sm border border-stone-200 space-y-2";
-          fCard.innerHTML = `<h3 class="font-bold text-sm text-[#722f37]">Flavour characteristics（風味の特徴）</h3>`;
+          const hasNotes = !!(w.palate.flavourNotes || "").trim();
+          const fDet = document.createElement("details");
+          fDet.dataset.palateKey = "flavourNotes";
+          fDet.className = "group bg-white rounded-xl shadow-sm border border-stone-200 overflow-hidden";
+          fDet.open = palateOpenStates.flavourNotes !== undefined ? palateOpenStates.flavourNotes : true;
+          fDet.addEventListener("toggle", () => { palateOpenStates.flavourNotes = fDet.open; });
+          const fSum = document.createElement("summary");
+          fSum.className = "px-4 py-3 font-bold text-sm text-[#722f37] cursor-pointer flex justify-between items-center bg-stone-50/80";
+          fSum.innerHTML = `<span>Flavour characteristics（風味の特徴）</span><span class="flex items-center gap-1.5 shrink-0"><span class="flavour-notes-badge ${hasNotes ? "" : "hidden"} text-xs bg-[#722f37] text-white px-2.5 py-0.5 rounded-full">1</span><span class="text-xs text-stone-400 group-open:hidden">開く</span><span class="text-xs text-stone-400 hidden group-open:inline">閉じる</span></span>`;
+          const fBadge = fSum.querySelector(".flavour-notes-badge");
+          const fBody = document.createElement("div"); fBody.className = "p-4";
           const fInp = document.createElement("input"); fInp.type = "text"; fInp.placeholder = "味わい特有の風味・追加コメント..."; fInp.value = w.palate.flavourNotes || "";
           fInp.className = "w-full border border-stone-300 rounded-lg px-3 py-2 text-sm focus:outline-none focus:border-[#722f37]";
-          fInp.addEventListener("input", () => { markWineDirty(w); w.palate.flavourNotes = fInp.value; saveDraft(); renderBottleBar(); });
-          fCard.appendChild(fInp); wrap.appendChild(fCard);
+          fInp.addEventListener("input", () => { markWineDirty(w); w.palate.flavourNotes = fInp.value; if (fBadge) fBadge.classList.toggle("hidden", !fInp.value.trim()); saveDraft(); renderBottleBar(); });
+          fBody.appendChild(fInp); fDet.appendChild(fSum); fDet.appendChild(fBody); wrap.appendChild(fDet);
         }
       });
     }
@@ -1629,12 +1676,15 @@
     function syncInputsFromState() {
       const w = currentWine();
       document.querySelectorAll("[data-field]").forEach(el => { const p = el.dataset.field.split("."); el.value = p.length === 1 ? (w[p[0]] || "") : (w[p[0]][p[1]] !== undefined ? w[p[0]][p[1]] : ""); });
+      updateAromaNotesBadge();
     }
     document.querySelectorAll("[data-field]").forEach(el => {
       el.addEventListener("input", () => {
         const w = currentWine(), p = el.dataset.field.split("."); markWineDirty(w);
-        if (p.length === 1) w[p[0]] = el.value;
-        else {
+        if (p.length === 1) {
+          w[p[0]] = el.value;
+          if (p[0] === "aromaNotes") updateAromaNotesBadge();
+        } else {
           w[p[0]][p[1]] = el.value;
           if (p[0] === "info" && p[1] === "technicalData") { w.info.technicalSource = el.value.trim() ? "manual" : ""; w.info.technicalUnverified = false; renderBottleBar(); }
           else if (p[0] === "info" && p[1] === "technicalSourceUrl") { w.info.technicalSourceTitle = ""; if (isValidHttpUrl(el.value)) w.info.technicalUnverified = false; renderBottleBar(); }
