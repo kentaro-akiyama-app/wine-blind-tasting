@@ -2071,11 +2071,20 @@
       }
     }
 
+    function parseGuessBottleNumber(raw) {
+      if (raw === null || raw === undefined) return null;
+      const ascii = String(raw).replace(/[０-９]/g, ch => String.fromCharCode(ch.charCodeAt(0) - 0xFEE0));
+      const m = ascii.match(/\d+/);
+      if (!m) return null;
+      const n = parseInt(m[0], 10);
+      return (Number.isInteger(n) && n >= 1 && n <= MAX_BOTTLES) ? n : null;
+    }
     async function analyzeGuessNotesDirect(photos, onProgress) {
       const cfg = getGeminiConfigOrPrompt(); if (!cfg) throw new Error("Gemini APIキーが未設定です");
       const prompt = [
         "あなたはWSET Diploma保持者かつ手書き・印刷テイスティングメモ解読の専門家です。",
-        "添付された写真から各ワインのブラインド予想情報を順番どおり最大20本まで抽出し、JSONで出力してください。",
+        "添付された写真から各ワインのブラインド予想情報を最大20本まで抽出し、JSONで出力してください。",
+        "メモに記載されたボトル番号（例: #3, 3番, No.3 等）がある場合は、その番号（1〜20の整数）をそのまま number に出力すること（1から振り直さないこと）。メモに番号記載がない場合のみ出現順に 1, 2, 3... とすること。",
         `国名は可能な限り次から選択してください: ${OFFICIAL_COUNTRY_LIST}`,
         `品種は可能な限り次の一覧の表記そのままで返すこと（一覧に無ければ一般的な日本語表記）: ${OFFICIAL_VARIETY_LIST}`,
         `産地は2階層で出力すること：region は地域（広域）（例: ${OFFICIAL_REGION_PROMPT_GUIDE}。末尾に「地方・県・府・州」は付けないこと）、subRegion は詳細産地・アペラシオン（例: ポイヤック / シャブリ / クローズ・エルミタージュ / ナパ・ヴァレー / バローロ / 塩尻、未記載なら null）。フランス・ローヌ系は region を必ず「ローヌ」とし、北部・南部や村名は subRegion に入れること。`,
@@ -2094,26 +2103,115 @@
       enterBusy(); await acquireWakeLock();
       try {
         let lp = "解析中..."; const detected = await analyzeGuessNotesDirect(flight.guessPhotos, (s, p) => { if (p) lp = p; st.textContent = `⏳ メモ読取中（${s}秒・${lp}）`; });
-        const targetLen = Math.min(MAX_BOTTLES, detected.length); while (flight.wines.length < targetLen) flight.wines.push(createWineEntry(getNextBottleNo()));
-        const summary = [];
-        for (let i = 0; i < targetLen; i++) {
-          const g = detected[i] || {}, w = flight.wines[i]; markWineDirty(w);
-          const normType = normalizeWineType(g.wineType);
-          if (normType && !w.wineTypeTouched) setWineTypeWithCleanup(w, normType, false);
-          if (g.country) w.guess.country = normalizeCountryName(g.country);
-          if (g.variety) w.guess.variety = normalizeVarietyToMaster(g.variety, w.wineType);
-          if (g.region || g.subRegion) {
-            const hier = normalizeAiRegionHierarchy(w.guess.country, g.region, g.subRegion);
-            if (hier.region) w.guess.region = hier.region;
-            if (hier.subRegion) w.guess.subRegion = normalizeSubRegionToMaster(hier.subRegion, w.guess.region || hier.region);
-          }
-          if (g.vintage) w.guess.vintage = String(g.vintage).trim();
-          if (g.abv) { const a = normalizeExactAbv(g.abv); if (a) w.guess.abv = a; }
-          if (g.price !== null && g.price !== undefined) { const pNum = parsePositiveIntPrice(g.price); if (pNum) w.guess.price = pNum; }
-          if (g.memo) w.guess.memo = String(g.memo);
-          summary.push(`<div><b>#${getEffectiveBottleNo(w, i)} (${w.wineType})</b>: ${escapeHtml([w.guess.variety, w.guess.country, w.guess.region, w.guess.subRegion, w.guess.vintage, w.guess.abv ? `${w.guess.abv}%` : ""].filter(Boolean).join(" / ") || "-")}</div>`);
+        const validItems = (Array.isArray(detected) ? detected : []).filter(g => g && typeof g === "object");
+        if (validItems.length === 0) {
+          st.innerHTML = `<div class="text-stone-600">メモから読み取れる予想データが見つかりませんでした</div>`;
+          showToast("予想データが見つかりませんでした");
+          return;
         }
-        saveDraft(); renderAll(); st.innerHTML = `<div class="font-bold text-emerald-700">✅ ${targetLen}本分のブラインド予想を読取完了しました</div>` + summary.join(""); showToast(`${targetLen}本分の予想を読み取りました`);
+        const reservedNos = new Set();
+        const parsedEntries = validItems.map(g => {
+          const explicitNo = parseGuessBottleNumber(g.number);
+          if (explicitNo !== null) reservedNos.add(explicitNo);
+          return { g, explicitNo };
+        });
+        let nextAutoNo = 1;
+        const assignments = [];
+        for (const item of parsedEntries) {
+          let targetNo = item.explicitNo;
+          if (targetNo === null) {
+            while (nextAutoNo <= MAX_BOTTLES && reservedNos.has(nextAutoNo)) nextAutoNo++;
+            if (nextAutoNo > MAX_BOTTLES) continue;
+            targetNo = nextAutoNo;
+            reservedNos.add(targetNo);
+          }
+          assignments.push({ targetNo, g: item.g });
+        }
+        if (assignments.length === 0) {
+          st.innerHTML = `<div class="text-stone-600">割り当て可能なボトル番号（1〜${MAX_BOTTLES}）のデータがありませんでした</div>`;
+          return;
+        }
+
+        const activeWineRef = flight.wines[flight.activeIdx];
+        const findWineByNo = (no) => flight.wines.find((w, idx) => getEffectiveBottleNo(w, idx) === no) || null;
+        const insertWineAtBottleOrder = (entry) => {
+          let insertIdx = flight.wines.length;
+          for (let i = 0; i < flight.wines.length; i++) {
+            if (getEffectiveBottleNo(flight.wines[i], i) > entry.bottleNo) { insertIdx = i; break; }
+          }
+          flight.wines.splice(insertIdx, 0, entry);
+        };
+        const maxTargetNo = Math.min(MAX_BOTTLES, Math.max(...assignments.map(a => a.targetNo)));
+        const requiredNos = [...new Set(assignments.map(a => a.targetNo))].sort((a, b) => a - b);
+        for (const no of requiredNos) {
+          if (!findWineByNo(no) && flight.wines.length < MAX_BOTTLES) insertWineAtBottleOrder(createWineEntry(no));
+        }
+        for (let no = 1; no <= maxTargetNo; no++) {
+          if (!findWineByNo(no) && flight.wines.length < MAX_BOTTLES) insertWineAtBottleOrder(createWineEntry(no));
+        }
+        const keptIdx = flight.wines.indexOf(activeWineRef);
+        if (keptIdx >= 0) flight.activeIdx = keptIdx;
+
+        const applyGuessEmptyOnly = (w, g) => {
+          let changed = false;
+          const normType = normalizeWineType(g.wineType);
+          if (normType && !w.wineTypeTouched && w.wineType !== normType) { setWineTypeWithCleanup(w, normType, false); changed = true; }
+          if (g.country && !String(w.guess.country || "").trim()) {
+            const c = normalizeCountryName(g.country);
+            if (c) { w.guess.country = c; changed = true; }
+          }
+          if (g.variety && !String(w.guess.variety || "").trim()) {
+            const v = normalizeVarietyToMaster(g.variety, w.wineType);
+            if (v) { w.guess.variety = v; changed = true; }
+          }
+          if (g.region || g.subRegion) {
+            const countryForHier = w.guess.country || normalizeCountryName(g.country);
+            const hier = normalizeAiRegionHierarchy(countryForHier, g.region, g.subRegion);
+            if (hier.region && !String(w.guess.region || "").trim()) { w.guess.region = hier.region; changed = true; }
+            if (hier.subRegion && !String(w.guess.subRegion || "").trim()) {
+              const sr = normalizeSubRegionToMaster(hier.subRegion, w.guess.region || hier.region);
+              if (sr) { w.guess.subRegion = sr; changed = true; }
+            }
+          }
+          if (g.vintage && !String(w.guess.vintage || "").trim()) {
+            const vt = String(g.vintage).trim();
+            if (vt) { w.guess.vintage = vt; changed = true; }
+          }
+          if (g.abv && !String(w.guess.abv || "").trim()) {
+            const a = normalizeExactAbv(g.abv);
+            if (a) { w.guess.abv = a; changed = true; }
+          }
+          if (g.price !== null && g.price !== undefined && !String(w.guess.price || "").trim()) {
+            const pNum = parsePositiveIntPrice(g.price);
+            if (pNum) { w.guess.price = pNum; changed = true; }
+          }
+          if (g.memo && !String(w.guess.memo || "").trim()) {
+            const m = String(g.memo).trim();
+            if (m) { w.guess.memo = m; changed = true; }
+          }
+          if (changed) markWineDirty(w);
+          return changed;
+        };
+
+        const bottleStatusMap = new Map();
+        for (const { targetNo, g } of assignments) {
+          const w = findWineByNo(targetNo);
+          if (!w) continue;
+          const updated = applyGuessEmptyOnly(w, g);
+          bottleStatusMap.set(targetNo, (bottleStatusMap.get(targetNo) || false) || updated);
+        }
+
+        const orderedNos = [...bottleStatusMap.keys()].sort((a, b) => a - b);
+        let updatedCount = 0;
+        const summary = orderedNos.map(no => {
+          const w = findWineByNo(no), wasUpdated = !!bottleStatusMap.get(no);
+          if (wasUpdated) updatedCount++;
+          const note = wasUpdated ? "" : ` <span class="text-stone-500">（入力済のため変更なし）</span>`;
+          return `<div><b>#${no} (${w.wineType})</b>: ${escapeHtml([w.guess.variety, w.guess.country, w.guess.region, w.guess.subRegion, w.guess.vintage, w.guess.abv ? `${w.guess.abv}%` : ""].filter(Boolean).join(" / ") || "-")}${note}</div>`;
+        });
+        saveDraft(); renderAll();
+        st.innerHTML = `<div class="font-bold text-emerald-700">✅ ${orderedNos.length}本分のブラインド予想を読取完了しました（空欄補完: ${updatedCount}本）</div>` + summary.join("");
+        showToast(updatedCount > 0 ? `${updatedCount}本分の予想を読み取りました` : "予想を読み取りました（空欄の対象項目はありませんでした）");
       } catch (err) { st.textContent = `❌ 読取エラー: ${stripEndPeriod(err.message)}`; }
       finally { await releaseWakeLock(); btn.textContent = "✨ 写真からブラインド予想を一括読取"; leaveBusy(); }
     });
@@ -2191,8 +2289,14 @@
         return { canFallback: true, ttlMs: 24 * 3600 * 1000, reason: "検索非対応(400)", immediateRecord: true };
       }
       if (err && err.httpStatus === 429) {
-        if (/limit:\s*0|grounding|google_search|search_grounding|per_day|daily|rpd/i.test(raw)) {
+        const hasSearchMention = /grounding|google_search|search_grounding/i.test(raw);
+        const hasZeroLimit = /limit"?\s*[:=]\s*"?0\b/i.test(raw);
+        const hasDailyMention = /per_?day|daily|\brpd\b/i.test(raw);
+        if (hasSearchMention && hasZeroLimit) {
           return { canFallback: true, ttlMs: 24 * 3600 * 1000, reason: "検索枠上限(429)", immediateRecord: true };
+        }
+        if (hasSearchMention || hasZeroLimit || hasDailyMention) {
+          return { canFallback: true, ttlMs: 24 * 3600 * 1000, reason: "検索枠上限(429)", immediateRecord: false };
         }
         return { canFallback: true, ttlMs: 5 * 60 * 1000, reason: "一時検索制限(429)", immediateRecord: false };
       }
@@ -2509,7 +2613,7 @@
       else runFetchTechOne();
     });
 
-    let cachedHistory = [], historyNextCursor = "", historyHasMore = false, historyBannerIsSearchNotice = false;
+let cachedHistory = [], historyNextCursor = "", historyHasMore = false, historyBannerIsSearchNotice = false;
     const historyModal = document.getElementById("historyModal"), historySearchInput = document.getElementById("historySearchInput"), btnClearHistorySearch = document.getElementById("btnClearHistorySearch"), btnLoadMoreHistory = document.getElementById("btnLoadMoreHistory"), historyStatusBanner = document.getElementById("historyStatusBanner");
     const updateHistoryClearBtn = () => btnClearHistorySearch.classList.toggle("hidden", !historySearchInput.value);
     function setHistoryBanner(msg, tone = "info", isSearchNotice = false) {
@@ -2902,7 +3006,6 @@
       box.classList.remove("hidden"); box.innerHTML = `⏳ 全${nonEmptyCount}本分の写真とデータを整理して参加者用参照ページを作成しています...`;
       enterBusy();
       try {
-        const previouslySavedWines = new Set(flight.wines.filter(w => w && w.saved && w.notionPageId));
         const upGroup = await ensureGroupPhotoUploaded(gasUrl);
         const allGroupPhotos = upGroup.photos, groupUrlList = dedupePhotoMetaList(allGroupPhotos).map(p => p.directImageUrl), gKeySet = new Set(dedupePhotoMetaList(allGroupPhotos).map(p => p.fileId ? `id:${p.fileId}` : p.directImageUrl));
         const shareWines = [];
@@ -2918,21 +3021,27 @@
           const ownPhotoUrls = dedupePhotoMetaList(w.existingSavedPhotos || []).filter(p => !p.isGroup && !gKeySet.has(p.fileId ? `id:${p.fileId}` : p.directImageUrl)).map(p => p.directImageUrl);
           shareWines.push({ number: dispNo, wineType: w.wineType, info: { ...w.info, technicalData: cleanTechnicalDataText(w.info.technicalData) }, photoUrls: ownPhotoUrls });
         }
-        const needSyncSaved = flight.wines.map((w, idx) => ({ w, idx })).filter(x => previouslySavedWines.has(x.w) && !x.w.saved && x.w.notionPageId);
-        let syncFailCount = 0;
+        const needSyncSaved = flight.wines.map((w, idx) => ({ w, idx })).filter(x => x.w && x.w.notionPageId && (!x.w.saved || hasPendingPhotoTrash(x.w)));
+        const syncErrors = [], syncWarnings = [];
         for (let i = 0; i < needSyncSaved.length; i++) {
           const { w, idx } = needSyncSaved[i], dispNo = getEffectiveBottleNo(w, idx);
-          box.innerHTML = `⏳ アップロードした写真を保存済ボトルへ同期中... (${i + 1}/${needSyncSaved.length})`;
+          box.innerHTML = `⏳ 保存済ボトルの変更・写真をNotionへ同期中... (${i + 1}/${needSyncSaved.length}：#${dispNo})`;
           try {
             const beforeSnap = snapshotWineForSave(w);
             const syncRes = await sendSingleBottle(gasUrl, w, dispNo, allGroupPhotos);
             const changed = snapshotWineForSave(w) !== beforeSnap;
-            w.saved = !changed; w.notionUrl = syncRes.notionUrl || w.notionUrl; w.pendingSaveId = "";
+            w.saved = !changed; w.notionUrl = syncRes.notionUrl || w.notionUrl; w.bottleNo = dispNo;
+            w.trashedPhotoFileIds = Array.isArray(syncRes.failedTrashIds) ? syncRes.failedTrashIds : [];
+            w.pendingSaveId = "";
             if (syncRes.notionPageId) w.notionPageId = syncRes.notionPageId;
             if (syncRes.driveJsonFileId) w.driveJsonFileId = syncRes.driveJsonFileId;
             if (Array.isArray(syncRes.savedPhotos)) { w.existingSavedPhotos = dedupePhotoMetaList(syncRes.savedPhotos.filter(p => p && !p.isGroup)); w.photos = { front: [], back: [] }; }
+            if (syncRes.cleanupWarning) syncWarnings.push(`#${dispNo}: ${stripEndPeriod(syncRes.cleanupWarning)}`);
+            if (changed) syncWarnings.push(`#${dispNo}: 同期中に変更された内容があるため未保存のままにしました`);
             saveDraft(); persistMediaNow();
-          } catch { syncFailCount++; }
+          } catch (syncErr) {
+            syncErrors.push(`#${dispNo}: ${stripEndPeriod(syncErr.message || "同期失敗")}`);
+          }
         }
         box.innerHTML = `⏳ 参加者用参照ページ（全${shareWines.length}本）を書き出しています...`;
         const result = await postToGasWithRetry(gasUrl, { action: "publish_share", common: { date: flight.common.date || getTodayString(), locationName: flight.common.locationName || "", mapUrl: flight.common.mapUrl || "" }, shareFilename: forceNew ? "" : (overrideFilename || flight.common.shareFilename || ""), forceNewFile: forceNew, groupPhotoUrls: groupUrlList, wines: shareWines }, 0);
@@ -2956,8 +3065,9 @@
         document.getElementById("chkForceNewShare").checked = false;
         const sep = String(result.shareUrl || "").includes("?") ? "&" : "?";
         const previewUrl = `${result.shareUrl}${sep}v=${Date.now()}`;
-        const syncWarnHtml = syncFailCount > 0 ? `<div class="text-xs text-amber-800 font-bold">⚠️ ${syncFailCount}本の写真URL同期に失敗したため未保存のまま残っています（必要に応じて保存してください）</div>` : "";
-        box.innerHTML = `<div class="font-bold text-emerald-800">✅ 参加者用参照ページ（全${result.wineCount || shareWines.length}本）を${result.overwritten ? "上書き更新しました" : "新規作成しました"}</div>${syncWarnHtml}<div class="break-all bg-white p-2 rounded border border-emerald-200 font-mono text-xs">${escapeHtml(result.shareUrl)}</div><div class="flex flex-wrap gap-2"><a href="${escapeHtml(previewUrl)}" target="_blank" rel="noopener noreferrer" class="bg-emerald-700 text-white px-3 py-1.5 rounded-lg text-xs font-bold">🔗 ページを開く（最新確認）</a><button type="button" id="btnCopyShareUrl" class="bg-white border border-emerald-400 text-emerald-800 px-3 py-1.5 rounded-lg text-xs font-bold">📋 URLをコピー</button></div>`;
+        const syncErrHtml = syncErrors.length > 0 ? `<div class="text-xs text-red-700 font-bold">⚠️ ${syncErrors.length}本のNotion同期に失敗したため未保存のまま残っています（${escapeHtml(syncErrors.join(" / "))}）</div>` : "";
+        const syncWarnHtml = syncWarnings.length > 0 ? `<div class="text-xs text-amber-800 font-bold">⚠️ 同期時の注意: ${escapeHtml(syncWarnings.join(" / "))}</div>` : "";
+        box.innerHTML = `<div class="font-bold text-emerald-800">✅ 参加者用参照ページ（全${result.wineCount || shareWines.length}本）を${result.overwritten ? "上書き更新しました" : "新規作成しました"}</div>${syncErrHtml}${syncWarnHtml}<div class="break-all bg-white p-2 rounded border border-emerald-200 font-mono text-xs">${escapeHtml(result.shareUrl)}</div><div class="flex flex-wrap gap-2"><a href="${escapeHtml(previewUrl)}" target="_blank" rel="noopener noreferrer" class="bg-emerald-700 text-white px-3 py-1.5 rounded-lg text-xs font-bold">🔗 ページを開く（最新確認）</a><button type="button" id="btnCopyShareUrl" class="bg-white border border-emerald-400 text-emerald-800 px-3 py-1.5 rounded-lg text-xs font-bold">📋 URLをコピー</button></div>`;
         document.getElementById("btnCopyShareUrl").onclick = () => navigator.clipboard.writeText(result.shareUrl).then(() => showToast("参加者用参照ページのURLをコピーしました")).catch(() => showToast("❌ クリップボードへのコピーに失敗しました"));
         saveDraft(); renderAll();
       } catch (err) { box.innerHTML = `<div class="text-red-700 font-bold">❌ 参加者用参照ページ作成エラー: ${escapeHtml(stripEndPeriod(err.message))}</div>`; }
